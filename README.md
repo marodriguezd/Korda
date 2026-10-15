@@ -1,1 +1,116 @@
 # Korda
+
+Offline-first, multiplatform contemplative bead counter and prayer/mantra engine.
+**Linux · Windows · macOS · Android**, built with Flutter.
+
+Korda counts *instrument graphs*, not integers. A Hindu japa mala turns itself
+around at the Guru bead instead of crossing it; a Catholic rosary branches from a
+pendant cross into five decades whose mysteries follow the weekday; a tasbih
+walks three phases of 33 dhikr; a Stoic focus rope cycles four blocks of five
+reflections.
+
+## Design constraints
+
+1. **Zero codegen.** No `build_runner`, no `freezed`, no `json_serializable`, no
+   `riverpod_generator`, no `drift`. Every model is a handwritten immutable class
+   with `copyWith` / `toMap` / `fromMap` / `toJson` / `fromJson`; state is plain
+   `flutter_riverpod` `Notifier` / `AsyncNotifier`; persistence is raw SQL through
+   `sqflite` (+ `sqflite_common_ffi` on desktop).
+2. **Zero external binary assets.** There is not a single `.png` or `.mp3` in the
+   repository.
+   * Beads (rudraksha lobes, sandalwood/olive grain, mother-of-pearl nacre,
+     amber facets, matte basalt pitting, lapis pyrite flecks, the Guru tassel,
+     the beveled cross, the elongated Imam bead, the Stoic keystone) are drawn
+     procedurally with `CustomPainter`.
+   * Clicks, chimes and bells are synthesized in memory as valid 44.1 kHz 16-bit
+     mono RIFF/WAVE byte buffers and played from memory via `BytesSource`.
+3. **A graph/state-machine sequence engine**, not a `count++`. See
+   `lib/domain/services/sequence_engine.dart` for the canonical traversal rules.
+
+## Layout
+
+```
+lib/
+├── main.dart                    boot: FFI factory → schema+seed → ProviderScope
+├── app.dart                     MaterialApp + 3-destination shell
+├── domain/                      contract layer (models + engine + storage interface)
+├── data/                        SQLite repository, bilingual seed catalog, JSON backup
+├── theme/                       Chameleon themes + ES/EN vocabulary engine
+├── canvas/                      bead physics, procedural bead painter, topology mini-map
+├── sensory/                     PCM WAV synth, haptics, hardware input, voice-cadence VAD
+└── presentation/                Riverpod graph, screens, shared widgets
+```
+
+## Running
+
+```bash
+flutter pub get
+flutter analyze          # must be 100% clean
+flutter test             # 84 tests
+flutter run -d linux     # or windows / macos / android
+```
+
+### Desktop Linux prerequisite
+
+`audioplayers_linux` links against GStreamer, so the desktop build needs its
+development headers (not installed by default):
+
+```bash
+sudo dnf install gstreamer1-devel gstreamer1-plugins-base-devel   # Fedora
+sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev  # Debian/Ubuntu
+```
+
+`flutter test` and `flutter analyze` do **not** need it.
+
+## Canonical traversal semantics
+
+### `circularLoop` (japa mala, tasbih, focus rope)
+
+Node `0` is the head terminal (Guru / Imam / Cross); the counting beads are
+`1 … lastIndex`. Finishing `lastIndex` closes the round and bumps `currentRound`.
+
+* With `reverseOnLoop: true` the engine does **not** cross the head bead: it
+  flips `isReversedDirection`, steps back to `lastIndex - 1` and fires a
+  `GuruTurnaroundEvent` — the *Sumeru turnaround*. Arriving back at the first
+  counting bead flips forward again, so the cord ping-pongs and the head bead is
+  never re-counted.
+* With `reverseOnLoop: false` the round restarts at the first counting bead.
+* A headless loop (the 33-bead misbaha) seats the practitioner on bead 1, so a
+  full 33-bead round is 32 touches.
+
+### `branchedRosary` (rosary, chotki)
+
+Strict linear traversal. Landing on the final node sets `isCompleted` and fires
+`instrumentCompleted`.
+
+`totalBeadsInSession` increments by one for every transition onto a new node and
+decrements (floored at zero) for every `stepBack`.
+
+## Notes and deviations
+
+* `lib/canvas/bead_Physics_controller.dart` from the original sketch is named
+  `bead_physics_controller.dart`: the leading capital trips the analyzer's
+  `file_names` lint, and this project gates on a 100% clean `flutter analyze`.
+* `flutter_localizations` (a Flutter **SDK** dependency, not a third-party
+  package) was added. Without its delegates, any non-English `locale` makes every
+  Material widget assert with `No MaterialLocalizations found` — the app is
+  bilingual by design, so this is required, not optional. Korda's own copy is
+  still hand-authored in `lib/theme/localization_strings.dart`.
+* No microphone plugin is bundled (it would add a native dependency outside the
+  agreed minimal set). `VoiceCadenceDetector` consumes a pluggable
+  `Stream<double>` of RMS dB values, and the session screen feeds it the
+  deterministic `CadenceSimulator` so the feature stays calibratable and testable
+  everywhere. Dropping in a real mic adapter is a one-line `attachSource` call.
+* `StorageRepository.loadCompletionLogs(limit: 0)` means *no limit*; the JSON
+  export relies on it. Documented in `lib/domain/services/storage_repository.dart`.
+
+## Test suite
+
+| Suite | Covers |
+| --- | --- |
+| `sequence_engine_test.dart` | 108-bead mala + turnaround, reversed round, `stepBack` inversion, rosary intro/5 decades/mystery headers, tasbih 33×3 phases, chotki, Stoic rope |
+| `seed_catalog_test.dart` | catalog integrity, every referenced prayer resolves, ES+EN completeness, original scripts |
+| `json_portability_test.dart` | bundle codec round-trip, malformed-document rejection, export/import, `replaceExisting` |
+| `sqlite_storage_repository_test.dart` | real `sqflite_common_ffi` database: schema, seeding, upserts, cursor resume, history limits, settings, JSON export |
+| `sensory_test.dart` | RIFF/WAVE header validity + durations, VAD state machine determinism |
+| `presentation_smoke_test.dart` | app boots, catalog browsing, tradition switching, bead advance/step-back persistence, goal crediting, real-SQLite provider graph |
