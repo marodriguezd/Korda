@@ -58,105 +58,106 @@ class BeadPalette {
 
   /// Sensible per-material defaults so the canvas is usable standalone.
   static BeadPalette forMaterial(BeadMaterial material, {bool isDark = true}) {
-    final background =
-        isDark ? const Color(0xFF0B0B0E) : const Color(0xFFF6F2EA);
+    final background = isDark
+        ? const Color(0xFF0B0B0E)
+        : const Color(0xFFF6F2EA);
     final cord = isDark ? const Color(0xFF4A4038) : const Color(0xFFB9A98F);
     final divider = isDark ? const Color(0xFF3B3630) : const Color(0xFFCBBFA8);
     final gold = isDark ? const Color(0xFFC5A059) : const Color(0xFF9A7A2E);
 
     return switch (material) {
       BeadMaterial.rudraksha => BeadPalette(
-          base: const Color(0xFF6B3F22),
-          highlight: const Color(0xFFB5793F),
-          shadow: const Color(0xFF2C1A12),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFFE08A3C),
-          background: background,
-        ),
+        base: const Color(0xFF6B3F22),
+        highlight: const Color(0xFFB5793F),
+        shadow: const Color(0xFF2C1A12),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFFE08A3C),
+        background: background,
+      ),
       BeadMaterial.sandalwood => BeadPalette(
-          base: const Color(0xFFC09055),
-          highlight: const Color(0xFFEDCFA1),
-          shadow: const Color(0xFF6B4A29),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFFE2B36B),
-          background: background,
-        ),
+        base: const Color(0xFFC09055),
+        highlight: const Color(0xFFEDCFA1),
+        shadow: const Color(0xFF6B4A29),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFFE2B36B),
+        background: background,
+      ),
       BeadMaterial.oliveWood => BeadPalette(
-          base: const Color(0xFF8B7A47),
-          highlight: const Color(0xFFC9BA7C),
-          shadow: const Color(0xFF463B24),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFFB9C46E),
-          background: background,
-        ),
+        base: const Color(0xFF8B7A47),
+        highlight: const Color(0xFFC9BA7C),
+        shadow: const Color(0xFF463B24),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFFB9C46E),
+        background: background,
+      ),
       BeadMaterial.motherOfPearl => BeadPalette(
-          base: const Color(0xFFEDE6DA),
-          highlight: const Color(0xFFFFFFFF),
-          shadow: const Color(0xFFA79C8C),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFFCFE4F0),
-          background: background,
-        ),
+        base: const Color(0xFFEDE6DA),
+        highlight: const Color(0xFFFFFFFF),
+        shadow: const Color(0xFFA79C8C),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFFCFE4F0),
+        background: background,
+      ),
       BeadMaterial.amberCrystal => BeadPalette(
-          base: const Color(0xFFD2872A),
-          highlight: const Color(0xFFFFD99B),
-          shadow: const Color(0xFF73460D),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFFFFC061),
-          background: background,
-        ),
+        base: const Color(0xFFD2872A),
+        highlight: const Color(0xFFFFD99B),
+        shadow: const Color(0xFF73460D),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFFFFC061),
+        background: background,
+      ),
       BeadMaterial.matteBasalt => BeadPalette(
-          base: const Color(0xFF3A3A40),
-          highlight: const Color(0xFF7A7A84),
-          shadow: const Color(0xFF121218),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFF9AA3B2),
-          background: background,
-        ),
+        base: const Color(0xFF3A3A40),
+        highlight: const Color(0xFF7A7A84),
+        shadow: const Color(0xFF121218),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFF9AA3B2),
+        background: background,
+      ),
       BeadMaterial.lapisLazuli => BeadPalette(
-          base: const Color(0xFF1F4E9C),
-          highlight: const Color(0xFF5C93DE),
-          shadow: const Color(0xFF0A1B3C),
-          cord: cord,
-          divider: divider,
-          gold: gold,
-          glow: const Color(0xFF4E86D8),
-          background: background,
-        ),
+        base: const Color(0xFF1F4E9C),
+        highlight: const Color(0xFF5C93DE),
+        shadow: const Color(0xFF0A1B3C),
+        cord: cord,
+        divider: divider,
+        gold: gold,
+        glow: const Color(0xFF4E86D8),
+        background: background,
+      ),
       BeadMaterial.tzitzitWool => BeadPalette(
-          // Ivory wool strand + tekhelet blue cord twist.
-          base: const Color(0xFFEDE8DC),
-          highlight: const Color(0xFFFFFFFF),
-          shadow: const Color(0xFF8B8878),
-          cord: isDark ? const Color(0xFF2B4BA8) : const Color(0xFF1E3A8A),
-          divider: const Color(0xFFC9C2B0),
-          gold: const Color(0xFFD4AF37),
-          glow: isDark ? const Color(0xFF6B8FE0) : const Color(0xFF3B5FC0),
-          background: background,
-        ),
+        // Ivory wool strand + tekhelet blue cord twist.
+        base: const Color(0xFFEDE8DC),
+        highlight: const Color(0xFFFFFFFF),
+        shadow: const Color(0xFF8B8878),
+        cord: isDark ? const Color(0xFF2B4BA8) : const Color(0xFF1E3A8A),
+        divider: const Color(0xFFC9C2B0),
+        gold: const Color(0xFFD4AF37),
+        glow: isDark ? const Color(0xFF6B8FE0) : const Color(0xFF3B5FC0),
+        background: background,
+      ),
       BeadMaterial.jerusalemStone => BeadPalette(
-          // Warm matte limestone, speckled like Jerusalem stone.
-          base: const Color(0xFFD8C9A8),
-          highlight: const Color(0xFFF2E7CB),
-          shadow: const Color(0xFF8A7B5C),
-          cord: cord,
-          divider: const Color(0xFFC4B48C),
-          gold: const Color(0xFFD4AF37),
-          glow: const Color(0xFFE0C87E),
-          background: background,
-        ),
+        // Warm matte limestone, speckled like Jerusalem stone.
+        base: const Color(0xFFD8C9A8),
+        highlight: const Color(0xFFF2E7CB),
+        shadow: const Color(0xFF8A7B5C),
+        cord: cord,
+        divider: const Color(0xFFC4B48C),
+        gold: const Color(0xFFD4AF37),
+        glow: const Color(0xFFE0C87E),
+        background: background,
+      ),
     };
   }
 
@@ -196,15 +197,15 @@ class BeadPalette {
 
   @override
   int get hashCode => Object.hash(
-        base,
-        highlight,
-        shadow,
-        cord,
-        divider,
-        gold,
-        glow,
-        background,
-      );
+    base,
+    highlight,
+    shadow,
+    cord,
+    divider,
+    gold,
+    glow,
+    background,
+  );
 }
 
 /// Renders the visible segment of the cord: [ForegroundBeadPainter.visibleBeads]
@@ -283,8 +284,9 @@ class ForegroundBeadPainter extends CustomPainter {
       if (index < 0 || index >= template.nodes.length) continue;
       final y = cy + (offset - pull) * spacing;
       if (y < -radius * 3.4 || y > size.height + radius * 3.4) continue;
-      final distance =
-          half == 0 ? 0.0 : (offset.abs() / half).clamp(0.0, 1.0).toDouble();
+      final distance = half == 0
+          ? 0.0
+          : (offset.abs() / half).clamp(0.0, 1.0).toDouble();
       final scale = 1.0 - 0.22 * distance;
       final node = template.nodes[index];
       final r = radius * node.visualRadiusScale * scale;
@@ -390,7 +392,13 @@ class ForegroundBeadPainter extends CustomPainter {
   // ---------------------------------------------------------------------------
 
   /// Multi-lobed organic seed: five bezier lobes wrapped in radial crevices.
-  void _paintRudraksha(Canvas canvas, Offset c, double r, int seed, double dim) {
+  void _paintRudraksha(
+    Canvas canvas,
+    Offset c,
+    double r,
+    int seed,
+    double dim,
+  ) {
     final rect = Rect.fromCircle(center: c, radius: r);
     final body = _blobPath(c, r, 5, 0.06);
     canvas.drawPath(
@@ -412,8 +420,10 @@ class ForegroundBeadPainter extends CustomPainter {
     canvas.clipPath(body);
     for (var i = 0; i < 5; i++) {
       final a = -math.pi / 2 + i * 2 * math.pi / 5;
-      final lobe = Offset(c.dx + math.cos(a) * r * 0.42,
-          c.dy + math.sin(a) * r * 0.42);
+      final lobe = Offset(
+        c.dx + math.cos(a) * r * 0.42,
+        c.dy + math.sin(a) * r * 0.42,
+      );
       final lobeR = r * (0.60 + 0.06 * _rnd(seed, i));
       canvas.drawCircle(
         lobe,
@@ -439,12 +449,18 @@ class ForegroundBeadPainter extends CustomPainter {
       final a = -math.pi / 2 + i * math.pi / 3 + 0.18;
       final spread = 0.20 + 0.24 * _rnd(seed, i + 40);
       final depth = 0.18 + 0.22 * _rnd(seed, i + 90);
-      final p0 = Offset(c.dx + math.cos(a - spread) * r * 0.92,
-          c.dy + math.sin(a - spread) * r * 0.92);
-      final p1 = Offset(c.dx + math.cos(a) * r * depth,
-          c.dy + math.sin(a) * r * depth);
-      final p2 = Offset(c.dx + math.cos(a + spread) * r * 0.92,
-          c.dy + math.sin(a + spread) * r * 0.92);
+      final p0 = Offset(
+        c.dx + math.cos(a - spread) * r * 0.92,
+        c.dy + math.sin(a - spread) * r * 0.92,
+      );
+      final p1 = Offset(
+        c.dx + math.cos(a) * r * depth,
+        c.dy + math.sin(a) * r * depth,
+      );
+      final p2 = Offset(
+        c.dx + math.cos(a + spread) * r * 0.92,
+        c.dy + math.sin(a + spread) * r * 0.92,
+      );
       canvas.drawPath(
         Path()
           ..moveTo(p0.dx, p0.dy)
@@ -453,8 +469,8 @@ class ForegroundBeadPainter extends CustomPainter {
       );
     }
 
-    final speckle =
-        Paint()..color = _fade(_darken(palette.base, 0.5), dim * 0.35);
+    final speckle = Paint()
+      ..color = _fade(_darken(palette.base, 0.5), dim * 0.35);
     for (var i = 0; i < 9; i++) {
       final a = _rnd(seed, i + 7) * math.pi * 2;
       final d = _rnd(seed, i + 17) * r * 0.82;
@@ -485,8 +501,9 @@ class ForegroundBeadPainter extends CustomPainter {
     required bool olive,
   }) {
     final rect = Rect.fromCircle(center: c, radius: r);
-    final base =
-        olive ? _mix(palette.base, const Color(0xFF7E8B4A), 0.35) : palette.base;
+    final base = olive
+        ? _mix(palette.base, const Color(0xFF7E8B4A), 0.35)
+        : palette.base;
     canvas.drawCircle(
       c,
       r,
@@ -494,11 +511,7 @@ class ForegroundBeadPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(-0.30, -0.45),
           radius: 1.1,
-          colors: _grad(dim, [
-            _lighten(base, 0.40),
-            base,
-            _darken(base, 0.45),
-          ]),
+          colors: _grad(dim, [_lighten(base, 0.40), base, _darken(base, 0.45)]),
           stops: const [0.0, 0.50, 1.0],
         ).createShader(rect),
     );
@@ -517,8 +530,14 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(c.dx - r * 1.2, y)
-          ..cubicTo(c.dx - r * 0.2, y + bend, c.dx + r * 0.3, y - bend,
-              c.dx + r * 1.2, y),
+          ..cubicTo(
+            c.dx - r * 0.2,
+            y + bend,
+            c.dx + r * 0.3,
+            y - bend,
+            c.dx + r * 1.2,
+            y,
+          ),
         grain,
       );
     }
@@ -584,10 +603,7 @@ class ForegroundBeadPainter extends CustomPainter {
         layer,
         Paint()
           ..shader = RadialGradient(
-            colors: [
-              _fade(tints[i], dim * 0.45),
-              _fade(tints[i], 0),
-            ],
+            colors: [_fade(tints[i], dim * 0.45), _fade(tints[i], 0)],
           ).createShader(layer),
       );
     }
@@ -704,7 +720,8 @@ class ForegroundBeadPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipPath(Path()..addOval(rect));
-    final pit = Paint()..color = _fade(_darken(palette.shadow, 0.10), dim * 0.50);
+    final pit = Paint()
+      ..color = _fade(_darken(palette.shadow, 0.10), dim * 0.50);
     for (var i = 0; i < 14; i++) {
       final a = _rnd(seed, i + 3) * math.pi * 2;
       final d = _rnd(seed, i + 23) * r * 0.85;
@@ -833,8 +850,7 @@ class ForegroundBeadPainter extends CustomPainter {
       );
       final isTekhelet = i.isOdd;
       final thread = isTekhelet ? tekhelet : wool;
-      final rect =
-          Rect.fromCenter(center: center, width: coilW, height: coilH);
+      final rect = Rect.fromCenter(center: center, width: coilW, height: coilH);
       final coil = RRect.fromRectAndRadius(rect, Radius.circular(coilH / 2));
 
       canvas.drawRRect(
@@ -899,8 +915,12 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(c.dx + t * r * 0.55, c.dy + r * 0.78)
-          ..quadraticBezierTo(c.dx + t * r * 0.85, c.dy + r * 1.25,
-              c.dx + t * r * 1.05, c.dy + r * 1.70),
+          ..quadraticBezierTo(
+            c.dx + t * r * 0.85,
+            c.dy + r * 1.25,
+            c.dx + t * r * 1.05,
+            c.dy + r * 1.70,
+          ),
         fringe,
       );
     }
@@ -960,12 +980,18 @@ class ForegroundBeadPainter extends CustomPainter {
       ..color = _fade(_darken(palette.shadow, 0.20), dim * 0.55);
     for (var i = 0; i < 2; i++) {
       final a0 = _rnd(seed, i + 87) * math.pi * 2;
-      final start = Offset(c.dx + math.cos(a0) * r * 0.18,
-          c.dy + math.sin(a0) * r * 0.18);
-      final mid = Offset(c.dx + math.cos(a0 + 0.6) * r * 0.55,
-          c.dy + math.sin(a0 + 0.6) * r * 0.55);
-      final end = Offset(c.dx + math.cos(a0 - 0.3) * r * 0.95,
-          c.dy + math.sin(a0 - 0.3) * r * 0.95);
+      final start = Offset(
+        c.dx + math.cos(a0) * r * 0.18,
+        c.dy + math.sin(a0) * r * 0.18,
+      );
+      final mid = Offset(
+        c.dx + math.cos(a0 + 0.6) * r * 0.55,
+        c.dy + math.sin(a0 + 0.6) * r * 0.55,
+      );
+      final end = Offset(
+        c.dx + math.cos(a0 - 0.3) * r * 0.95,
+        c.dy + math.sin(a0 - 0.3) * r * 0.95,
+      );
       canvas.drawPath(
         Path()
           ..moveTo(start.dx, start.dy)
@@ -998,21 +1024,19 @@ class ForegroundBeadPainter extends CustomPainter {
     const tekhelet = Color(0xFF1E3A8A);
 
     // Elongated master body.
-    final bodyRect =
-        Rect.fromCenter(center: c, width: r * 1.15, height: r * 2.05);
-    final body =
-        RRect.fromRectAndRadius(bodyRect, Radius.circular(r * 0.52));
+    final bodyRect = Rect.fromCenter(
+      center: c,
+      width: r * 1.15,
+      height: r * 2.05,
+    );
+    final body = RRect.fromRectAndRadius(bodyRect, Radius.circular(r * 0.52));
     canvas.drawRRect(
       body,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: _grad(dim, [
-            _lighten(wool, 0.18),
-            wool,
-            _darken(wool, 0.38),
-          ]),
+          colors: _grad(dim, [_lighten(wool, 0.18), wool, _darken(wool, 0.38)]),
         ).createShader(bodyRect),
     );
 
@@ -1027,10 +1051,16 @@ class ForegroundBeadPainter extends CustomPainter {
       final y = c.dy + t * r * 1.55;
       wrap.color = _fade(_mix(tekhelet, wool, 0.12 * (i % 3)), dim * 0.95);
       canvas.drawLine(
-          Offset(c.dx - r * 0.52, y), Offset(c.dx + r * 0.52, y), wrap);
+        Offset(c.dx - r * 0.52, y),
+        Offset(c.dx + r * 0.52, y),
+        wrap,
+      );
       wrap.color = _fade(_lighten(tekhelet, 0.35), dim * 0.55);
-      canvas.drawLine(Offset(c.dx - r * 0.48, y - r * 0.035),
-          Offset(c.dx + r * 0.48, y - r * 0.035), wrap);
+      canvas.drawLine(
+        Offset(c.dx - r * 0.48, y - r * 0.035),
+        Offset(c.dx + r * 0.48, y - r * 0.035),
+        wrap,
+      );
     }
 
     // Gold rimon bindings above and below the coil.
@@ -1060,8 +1090,12 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(c.dx + t * r * 0.70, c.dy + r * 1.02)
-          ..quadraticBezierTo(c.dx + t * r * 1.05, c.dy + r * 1.55,
-              c.dx + t * r * 1.30, c.dy + r * 2.10),
+          ..quadraticBezierTo(
+            c.dx + t * r * 1.05,
+            c.dy + r * 1.55,
+            c.dx + t * r * 1.30,
+            c.dy + r * 2.10,
+          ),
         fringe,
       );
     }
@@ -1136,8 +1170,12 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(c.dx + t * r * 0.35, c.dy + r * 1.05)
-          ..quadraticBezierTo(c.dx + t * r * 1.35, c.dy + r * 1.80,
-              c.dx + t * r * 2.00, c.dy + r * 2.60),
+          ..quadraticBezierTo(
+            c.dx + t * r * 1.35,
+            c.dy + r * 1.80,
+            c.dx + t * r * 2.00,
+            c.dy + r * 2.60,
+          ),
         strand,
       );
     }
@@ -1194,9 +1232,11 @@ class ForegroundBeadPainter extends CustomPainter {
       width: r * 0.96,
       height: r * 0.28,
     );
-    final vert = RRect.fromRectAndRadius(vertRect, Radius.circular(barW * 0.28));
-    final horiz =
-        RRect.fromRectAndRadius(horizRect, Radius.circular(r * 0.08));
+    final vert = RRect.fromRectAndRadius(
+      vertRect,
+      Radius.circular(barW * 0.28),
+    );
+    final horiz = RRect.fromRectAndRadius(horizRect, Radius.circular(r * 0.08));
 
     const drop = Offset(0.0, 1.6);
     final shadowPaint = Paint()..color = _fade(palette.shadow, dim * 0.60);
@@ -1243,14 +1283,14 @@ class ForegroundBeadPainter extends CustomPainter {
       width: r * 0.92,
       height: r * 2.05,
     );
-    final capsule =
-        RRect.fromRectAndRadius(capsuleRect, Radius.circular(r * 0.46));
+    final capsule = RRect.fromRectAndRadius(
+      capsuleRect,
+      Radius.circular(r * 0.46),
+    );
     canvas.drawRRect(
       capsule,
       Paint()
         ..shader = LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
           colors: _grad(dim, [
             _lighten(palette.base, 0.40),
             _lighten(palette.base, 0.12),
@@ -1293,8 +1333,12 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.drawPath(
         Path()
           ..moveTo(c.dx + t * r * 0.30, c.dy + r * 1.00)
-          ..quadraticBezierTo(c.dx + t * r * 1.10, c.dy + r * 1.70,
-              c.dx + t * r * 1.60, c.dy + r * 2.40),
+          ..quadraticBezierTo(
+            c.dx + t * r * 1.10,
+            c.dy + r * 1.70,
+            c.dx + t * r * 1.60,
+            c.dy + r * 2.40,
+          ),
         strand,
       );
     }
@@ -1423,10 +1467,7 @@ class ForegroundBeadPainter extends CustomPainter {
       r * 1.05,
       Paint()
         ..shader = RadialGradient(
-          colors: [
-            _fade(palette.glow, dim * 0.35),
-            _fade(palette.glow, 0),
-          ],
+          colors: [_fade(palette.glow, dim * 0.35), _fade(palette.glow, 0)],
         ).createShader(halo),
     );
     final star = _starPath(c, r * 0.92, r * 0.30, 4);
@@ -1521,10 +1562,7 @@ class ForegroundBeadPainter extends CustomPainter {
       radius * 2.1,
       Paint()
         ..shader = RadialGradient(
-          colors: [
-            _fade(palette.glow, 0.20),
-            _fade(palette.glow, 0),
-          ],
+          colors: [_fade(palette.glow, 0.20), _fade(palette.glow, 0)],
         ).createShader(glowRect),
     );
 

@@ -7,6 +7,24 @@ library;
 /// Written to disk on *every* bead transition by the storage layer, so it must
 /// stay small and JSON-cheap.
 class SessionState {
+  factory SessionState.fromMap(Map<dynamic, dynamic> map) {
+    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
+    return SessionState(
+      instrumentId: map['instrumentId']?.toString() ?? '',
+      currentNodeIndex: (map['currentNodeIndex'] as num?)?.toInt() ?? 0,
+      currentRound: (map['currentRound'] as num?)?.toInt() ?? 1,
+      isReversedDirection: map['isReversedDirection'] == true,
+      totalBeadsInSession: (map['totalBeadsInSession'] as num?)?.toInt() ?? 0,
+      elapsedSeconds: (map['elapsedSeconds'] as num?)?.toInt() ?? 0,
+      startedAt: startedAt,
+      lastUpdatedAt: _parseDate(map['lastUpdatedAt']) ?? startedAt,
+      activeGoalId: map['activeGoalId']?.toString(),
+      isCompleted: map['isCompleted'] == true,
+    );
+  }
+
+  factory SessionState.fromJson(Map<dynamic, dynamic> json) =>
+      SessionState.fromMap(json);
   SessionState({
     required this.instrumentId,
     this.currentNodeIndex = 0,
@@ -68,54 +86,52 @@ class SessionState {
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
       startedAt: startedAt ?? this.startedAt,
       lastUpdatedAt: lastUpdatedAt ?? this.lastUpdatedAt,
-      activeGoalId:
-          identical(activeGoalId, _unset) ? this.activeGoalId : activeGoalId as String?,
+      activeGoalId: identical(activeGoalId, _unset)
+          ? this.activeGoalId
+          : activeGoalId as String?,
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'instrumentId': instrumentId,
-        'currentNodeIndex': currentNodeIndex,
-        'currentRound': currentRound,
-        'isReversedDirection': isReversedDirection,
-        'totalBeadsInSession': totalBeadsInSession,
-        'elapsedSeconds': elapsedSeconds,
-        'startedAt': startedAt.toIso8601String(),
-        'lastUpdatedAt': lastUpdatedAt.toIso8601String(),
-        'activeGoalId': activeGoalId,
-        'isCompleted': isCompleted,
-      };
-
-  factory SessionState.fromMap(Map<dynamic, dynamic> map) {
-    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
-    return SessionState(
-      instrumentId: map['instrumentId']?.toString() ?? '',
-      currentNodeIndex: (map['currentNodeIndex'] as num?)?.toInt() ?? 0,
-      currentRound: (map['currentRound'] as num?)?.toInt() ?? 1,
-      isReversedDirection: map['isReversedDirection'] == true,
-      totalBeadsInSession: (map['totalBeadsInSession'] as num?)?.toInt() ?? 0,
-      elapsedSeconds: (map['elapsedSeconds'] as num?)?.toInt() ?? 0,
-      startedAt: startedAt,
-      lastUpdatedAt: _parseDate(map['lastUpdatedAt']) ?? startedAt,
-      activeGoalId: map['activeGoalId']?.toString(),
-      isCompleted: map['isCompleted'] == true,
-    );
-  }
+    'instrumentId': instrumentId,
+    'currentNodeIndex': currentNodeIndex,
+    'currentRound': currentRound,
+    'isReversedDirection': isReversedDirection,
+    'totalBeadsInSession': totalBeadsInSession,
+    'elapsedSeconds': elapsedSeconds,
+    'startedAt': startedAt.toIso8601String(),
+    'lastUpdatedAt': lastUpdatedAt.toIso8601String(),
+    'activeGoalId': activeGoalId,
+    'isCompleted': isCompleted,
+  };
 
   Map<String, dynamic> toJson() => toMap();
 
-  factory SessionState.fromJson(Map<dynamic, dynamic> json) =>
-      SessionState.fromMap(json);
-
   @override
-  String toString() => 'SessionState($instrumentId, node: $currentNodeIndex, '
+  String toString() =>
+      'SessionState($instrumentId, node: $currentNodeIndex, '
       'round: $currentRound, reversed: $isReversedDirection, '
       'beads: $totalBeadsInSession)';
 }
 
 /// One finished practice session, appended to the history log.
 class CompletionLog {
+  factory CompletionLog.fromMap(Map<dynamic, dynamic> map) {
+    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
+    return CompletionLog(
+      id: map['id']?.toString() ?? '',
+      instrumentId: map['instrumentId']?.toString() ?? '',
+      goalId: map['goalId']?.toString(),
+      beadsCounted: (map['beadsCounted'] as num?)?.toInt() ?? 0,
+      roundsCompleted: (map['roundsCompleted'] as num?)?.toInt() ?? 0,
+      startedAt: startedAt,
+      endedAt: _parseDate(map['endedAt']) ?? startedAt,
+    );
+  }
+
+  factory CompletionLog.fromJson(Map<dynamic, dynamic> json) =>
+      CompletionLog.fromMap(json);
   const CompletionLog({
     required this.id,
     required this.instrumentId,
@@ -141,32 +157,16 @@ class CompletionLog {
   int get durationSeconds => duration.inSeconds;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'instrumentId': instrumentId,
-        'goalId': goalId,
-        'beadsCounted': beadsCounted,
-        'roundsCompleted': roundsCompleted,
-        'startedAt': startedAt.toIso8601String(),
-        'endedAt': endedAt.toIso8601String(),
-      };
-
-  factory CompletionLog.fromMap(Map<dynamic, dynamic> map) {
-    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
-    return CompletionLog(
-      id: map['id']?.toString() ?? '',
-      instrumentId: map['instrumentId']?.toString() ?? '',
-      goalId: map['goalId']?.toString(),
-      beadsCounted: (map['beadsCounted'] as num?)?.toInt() ?? 0,
-      roundsCompleted: (map['roundsCompleted'] as num?)?.toInt() ?? 0,
-      startedAt: startedAt,
-      endedAt: _parseDate(map['endedAt']) ?? startedAt,
-    );
-  }
+    'id': id,
+    'instrumentId': instrumentId,
+    'goalId': goalId,
+    'beadsCounted': beadsCounted,
+    'roundsCompleted': roundsCompleted,
+    'startedAt': startedAt.toIso8601String(),
+    'endedAt': endedAt.toIso8601String(),
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory CompletionLog.fromJson(Map<dynamic, dynamic> json) =>
-      CompletionLog.fromMap(json);
 }
 
 const Object _unset = Object();

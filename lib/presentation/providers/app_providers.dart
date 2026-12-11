@@ -74,7 +74,8 @@ final sensoryFeedbackProvider = Provider<SensoryFeedbackService>((ref) {
 
 /// Versioned JSON export / import.
 final jsonPortabilityProvider = Provider<JsonPortabilityService>(
-  (ref) => JsonPortabilityService(repository: ref.watch(storageRepositoryProvider)),
+  (ref) =>
+      JsonPortabilityService(repository: ref.watch(storageRepositoryProvider)),
 );
 
 // -----------------------------------------------------------------------------
@@ -89,6 +90,62 @@ enum TextLayer { originalScript, transliteration, translation, meditationNote }
 /// Handwritten immutable state with `copyWith` + `toMap`/`fromMap` so it can be
 /// flattened into the repository's `settings` key/value table.
 class SettingsState {
+  factory SettingsState.fromMap(Map<String, String> map) {
+    const defaults = SettingsState();
+    bool flag(String key, bool fallback) {
+      final raw = map[key];
+      if (raw == null) return fallback;
+      return raw == 'true';
+    }
+
+    double number(String key, double fallback) =>
+        double.tryParse(map[key] ?? '') ?? fallback;
+    int whole(String key, int fallback) =>
+        int.tryParse(map[key] ?? '') ?? fallback;
+
+    return SettingsState(
+      languageCode: map.containsKey('language')
+          ? LanguageCode.normalize(map['language'])
+          : defaults.languageCode,
+      tradition: TraditionType.fromId(
+        map['tradition'] ?? defaults.tradition.id,
+      ),
+      darkMode: flag('darkMode', defaults.darkMode),
+      audioEnabled: flag('audioEnabled', defaults.audioEnabled),
+      hapticsEnabled: flag('hapticsEnabled', defaults.hapticsEnabled),
+      originalScriptVisible: flag(
+        'layer.originalScript',
+        defaults.originalScriptVisible,
+      ),
+      transliterationVisible: flag(
+        'layer.transliteration',
+        defaults.transliterationVisible,
+      ),
+      translationVisible: flag(
+        'layer.translation',
+        defaults.translationVisible,
+      ),
+      meditationNoteVisible: flag(
+        'layer.meditationNote',
+        defaults.meditationNoteVisible,
+      ),
+      fontScale: number('fontScale', defaults.fontScale).clamp(0.7, 1.8),
+      voiceCadenceEnabled: flag(
+        'voiceCadenceEnabled',
+        defaults.voiceCadenceEnabled,
+      ),
+      vadSensitivity: number(
+        'vadSensitivity',
+        defaults.vadSensitivity,
+      ).clamp(0.0, 1.0),
+      autoPacerEnabled: flag('autoPacerEnabled', defaults.autoPacerEnabled),
+      autoPacerSeconds: whole(
+        'autoPacerSeconds',
+        defaults.autoPacerSeconds,
+      ).clamp(3, 120),
+      pocketMode: flag('pocketMode', defaults.pocketMode),
+    );
+  }
   const SettingsState({
     this.languageCode = LanguageCode.spanish,
     this.tradition = TraditionType.hinduBuddhist,
@@ -137,11 +194,11 @@ class SettingsState {
 
   /// The visible layer set, in render order.
   Set<TextLayer> get visibleLayers => <TextLayer>{
-        if (originalScriptVisible) TextLayer.originalScript,
-        if (transliterationVisible) TextLayer.transliteration,
-        if (translationVisible) TextLayer.translation,
-        if (meditationNoteVisible) TextLayer.meditationNote,
-      };
+    if (originalScriptVisible) TextLayer.originalScript,
+    if (transliterationVisible) TextLayer.transliteration,
+    if (translationVisible) TextLayer.translation,
+    if (meditationNoteVisible) TextLayer.meditationNote,
+  };
 
   bool isLayerVisible(TextLayer layer) => visibleLayers.contains(layer);
 
@@ -168,10 +225,13 @@ class SettingsState {
       darkMode: darkMode ?? this.darkMode,
       audioEnabled: audioEnabled ?? this.audioEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
-      originalScriptVisible: originalScriptVisible ?? this.originalScriptVisible,
-      transliterationVisible: transliterationVisible ?? this.transliterationVisible,
+      originalScriptVisible:
+          originalScriptVisible ?? this.originalScriptVisible,
+      transliterationVisible:
+          transliterationVisible ?? this.transliterationVisible,
       translationVisible: translationVisible ?? this.translationVisible,
-      meditationNoteVisible: meditationNoteVisible ?? this.meditationNoteVisible,
+      meditationNoteVisible:
+          meditationNoteVisible ?? this.meditationNoteVisible,
       fontScale: fontScale ?? this.fontScale,
       voiceCadenceEnabled: voiceCadenceEnabled ?? this.voiceCadenceEnabled,
       vadSensitivity: vadSensitivity ?? this.vadSensitivity,
@@ -196,61 +256,22 @@ class SettingsState {
   }
 
   Map<String, String> toMap() => <String, String>{
-        'language': LanguageCode.normalize(languageCode),
-        'tradition': tradition.id,
-        'darkMode': '$darkMode',
-        'audioEnabled': '$audioEnabled',
-        'hapticsEnabled': '$hapticsEnabled',
-        'layer.originalScript': '$originalScriptVisible',
-        'layer.transliteration': '$transliterationVisible',
-        'layer.translation': '$translationVisible',
-        'layer.meditationNote': '$meditationNoteVisible',
-        'fontScale': '$fontScale',
-        'voiceCadenceEnabled': '$voiceCadenceEnabled',
-        'vadSensitivity': '$vadSensitivity',
-        'autoPacerEnabled': '$autoPacerEnabled',
-        'autoPacerSeconds': '$autoPacerSeconds',
-        'pocketMode': '$pocketMode',
-      };
-
-  factory SettingsState.fromMap(Map<String, String> map) {
-    final defaults = SettingsState();
-    bool flag(String key, bool fallback) {
-      final raw = map[key];
-      if (raw == null) return fallback;
-      return raw == 'true';
-    }
-
-    double number(String key, double fallback) =>
-        double.tryParse(map[key] ?? '') ?? fallback;
-    int whole(String key, int fallback) =>
-        int.tryParse(map[key] ?? '') ?? fallback;
-
-    return SettingsState(
-      languageCode: map.containsKey('language')
-          ? LanguageCode.normalize(map['language'])
-          : defaults.languageCode,
-      tradition: TraditionType.fromId(map['tradition'] ?? defaults.tradition.id),
-      darkMode: flag('darkMode', defaults.darkMode),
-      audioEnabled: flag('audioEnabled', defaults.audioEnabled),
-      hapticsEnabled: flag('hapticsEnabled', defaults.hapticsEnabled),
-      originalScriptVisible:
-          flag('layer.originalScript', defaults.originalScriptVisible),
-      transliterationVisible:
-          flag('layer.transliteration', defaults.transliterationVisible),
-      translationVisible: flag('layer.translation', defaults.translationVisible),
-      meditationNoteVisible:
-          flag('layer.meditationNote', defaults.meditationNoteVisible),
-      fontScale: number('fontScale', defaults.fontScale).clamp(0.7, 1.8),
-      voiceCadenceEnabled: flag('voiceCadenceEnabled', defaults.voiceCadenceEnabled),
-      vadSensitivity:
-          number('vadSensitivity', defaults.vadSensitivity).clamp(0.0, 1.0),
-      autoPacerEnabled: flag('autoPacerEnabled', defaults.autoPacerEnabled),
-      autoPacerSeconds:
-          whole('autoPacerSeconds', defaults.autoPacerSeconds).clamp(3, 120),
-      pocketMode: flag('pocketMode', defaults.pocketMode),
-    );
-  }
+    'language': LanguageCode.normalize(languageCode),
+    'tradition': tradition.id,
+    'darkMode': '$darkMode',
+    'audioEnabled': '$audioEnabled',
+    'hapticsEnabled': '$hapticsEnabled',
+    'layer.originalScript': '$originalScriptVisible',
+    'layer.transliteration': '$transliterationVisible',
+    'layer.translation': '$translationVisible',
+    'layer.meditationNote': '$meditationNoteVisible',
+    'fontScale': '$fontScale',
+    'voiceCadenceEnabled': '$voiceCadenceEnabled',
+    'vadSensitivity': '$vadSensitivity',
+    'autoPacerEnabled': '$autoPacerEnabled',
+    'autoPacerSeconds': '$autoPacerSeconds',
+    'pocketMode': '$pocketMode',
+  };
 }
 
 /// Loads settings from the repository at startup and writes every change back.
@@ -269,7 +290,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
       final stored = await ref.read(storageRepositoryProvider).loadSettings();
       if (_disposed || stored.isEmpty) return;
       state = SettingsState.fromMap(stored);
-    } catch (_) {
+    } on Object catch (_) {
       // A corrupt settings row must never block contemplation.
     }
   }
@@ -278,18 +299,20 @@ class SettingsNotifier extends Notifier<SettingsState> {
     state = next;
     try {
       await ref.read(storageRepositoryProvider).saveSettings(next.toMap());
-    } catch (_) {
+    } on Object catch (_) {
       // Persisting is best-effort; the in-memory state already changed.
     }
   }
 
-  Future<void> setLanguage(String languageCode) =>
-      _commit(state.copyWith(languageCode: LanguageCode.normalize(languageCode)));
+  Future<void> setLanguage(String languageCode) => _commit(
+    state.copyWith(languageCode: LanguageCode.normalize(languageCode)),
+  );
 
   Future<void> setTradition(TraditionType tradition) =>
       _commit(state.copyWith(tradition: tradition));
 
-  Future<void> setDarkMode(bool value) => _commit(state.copyWith(darkMode: value));
+  Future<void> setDarkMode(bool value) =>
+      _commit(state.copyWith(darkMode: value));
 
   Future<void> setAudioEnabled(bool value) =>
       _commit(state.copyWith(audioEnabled: value));
@@ -324,8 +347,9 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> togglePocketMode() => setPocketMode(!state.pocketMode);
 }
 
-final settingsProvider =
-    NotifierProvider<SettingsNotifier, SettingsState>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(
+  SettingsNotifier.new,
+);
 
 // -----------------------------------------------------------------------------
 // Theme, locale and vocabulary
@@ -366,19 +390,20 @@ final vocabularyProvider = Provider<TraditionVocabulary>((ref) {
 });
 
 /// The render palette for the bead canvas, tinted by the active tradition.
-final beadPaletteProvider = Provider.family<BeadPalette, BeadMaterial>(
-  (ref, material) {
-    final profile = ref.watch(chameleonProfileProvider);
-    final base = BeadPalette.forMaterial(material, isDark: profile.isDark);
-    return base.copyWith(
-      cord: profile.cordColor,
-      divider: profile.divider,
-      gold: profile.gold,
-      glow: profile.glow,
-      background: profile.background,
-    );
-  },
-);
+final beadPaletteProvider = Provider.family<BeadPalette, BeadMaterial>((
+  ref,
+  material,
+) {
+  final profile = ref.watch(chameleonProfileProvider);
+  final base = BeadPalette.forMaterial(material, isDark: profile.isDark);
+  return base.copyWith(
+    cord: profile.cordColor,
+    divider: profile.divider,
+    gold: profile.gold,
+    glow: profile.glow,
+    background: profile.background,
+  );
+});
 
 // -----------------------------------------------------------------------------
 // Catalog
@@ -418,8 +443,8 @@ class CatalogNotifier extends AsyncNotifier<List<InstrumentTemplate>> {
 
 final catalogProvider =
     AsyncNotifierProvider<CatalogNotifier, List<InstrumentTemplate>>(
-  CatalogNotifier.new,
-);
+      CatalogNotifier.new,
+    );
 
 /// The prayer / mantra / reflection catalog used by the reader.
 final prayerCatalogProvider = FutureProvider<Map<String, PrayerContent>>(
@@ -427,8 +452,10 @@ final prayerCatalogProvider = FutureProvider<Map<String, PrayerContent>>(
 );
 
 /// Convenience lookup for the currently displayed node's text.
-final prayerContentProvider =
-    Provider.family<PrayerContent?, String>((ref, prayerContentId) {
+final prayerContentProvider = Provider.family<PrayerContent?, String>((
+  ref,
+  prayerContentId,
+) {
   final catalog = ref.watch(prayerCatalogProvider).valueOrNull;
   if (catalog == null) return null;
   return catalog[prayerContentId];
@@ -451,11 +478,13 @@ class SessionSnapshot {
   /// Id of the [PrayerContent] to display right now.
   String get prayerContentId => node?.prayerContentId ?? '';
 
-  SessionSnapshot copyWith({InstrumentTemplate? template, SessionState? state}) =>
-      SessionSnapshot(
-        template: template ?? this.template,
-        state: state ?? this.state,
-      );
+  SessionSnapshot copyWith({
+    InstrumentTemplate? template,
+    SessionState? state,
+  }) => SessionSnapshot(
+    template: template ?? this.template,
+    state: state ?? this.state,
+  );
 }
 
 /// Owns every bead transition: engine step → persist → sensory feedback →
@@ -501,10 +530,9 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
     required InstrumentTemplate template,
     String? goalId,
   }) async {
-    final next = ref.read(sequenceEngineProvider).startSession(
-          template,
-          goalId: goalId,
-        );
+    final next = ref
+        .read(sequenceEngineProvider)
+        .startSession(template, goalId: goalId);
     final snapshot = SessionSnapshot(template: template, state: next);
     state = snapshot;
     await ref.read(storageRepositoryProvider).saveSessionState(next);
@@ -539,7 +567,9 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
 
     state = snapshot.copyWith(state: transition.state);
     // Persist on EVERY transition — this is what makes Resume exact.
-    await ref.read(storageRepositoryProvider).saveSessionState(transition.state);
+    await ref
+        .read(storageRepositoryProvider)
+        .saveSessionState(transition.state);
     // Queued synchronously, before this transition returns, so a caller awaiting
     // [pendingCredits] can never observe a not-yet-queued credit.
     _enqueueCredit(transition);
@@ -555,7 +585,9 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
         .read(sequenceEngineProvider)
         .jumpTo(snapshot.template, snapshot.state, nodeIndex);
     state = snapshot.copyWith(state: transition.state);
-    await ref.read(storageRepositoryProvider).saveSessionState(transition.state);
+    await ref
+        .read(storageRepositoryProvider)
+        .saveSessionState(transition.state);
   }
 
   /// Refreshes `elapsedSeconds`; called once per second by the session timer.
@@ -563,7 +595,9 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
     final snapshot = state;
     if (snapshot == null) return;
     state = snapshot.copyWith(
-      state: ref.read(sequenceEngineProvider).tick(snapshot.state, DateTime.now()),
+      state: ref
+          .read(sequenceEngineProvider)
+          .tick(snapshot.state, DateTime.now()),
     );
   }
 
@@ -617,7 +651,10 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
       } else if (transition.feedbackNodeType == BeadNodeType.majorDivider) {
         await sensory.playDivider();
       } else {
-        await sensory.playForNodeType(transition.feedbackNodeType, material: material);
+        await sensory.playForNodeType(
+          transition.feedbackNodeType,
+          material: material,
+        );
       }
     } else if (transition.didRetreat) {
       await sensory.playBead(BeadMaterial.sandalwood);
@@ -669,8 +706,9 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
   Future<void> get pendingCredits => _creditQueue;
 }
 
-final sessionProvider =
-    NotifierProvider<SessionNotifier, SessionSnapshot?>(SessionNotifier.new);
+final sessionProvider = NotifierProvider<SessionNotifier, SessionSnapshot?>(
+  SessionNotifier.new,
+);
 
 // -----------------------------------------------------------------------------
 // Goals + history
@@ -738,7 +776,9 @@ final activeGoalProvider = Provider<PracticeGoal?>((ref) {
 
 /// The VAD thresholds implied by the sensitivity slider.
 final voiceCadenceConfigProvider = Provider<VoiceCadenceConfig>((ref) {
-  final sensitivity = ref.watch(settingsProvider.select((s) => s.vadSensitivity));
+  final sensitivity = ref.watch(
+    settingsProvider.select((s) => s.vadSensitivity),
+  );
   return const VoiceCadenceConfig().withSensitivity(sensitivity);
 });
 

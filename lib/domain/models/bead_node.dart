@@ -4,7 +4,7 @@
 /// nodes by [index]; `BeadNode.index` must always equal its list position.
 library;
 
-import 'tradition_profile.dart';
+import 'package:korda/domain/models/tradition_profile.dart';
 
 /// Semantic role of a node. Drives visual radius, haptics and audio.
 enum BeadNodeType {
@@ -60,6 +60,27 @@ enum BeadNodeType {
 
 /// One bead / position in an [InstrumentTemplate] sequence.
 class BeadNode {
+  factory BeadNode.fromMap(Map<dynamic, dynamic> map) {
+    final type = BeadNodeType.fromId(map['nodeType']);
+    return BeadNode(
+      index: (map['index'] as num?)?.toInt() ?? 0,
+      id: map['id']?.toString() ?? '',
+      nodeType: type,
+      prayerContentId: map['prayerContentId']?.toString() ?? '',
+      sectionTitle: map['sectionTitle'] == null
+          ? null
+          : LocalizedText.fromMap(map['sectionTitle'] as Map<dynamic, dynamic>),
+      beadNumberInSubSection:
+          (map['beadNumberInSubSection'] as num?)?.toInt() ?? 1,
+      visualRadiusScale:
+          (map['visualRadiusScale'] as num?)?.toDouble() ??
+          type.defaultRadiusScale,
+      subSectionIndex: (map['subSectionIndex'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  factory BeadNode.fromJson(Map<dynamic, dynamic> json) =>
+      BeadNode.fromMap(json);
   const BeadNode({
     required this.index,
     required this.id,
@@ -116,44 +137,25 @@ class BeadNode {
       nodeType: nodeType ?? this.nodeType,
       prayerContentId: prayerContentId ?? this.prayerContentId,
       sectionTitle: sectionTitle ?? this.sectionTitle,
-      beadNumberInSubSection: beadNumberInSubSection ?? this.beadNumberInSubSection,
+      beadNumberInSubSection:
+          beadNumberInSubSection ?? this.beadNumberInSubSection,
       visualRadiusScale: visualRadiusScale ?? this.visualRadiusScale,
       subSectionIndex: subSectionIndex ?? this.subSectionIndex,
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'index': index,
-        'id': id,
-        'nodeType': nodeType.id,
-        'prayerContentId': prayerContentId,
-        'sectionTitle': sectionTitle?.toMap(),
-        'beadNumberInSubSection': beadNumberInSubSection,
-        'visualRadiusScale': visualRadiusScale,
-        'subSectionIndex': subSectionIndex,
-      };
-
-  factory BeadNode.fromMap(Map<dynamic, dynamic> map) {
-    final type = BeadNodeType.fromId(map['nodeType']);
-    return BeadNode(
-      index: (map['index'] as num?)?.toInt() ?? 0,
-      id: map['id']?.toString() ?? '',
-      nodeType: type,
-      prayerContentId: map['prayerContentId']?.toString() ?? '',
-      sectionTitle: map['sectionTitle'] == null
-          ? null
-          : LocalizedText.fromMap(map['sectionTitle'] as Map<dynamic, dynamic>),
-      beadNumberInSubSection:
-          (map['beadNumberInSubSection'] as num?)?.toInt() ?? 1,
-      visualRadiusScale: (map['visualRadiusScale'] as num?)?.toDouble() ??
-          type.defaultRadiusScale,
-      subSectionIndex: (map['subSectionIndex'] as num?)?.toInt() ?? 0,
-    );
-  }
+    'index': index,
+    'id': id,
+    'nodeType': nodeType.id,
+    'prayerContentId': prayerContentId,
+    'sectionTitle': sectionTitle?.toMap(),
+    'beadNumberInSubSection': beadNumberInSubSection,
+    'visualRadiusScale': visualRadiusScale,
+    'subSectionIndex': subSectionIndex,
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory BeadNode.fromJson(Map<dynamic, dynamic> json) => BeadNode.fromMap(json);
 
   @override
   String toString() => 'BeadNode($index, ${nodeType.id}, $prayerContentId)';

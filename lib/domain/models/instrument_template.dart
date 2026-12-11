@@ -2,8 +2,8 @@
 /// metadata. Part of the frozen Phase 0 contract layer.
 library;
 
-import 'bead_node.dart';
-import 'tradition_profile.dart';
+import 'package:korda/domain/models/bead_node.dart';
+import 'package:korda/domain/models/tradition_profile.dart';
 
 /// A prayer instrument (japa mala, rosary, tasbih, focus rope).
 ///
@@ -11,6 +11,31 @@ import 'tradition_profile.dart';
 /// must equal `i`; [validate] enforces this and is asserted by the storage
 /// layer before every save.
 class InstrumentTemplate {
+  factory InstrumentTemplate.fromMap(Map<dynamic, dynamic> map) {
+    final rawNodes = map['nodes'];
+    final nodes = <BeadNode>[];
+    if (rawNodes is List) {
+      for (final entry in rawNodes) {
+        if (entry is Map) nodes.add(BeadNode.fromMap(entry));
+      }
+    }
+    return InstrumentTemplate(
+      id: map['id']?.toString() ?? '',
+      name: LocalizedText.fromMap(map['name'] as Map<dynamic, dynamic>?),
+      tradition: TraditionType.fromId(map['tradition']),
+      material: BeadMaterial.fromId(map['material']),
+      topology: InstrumentTopology.fromId(map['topology']),
+      reverseOnLoop: map['reverseOnLoop'] == true,
+      isCustom: map['isCustom'] == true,
+      description: LocalizedText.fromMap(
+        map['description'] as Map<dynamic, dynamic>?,
+      ),
+      nodes: nodes,
+    ).reindexed();
+  }
+
+  factory InstrumentTemplate.fromJson(Map<dynamic, dynamic> json) =>
+      InstrumentTemplate.fromMap(json);
   const InstrumentTemplate({
     required this.id,
     required this.name,
@@ -145,43 +170,18 @@ class InstrumentTemplate {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'name': name.toMap(),
-        'tradition': tradition.id,
-        'material': material.id,
-        'topology': topology.id,
-        'reverseOnLoop': reverseOnLoop,
-        'isCustom': isCustom,
-        'description': description.toMap(),
-        'nodes': nodes.map((n) => n.toMap()).toList(growable: false),
-      };
-
-  factory InstrumentTemplate.fromMap(Map<dynamic, dynamic> map) {
-    final rawNodes = map['nodes'];
-    final nodes = <BeadNode>[];
-    if (rawNodes is List) {
-      for (final entry in rawNodes) {
-        if (entry is Map) nodes.add(BeadNode.fromMap(entry));
-      }
-    }
-    return InstrumentTemplate(
-      id: map['id']?.toString() ?? '',
-      name: LocalizedText.fromMap(map['name'] as Map<dynamic, dynamic>?),
-      tradition: TraditionType.fromId(map['tradition']),
-      material: BeadMaterial.fromId(map['material']),
-      topology: InstrumentTopology.fromId(map['topology']),
-      reverseOnLoop: map['reverseOnLoop'] == true,
-      isCustom: map['isCustom'] == true,
-      description:
-          LocalizedText.fromMap(map['description'] as Map<dynamic, dynamic>?),
-      nodes: nodes,
-    ).reindexed();
-  }
+    'id': id,
+    'name': name.toMap(),
+    'tradition': tradition.id,
+    'material': material.id,
+    'topology': topology.id,
+    'reverseOnLoop': reverseOnLoop,
+    'isCustom': isCustom,
+    'description': description.toMap(),
+    'nodes': nodes.map((n) => n.toMap()).toList(growable: false),
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory InstrumentTemplate.fromJson(Map<dynamic, dynamic> json) =>
-      InstrumentTemplate.fromMap(json);
 
   @override
   String toString() =>

@@ -33,9 +33,9 @@
 /// decrements by one (floored at zero) for every `stepBack` that moves.
 library;
 
-import '../models/bead_node.dart';
-import '../models/instrument_template.dart';
-import '../models/session_state.dart';
+import 'package:korda/domain/models/bead_node.dart';
+import 'package:korda/domain/models/instrument_template.dart';
+import 'package:korda/domain/models/session_state.dart';
 
 /// What happened during one engine transition.
 enum SequenceEventType {
@@ -106,7 +106,8 @@ class GuruTurnaroundEvent {
   final bool nowReversed;
 
   @override
-  String toString() => 'GuruTurnaroundEvent($instrumentId, round $round, '
+  String toString() =>
+      'GuruTurnaroundEvent($instrumentId, round $round, '
       '$fromNodeIndex -> $toNodeIndex, reversed: $nowReversed)';
 }
 
@@ -132,7 +133,8 @@ class SequenceTransition {
   final LoopCompletedEvent? loopCompletedEvent;
   final GuruTurnaroundEvent? guruTurnaroundEvent;
 
-  bool get didMove => events.contains(SequenceEventType.beadAdvanced) ||
+  bool get didMove =>
+      events.contains(SequenceEventType.beadAdvanced) ||
       events.contains(SequenceEventType.beadRetreated);
 
   bool get didAdvance => events.contains(SequenceEventType.beadAdvanced);
@@ -147,7 +149,8 @@ class SequenceTransition {
       node?.nodeType ?? BeadNodeType.standardBead;
 
   @override
-  String toString() => 'SequenceTransition(${events.map((e) => e.name).join(', ')}, '
+  String toString() =>
+      'SequenceTransition(${events.map((e) => e.name).join(', ')}, '
       'node: ${state.currentNodeIndex}, round: ${state.currentRound})';
 }
 
@@ -169,14 +172,9 @@ class SequenceEngine {
     return SessionState(
       instrumentId: template.id,
       currentNodeIndex: template.headIndex ?? 0,
-      currentRound: 1,
-      isReversedDirection: false,
-      totalBeadsInSession: 0,
-      elapsedSeconds: 0,
       startedAt: at,
       lastUpdatedAt: at,
       activeGoalId: goalId,
-      isCompleted: false,
     );
   }
 
@@ -185,8 +183,7 @@ class SequenceEngine {
     InstrumentTemplate template, {
     String? goalId,
     DateTime? now,
-  }) =>
-      startSession(template, goalId: goalId, now: now);
+  }) => startSession(template, goalId: goalId, now: now);
 
   /// Updates the wall-clock fields of [current] without touching the cursor.
   SessionState tick(SessionState current, DateTime now) {
@@ -214,16 +211,14 @@ class SequenceEngine {
     InstrumentTemplate template,
     SessionState current, {
     DateTime? now,
-  }) =>
-      _advance(template, current, now);
+  }) => _advance(template, current, now);
 
   /// [stepBack] plus the transition descriptor.
   SequenceTransition stepBackDetailed(
     InstrumentTemplate template,
     SessionState current, {
     DateTime? now,
-  }) =>
-      _stepBack(template, current, now);
+  }) => _stepBack(template, current, now);
 
   /// Jumps to an arbitrary node index (mini-map tap). Never fires turnaround
   /// events; it is an explicit navigation, not a bead touch.

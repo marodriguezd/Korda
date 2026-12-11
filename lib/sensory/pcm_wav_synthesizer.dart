@@ -65,7 +65,11 @@ class PcmWavSynthesizer {
     for (var i = 0; i < frames; i++) {
       final clamped = sampleAt(i).clamp(-1.0, 1.0);
       final quantised = (clamped * 32767.0).round().clamp(-32768, 32767);
-      view.setInt16(wavHeaderBytes + i * bytesPerFrame, quantised, Endian.little);
+      view.setInt16(
+        wavHeaderBytes + i * bytesPerFrame,
+        quantised,
+        Endian.little,
+      );
     }
     return bytes;
   }
@@ -191,7 +195,8 @@ class PcmWavSynthesizer {
       final bend = t - 0.0035 * t * t;
       var sum = 0.0;
       for (final partial in partials) {
-        sum += partial.amp *
+        sum +=
+            partial.amp *
             math.exp(-t / partial.tau) *
             math.sin(2 * math.pi * partial.freq * bend);
       }
@@ -246,12 +251,12 @@ class PcmWavSynthesizer {
   ///
   /// Keys: `wood`, `seed`, `crystal`, `divider`, `bell`.
   Map<String, Uint8List> generateDefaultBank() => <String, Uint8List>{
-        'wood': generateWoodClick(),
-        'seed': generateSeedClick(),
-        'crystal': generateCrystalClink(),
-        'divider': generateDividerChime(),
-        'bell': generateCompletionBell(),
-      };
+    'wood': generateWoodClick(),
+    'seed': generateSeedClick(),
+    'crystal': generateCrystalClink(),
+    'divider': generateDividerChime(),
+    'bell': generateCompletionBell(),
+  };
 
   // ---------------------------------------------------------------------------
   // Internals
@@ -291,8 +296,7 @@ class PcmWavSynthesizer {
     double t, {
     required double attackSeconds,
     required double tau,
-  }) =>
-      _attack(t, attackSeconds) * math.exp(-t / tau);
+  }) => _attack(t, attackSeconds) * math.exp(-t / tau);
 
   static void _writeAscii(Uint8List bytes, int offset, String value) {
     for (var i = 0; i < value.length; i++) {

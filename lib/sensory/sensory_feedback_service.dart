@@ -16,15 +16,10 @@ import 'package:flutter/services.dart';
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 
-import 'pcm_wav_synthesizer.dart';
+import 'package:korda/sensory/pcm_wav_synthesizer.dart';
 
 /// Haptic impulse shapes used by the service.
-enum HapticImpulse {
-  light,
-  medium,
-  heavy,
-  doubleMedium,
-}
+enum HapticImpulse { light, medium, heavy, doubleMedium }
 
 /// Plays Korda's procedurally synthesized beads and haptics.
 class SensoryFeedbackService {
@@ -91,7 +86,7 @@ class SensoryFeedbackService {
       }
       _resonantPlayer = await _spawnPlayer();
       _ready = true;
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
       _ready = false;
     }
@@ -110,7 +105,7 @@ class SensoryFeedbackService {
     for (final player in players) {
       try {
         await player.dispose();
-      } catch (_) {
+      } on Object catch (_) {
         _failures++;
       }
     }
@@ -141,49 +136,46 @@ class SensoryFeedbackService {
   // ---------------------------------------------------------------------------
 
   /// Standard bead: light impact + the material's click.
-  Future<void> playBead(BeadMaterial material) => _fire(
-        _materialClip(material),
-        impulse: HapticImpulse.light,
-      );
+  Future<void> playBead(BeadMaterial material) =>
+      _fire(_materialClip(material), impulse: HapticImpulse.light);
 
   /// Major divider (Our Father bead / 33rd tasbih bead): double medium impact
   /// + divider chime.
   Future<void> playDivider() => _fire(
-        _cache['divider'] ?? _synthesizer.generateDividerChime(),
-        impulse: HapticImpulse.doubleMedium,
-      );
+    _cache['divider'] ?? _synthesizer.generateDividerChime(),
+    impulse: HapticImpulse.doubleMedium,
+  );
 
   /// Terminal / Guru node: heavy impact + completion bell.
   Future<void> playTerminal() => _fire(
-        _cache['bell'] ?? _synthesizer.generateCompletionBell(),
-        impulse: HapticImpulse.heavy,
-        resonant: true,
-      );
+    _cache['bell'] ?? _synthesizer.generateCompletionBell(),
+    impulse: HapticImpulse.heavy,
+    resonant: true,
+  );
 
   /// Round / loop completion (the Sumeru turnaround): chime + medium impact.
   Future<void> playRoundComplete() => _fire(
-        _cache['divider'] ?? _synthesizer.generateDividerChime(),
-        impulse: HapticImpulse.medium,
-      );
+    _cache['divider'] ?? _synthesizer.generateDividerChime(),
+    impulse: HapticImpulse.medium,
+  );
 
   /// Whole-instrument completion: bell + heavy impact.
   Future<void> playCompletion() => _fire(
-        _cache['bell'] ?? _synthesizer.generateCompletionBell(),
-        impulse: HapticImpulse.heavy,
-        resonant: true,
-      );
+    _cache['bell'] ?? _synthesizer.generateCompletionBell(),
+    impulse: HapticImpulse.heavy,
+    resonant: true,
+  );
 
   /// Semantic dispatcher the session screen calls for every transition.
   Future<void> playForNodeType(
     BeadNodeType type, {
     BeadMaterial material = BeadMaterial.rudraksha,
-  }) =>
-      _fire(
-        _nodeClip(type, material),
-        impulse: _impulseFor(type),
-        resonant: type == BeadNodeType.headTerminal ||
-            type == BeadNodeType.closingNode,
-      );
+  }) => _fire(
+    _nodeClip(type, material),
+    impulse: _impulseFor(type),
+    resonant:
+        type == BeadNodeType.headTerminal || type == BeadNodeType.closingNode,
+  );
 
   // ---------------------------------------------------------------------------
   // Internals
@@ -212,17 +204,17 @@ class SensoryFeedbackService {
     final player = AudioPlayer();
     try {
       await player.setReleaseMode(ReleaseMode.stop);
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
     }
     try {
       await player.setPlayerMode(PlayerMode.lowLatency);
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
     }
     try {
       await player.setVolume(1.0);
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
     }
     return player;
@@ -240,7 +232,7 @@ class SensoryFeedbackService {
     try {
       await player.stop();
       await player.play(BytesSource(bytes));
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
     }
   }
@@ -269,7 +261,7 @@ class SensoryFeedbackService {
         return;
       }
       await HapticFeedback.heavyImpact();
-    } catch (_) {
+    } on Object catch (_) {
       _failures++;
     }
   }
@@ -278,7 +270,7 @@ class SensoryFeedbackService {
     for (final player in _clickPool) {
       try {
         await player.stop();
-      } catch (_) {
+      } on Object catch (_) {
         _failures++;
       }
     }
@@ -286,7 +278,7 @@ class SensoryFeedbackService {
     if (resonant != null) {
       try {
         await resonant.stop();
-      } catch (_) {
+      } on Object catch (_) {
         _failures++;
       }
     }

@@ -2,10 +2,26 @@
 /// Part of the frozen Phase 0 contract layer.
 library;
 
-import 'tradition_profile.dart';
+import 'package:korda/domain/models/tradition_profile.dart';
 
 /// One multi-day or total-count commitment.
 class PracticeGoal {
+  factory PracticeGoal.fromMap(Map<dynamic, dynamic> map) => PracticeGoal(
+    id: map['id']?.toString() ?? '',
+    title: LocalizedText.fromMap(map['title'] as Map<dynamic, dynamic>?),
+    tradition: TraditionType.fromId(map['tradition']),
+    instrumentId: map['instrumentId']?.toString() ?? '',
+    targetTotalBeads: (map['targetTotalBeads'] as num?)?.toInt() ?? 0,
+    accumulatedBeads: (map['accumulatedBeads'] as num?)?.toInt() ?? 0,
+    targetDays: (map['targetDays'] as num?)?.toInt() ?? 0,
+    completedDays: (map['completedDays'] as num?)?.toInt() ?? 0,
+    lastCompletedDate: _parseDate(map['lastCompletedDate']),
+    createdAt: _parseDate(map['createdAt']) ?? DateTime.now(),
+    note: LocalizedText.fromMap(map['note'] as Map<dynamic, dynamic>?),
+  );
+
+  factory PracticeGoal.fromJson(Map<dynamic, dynamic> json) =>
+      PracticeGoal.fromMap(json);
   const PracticeGoal({
     required this.id,
     required this.title,
@@ -62,9 +78,12 @@ class PracticeGoal {
   }
 
   bool get isComplete {
-    final beadTargetMet = targetTotalBeads <= 0 || accumulatedBeads >= targetTotalBeads;
+    final beadTargetMet =
+        targetTotalBeads <= 0 || accumulatedBeads >= targetTotalBeads;
     final dayTargetMet = targetDays <= 0 || completedDays >= targetDays;
-    return beadTargetMet && dayTargetMet && (targetTotalBeads > 0 || targetDays > 0);
+    return beadTargetMet &&
+        dayTargetMet &&
+        (targetTotalBeads > 0 || targetDays > 0);
   }
 
   int get remainingBeads {
@@ -84,7 +103,9 @@ class PracticeGoal {
   bool wasCompletedOn(DateTime date) {
     final last = lastCompletedDate;
     if (last == null) return false;
-    return last.year == date.year && last.month == date.month && last.day == date.day;
+    return last.year == date.year &&
+        last.month == date.month &&
+        last.day == date.day;
   }
 
   /// Returns a copy with [beads] added to the accumulator.
@@ -133,37 +154,20 @@ class PracticeGoal {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'title': title.toMap(),
-        'tradition': tradition.id,
-        'instrumentId': instrumentId,
-        'targetTotalBeads': targetTotalBeads,
-        'accumulatedBeads': accumulatedBeads,
-        'targetDays': targetDays,
-        'completedDays': completedDays,
-        'lastCompletedDate': lastCompletedDate?.toIso8601String(),
-        'createdAt': createdAt.toIso8601String(),
-        'note': note.toMap(),
-      };
-
-  factory PracticeGoal.fromMap(Map<dynamic, dynamic> map) => PracticeGoal(
-        id: map['id']?.toString() ?? '',
-        title: LocalizedText.fromMap(map['title'] as Map<dynamic, dynamic>?),
-        tradition: TraditionType.fromId(map['tradition']),
-        instrumentId: map['instrumentId']?.toString() ?? '',
-        targetTotalBeads: (map['targetTotalBeads'] as num?)?.toInt() ?? 0,
-        accumulatedBeads: (map['accumulatedBeads'] as num?)?.toInt() ?? 0,
-        targetDays: (map['targetDays'] as num?)?.toInt() ?? 0,
-        completedDays: (map['completedDays'] as num?)?.toInt() ?? 0,
-        lastCompletedDate: _parseDate(map['lastCompletedDate']),
-        createdAt: _parseDate(map['createdAt']) ?? DateTime.now(),
-        note: LocalizedText.fromMap(map['note'] as Map<dynamic, dynamic>?),
-      );
+    'id': id,
+    'title': title.toMap(),
+    'tradition': tradition.id,
+    'instrumentId': instrumentId,
+    'targetTotalBeads': targetTotalBeads,
+    'accumulatedBeads': accumulatedBeads,
+    'targetDays': targetDays,
+    'completedDays': completedDays,
+    'lastCompletedDate': lastCompletedDate?.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'note': note.toMap(),
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory PracticeGoal.fromJson(Map<dynamic, dynamic> json) =>
-      PracticeGoal.fromMap(json);
 
   @override
   String toString() =>

@@ -36,7 +36,11 @@ String _traditionName(String languageCode, TraditionType tradition) =>
     AppStrings(languageCode).vocabularyFor(tradition).traditionName;
 
 /// The localized name of a catalog instrument, falling back to its id.
-String _instrumentName(String languageCode, String instrumentId, List<InstrumentTemplate> catalog) {
+String _instrumentName(
+  String languageCode,
+  String instrumentId,
+  List<InstrumentTemplate> catalog,
+) {
   for (final template in catalog) {
     if (template.id == instrumentId) return template.name.resolve(languageCode);
   }
@@ -134,8 +138,9 @@ class _Section extends StatelessWidget {
               padding: const EdgeInsets.only(left: 4, bottom: 4),
               child: Text(
                 subtitle!,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: profile.onSurfaceMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: profile.onSurfaceMuted,
+                ),
               ),
             ),
           const SizedBox(height: 6),
@@ -172,9 +177,7 @@ class _Placeholder extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: profile.onSurfaceMuted),
             ),
           ),
@@ -228,9 +231,7 @@ class _ResumeSessionBanner extends ConsumerWidget {
             Text(
               '${snapshot.template.name.resolve(lang)} · '
               '${strings.resumeAtLabel(bead, total)}',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: profile.onSurfaceMuted),
             ),
             const SizedBox(height: 10),
@@ -304,9 +305,7 @@ class _GoalsSection extends ConsumerWidget {
             );
           }
           return Column(
-            children: <Widget>[
-              for (final goal in items) _GoalCard(goal: goal),
-            ],
+            children: <Widget>[for (final goal in items) _GoalCard(goal: goal)],
           );
         },
       ),
@@ -360,7 +359,8 @@ class _GoalCard extends ConsumerWidget {
     final parts = <String>[
       if (goal.isCountBased)
         strings.goalProgressLabel(goal.accumulatedBeads, goal.targetTotalBeads),
-      if (goal.isDayBased) strings.dayLabel(goal.completedDays, goal.targetDays),
+      if (goal.isDayBased)
+        strings.dayLabel(goal.completedDays, goal.targetDays),
     ];
 
     return Card(
@@ -387,9 +387,7 @@ class _GoalCard extends ConsumerWidget {
               '${_traditionName(lang, goal.tradition)} · '
               '${vocabulary.goalName} · '
               '${_instrumentName(lang, goal.instrumentId, catalog)}',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
+              style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: profile.onSurfaceMuted),
             ),
             if (goal.note.isNotEmpty) ...<Widget>[
@@ -412,9 +410,7 @@ class _GoalCard extends ConsumerWidget {
               parts.isEmpty
                   ? _label(lang, 'Sin objetivo definido', 'No target set')
                   : parts.join('  ·  '),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
+              style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: profile.onSurfaceMuted),
             ),
             const SizedBox(height: 8),
@@ -428,8 +424,8 @@ class _GoalCard extends ConsumerWidget {
                     onPressed: goal.isComplete
                         ? null
                         : () => ref
-                            .read(goalsProvider.notifier)
-                            .addBeads(goal.id, step),
+                              .read(goalsProvider.notifier)
+                              .addBeads(goal.id, step),
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.event_available, size: 16),
@@ -521,8 +517,12 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
     }
 
     final fallback = _label(lang, 'Meta sin título', 'Untitled goal');
-    final esTitle = _titleEs.text.trim().isEmpty ? fallback : _titleEs.text.trim();
-    final enTitle = _titleEn.text.trim().isEmpty ? esTitle : _titleEn.text.trim();
+    final esTitle = _titleEs.text.trim().isEmpty
+        ? fallback
+        : _titleEs.text.trim();
+    final enTitle = _titleEn.text.trim().isEmpty
+        ? esTitle
+        : _titleEn.text.trim();
 
     final goal = PracticeGoal(
       id: 'goal_${DateTime.now().microsecondsSinceEpoch}',
@@ -560,7 +560,8 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
     final instruments = catalog
         .where((InstrumentTemplate t) => t.tradition == tradition)
         .toList(growable: false);
-    final selectedInstrumentId = _instrumentId != null &&
+    final selectedInstrumentId =
+        _instrumentId != null &&
             instruments.any((InstrumentTemplate t) => t.id == _instrumentId)
         ? _instrumentId
         : (instruments.isEmpty ? null : instruments.first.id);
@@ -603,7 +604,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                 _DropdownRow(
                   label: strings.tradition,
                   value: tradition,
-                  items: <TraditionType>[...TraditionType.values],
+                  items: const <TraditionType>[...TraditionType.values],
                   labelOf: (TraditionType t) => _traditionName(lang, t),
                   onChanged: (TraditionType value) => setState(() {
                     _tradition = value;
@@ -677,9 +678,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Leave a target at 0 to ignore it. With both set, the goal '
                         'only completes when both are met.',
                   ),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: profile.onSurfaceMuted),
                 ),
               ],
@@ -765,10 +764,7 @@ class _DropdownRow<T> extends StatelessWidget {
             for (final item in items)
               DropdownMenuItem<T>(
                 value: item,
-                child: Text(
-                  labelOf(item),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: enabled
@@ -801,7 +797,7 @@ class _BackupSection extends ConsumerWidget {
       messenger.showSnackBar(
         SnackBar(content: Text('${strings.exportBackup} · ${file.path}')),
       );
-    } catch (_) {
+    } on Object catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(strings.importFailed)));
     }
   }
@@ -813,7 +809,7 @@ class _BackupSection extends ConsumerWidget {
       final json = await ref.read(jsonPortabilityProvider).exportToJson();
       await Clipboard.setData(ClipboardData(text: json));
       messenger.showSnackBar(SnackBar(content: Text(strings.copyToClipboard)));
-    } catch (_) {
+    } on Object catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(strings.importFailed)));
     }
   }
@@ -845,15 +841,16 @@ class _BackupSection extends ConsumerWidget {
         );
         return;
       }
-      final report =
-          await ref.read(jsonPortabilityProvider).importFromJson(raw);
+      final report = await ref
+          .read(jsonPortabilityProvider)
+          .importFromJson(raw);
       _refreshAll(ref);
       messenger.showSnackBar(
         SnackBar(
           content: Text('${strings.importSuccess} · ${report.totalRestored}'),
         ),
       );
-    } catch (_) {
+    } on Object catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(strings.importFailed)));
     }
   }
@@ -867,15 +864,16 @@ class _BackupSection extends ConsumerWidget {
         directory.path,
         JsonPortabilityService.defaultFileName,
       );
-      final report =
-          await ref.read(jsonPortabilityProvider).importFromFile(path);
+      final report = await ref
+          .read(jsonPortabilityProvider)
+          .importFromFile(path);
       _refreshAll(ref);
       messenger.showSnackBar(
         SnackBar(
           content: Text('${strings.importSuccess} · ${report.totalRestored}'),
         ),
       );
-    } catch (_) {
+    } on Object catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(strings.importFailed)));
     }
   }
@@ -885,15 +883,11 @@ class _BackupSection extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final strings = ref.watch(stringsProvider);
     final profile = context.chameleon;
-    final schemaVersion = JsonPortabilityService.schemaVersion;
+    const schemaVersion = JsonPortabilityService.schemaVersion;
 
     return _Section(
       icon: Icons.import_export,
-      title: _label(
-        settings.languageCode,
-        'Copia de seguridad',
-        'Backup',
-      ),
+      title: _label(settings.languageCode, 'Copia de seguridad', 'Backup'),
       subtitle: _label(
         settings.languageCode,
         'Formato JSON versionado (esquema $schemaVersion)',
@@ -913,9 +907,7 @@ class _BackupSection extends ConsumerWidget {
                   'All your instruments, goals, settings and history in one '
                       'readable file. It never leaves the device.',
                 ),
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
+                style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: profile.onSurfaceMuted),
               ),
               const SizedBox(height: 12),
@@ -1007,9 +999,7 @@ class _HistorySection extends ConsumerWidget {
                     ),
                     trailing: Text(
                       locale.formatShortDate(log.endedAt),
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
+                      style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: profile.onSurfaceMuted),
                     ),
                   ),
@@ -1066,9 +1056,7 @@ class _SettingsSection extends ConsumerWidget {
                 SwitchListTile(
                   secondary: const Icon(Icons.dark_mode_outlined),
                   title: Text(strings.appearance),
-                  subtitle: Text(
-                    settings.darkMode ? 'Dark' : 'Light',
-                  ),
+                  subtitle: Text(settings.darkMode ? 'Dark' : 'Light'),
                   value: settings.darkMode,
                   onChanged: notifier.setDarkMode,
                 ),
@@ -1129,9 +1117,7 @@ class _SettingsSection extends ConsumerWidget {
                         'Raise sensitivity if you recite quietly; lower it if '
                             'background noise triggers counts.',
                       ),
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
+                      style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: profile.onSurfaceMuted),
                     ),
                   ),
@@ -1204,9 +1190,7 @@ class _AboutFooter extends ConsumerWidget {
           Text(
             strings.appTagline,
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
+            style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: profile.onSurfaceMuted),
           ),
           const SizedBox(height: 8),
@@ -1219,17 +1203,13 @@ class _AboutFooter extends ConsumerWidget {
                   'this device.',
             ),
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
+            style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: profile.onSurfaceMuted),
           ),
           const SizedBox(height: 18),
           Text(
             'Korda · schema ${JsonPortabilityService.schemaVersion}',
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
+            style: Theme.of(context).textTheme.labelSmall
                 ?.copyWith(color: profile.onSurfaceMuted),
           ),
         ],

@@ -7,10 +7,10 @@
 /// template is a no-op upsert.
 library;
 
-import '../models/instrument_template.dart';
-import '../models/practice_goal.dart';
-import '../models/prayer_text.dart';
-import '../models/session_state.dart';
+import 'package:korda/domain/models/instrument_template.dart';
+import 'package:korda/domain/models/practice_goal.dart';
+import 'package:korda/domain/models/prayer_text.dart';
+import 'package:korda/domain/models/session_state.dart';
 
 /// Thrown by the backup / portability service when an imported JSON document
 /// does not match the Korda schema.

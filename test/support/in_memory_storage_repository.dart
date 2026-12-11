@@ -43,7 +43,8 @@ class InMemoryStorageRepository implements StorageRepository {
       instruments.values.toList(growable: false);
 
   @override
-  Future<InstrumentTemplate?> loadInstrument(String id) async => instruments[id];
+  Future<InstrumentTemplate?> loadInstrument(String id) async =>
+      instruments[id];
 
   @override
   Future<void> saveInstrument(InstrumentTemplate template) async {

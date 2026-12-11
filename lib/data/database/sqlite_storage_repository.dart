@@ -11,11 +11,6 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart' as sqflite;
-import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
-
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
@@ -24,6 +19,10 @@ import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/domain/services/storage_repository.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
 
 /// [StorageRepository] backed by a local SQLite file.
 class SqliteStorageRepository implements StorageRepository {
@@ -247,11 +246,15 @@ class SqliteStorageRepository implements StorageRepository {
   Future<void> _installSeeds(sqflite.Database db) async {
     final contents = _seedPrayerContents ?? buildDefaultPrayerContents();
     final existingContentIds = <String>{
-      for (final row in await db.query(tablePrayerContents, columns: const ['id']))
+      for (final row in await db.query(
+        tablePrayerContents,
+        columns: const ['id'],
+      ))
         row['id']?.toString() ?? '',
     };
-    final missingContents =
-        contents.where((c) => !existingContentIds.contains(c.id)).toList();
+    final missingContents = contents
+        .where((c) => !existingContentIds.contains(c.id))
+        .toList();
     if (missingContents.isNotEmpty) {
       final batch = db.batch();
       for (final content in missingContents) {
@@ -290,15 +293,19 @@ class SqliteStorageRepository implements StorageRepository {
     final nodesByInstrument = <String, List<Map<String, dynamic>>>{};
     for (final row in nodeRows) {
       final id = row['instrument_id']?.toString() ?? '';
-      nodesByInstrument.putIfAbsent(id, () => <Map<String, dynamic>>[]).add(row);
+      nodesByInstrument
+          .putIfAbsent(id, () => <Map<String, dynamic>>[])
+          .add(row);
     }
 
     final result = instrumentRows
-        .map((row) => _instrumentFromRow(
-              row,
-              nodesByInstrument[row['id']?.toString() ?? ''] ??
-                  const <Map<String, dynamic>>[],
-            ))
+        .map(
+          (row) => _instrumentFromRow(
+            row,
+            nodesByInstrument[row['id']?.toString() ?? ''] ??
+                const <Map<String, dynamic>>[],
+          ),
+        )
         .toList();
     result.sort((a, b) {
       final byTradition = a.tradition.index.compareTo(b.tradition.index);
@@ -438,14 +445,10 @@ class SqliteStorageRepository implements StorageRepository {
   /// `await` before the write. Budget is well under 5 ms.
   @override
   Future<void> saveSessionState(SessionState state) async {
-    await _ready.insert(
-      tableSessionState,
-      <String, Object?>{
-        'id': 1,
-        'payload': jsonEncode(state.toMap()),
-      },
-      conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
-    );
+    await _ready.insert(tableSessionState, <String, Object?>{
+      'id': 1,
+      'payload': jsonEncode(state.toMap()),
+    }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
   }
 
   @override
@@ -472,11 +475,7 @@ class SqliteStorageRepository implements StorageRepository {
 
   @override
   Future<void> deleteGoal(String id) async {
-    await _ready.delete(
-      tableGoals,
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-    );
+    await _ready.delete(tableGoals, where: 'id = ?', whereArgs: <Object?>[id]);
   }
 
   // --- History ---------------------------------------------------------------
@@ -516,11 +515,10 @@ class SqliteStorageRepository implements StorageRepository {
     if (settings.isEmpty) return;
     final batch = _ready.batch();
     settings.forEach((key, value) {
-      batch.insert(
-        tableSettings,
-        <String, Object?>{'key': key, 'value': value},
-        conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
-      );
+      batch.insert(tableSettings, <String, Object?>{
+        'key': key,
+        'value': value,
+      }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
     });
     await batch.commit(noResult: true);
   }
@@ -566,7 +564,8 @@ class SqliteStorageRepository implements StorageRepository {
         'sub_section_index': node.subSectionIndex,
       };
 
-  static Map<String, Object?> _prayerToRow(PrayerContent c) => <String, Object?>{
+  static Map<String, Object?> _prayerToRow(PrayerContent c) =>
+      <String, Object?>{
         'id': c.id,
         'title_es': c.title.es,
         'title_en': c.title.en,
@@ -579,7 +578,8 @@ class SqliteStorageRepository implements StorageRepository {
         'script_system': c.originalScriptLanguage.id,
       };
 
-  static Map<String, Object?> _goalToRow(PracticeGoal goal) => <String, Object?>{
+  static Map<String, Object?> _goalToRow(PracticeGoal goal) =>
+      <String, Object?>{
         'id': goal.id,
         'title_es': goal.title.es,
         'title_en': goal.title.en,
@@ -596,14 +596,14 @@ class SqliteStorageRepository implements StorageRepository {
       };
 
   static Map<String, Object?> _logToRow(CompletionLog log) => <String, Object?>{
-        'id': log.id,
-        'instrument_id': log.instrumentId,
-        'goal_id': log.goalId,
-        'beads_counted': log.beadsCounted,
-        'rounds_completed': log.roundsCompleted,
-        'started_at': log.startedAt.toIso8601String(),
-        'ended_at': log.endedAt.toIso8601String(),
-      };
+    'id': log.id,
+    'instrument_id': log.instrumentId,
+    'goal_id': log.goalId,
+    'beads_counted': log.beadsCounted,
+    'rounds_completed': log.roundsCompleted,
+    'started_at': log.startedAt.toIso8601String(),
+    'ended_at': log.endedAt.toIso8601String(),
+  };
 
   static InstrumentTemplate _instrumentFromRow(
     Map<String, Object?> row,
@@ -636,17 +636,23 @@ class SqliteStorageRepository implements StorageRepository {
               node['section_title_en'],
             ),
             'beadNumberInSubSection': _int(node['bead_number_in_subsection']),
-            'visualRadiusScale':
-                _double(node['visual_radius_scale'], fallback: 1.0),
+            'visualRadiusScale': _double(
+              node['visual_radius_scale'],
+              fallback: 1.0,
+            ),
             'subSectionIndex': _int(node['sub_section_index']),
           },
       ],
     });
   }
 
-  static PrayerContent _prayerFromRow(Map<String, Object?> row) => PrayerContent(
+  static PrayerContent _prayerFromRow(Map<String, Object?> row) =>
+      PrayerContent(
         id: _str(row['id']),
-        title: LocalizedText(es: _str(row['title_es']), en: _str(row['title_en'])),
+        title: LocalizedText(
+          es: _str(row['title_es']),
+          en: _str(row['title_en']),
+        ),
         originalScript: _str(row['original_script']),
         transliteration: _str(row['transliteration']),
         translation: LocalizedText(
@@ -661,18 +667,18 @@ class SqliteStorageRepository implements StorageRepository {
       );
 
   static PracticeGoal _goalFromRow(Map<String, Object?> row) => PracticeGoal(
-        id: _str(row['id']),
-        title: LocalizedText(es: _str(row['title_es']), en: _str(row['title_en'])),
-        tradition: TraditionType.fromId(row['tradition']),
-        instrumentId: _str(row['instrument_id']),
-        targetTotalBeads: _int(row['target_total_beads']),
-        accumulatedBeads: _int(row['accumulated_beads']),
-        targetDays: _int(row['target_days']),
-        completedDays: _int(row['completed_days']),
-        lastCompletedDate: _date(row['last_completed_date']),
-        createdAt: _date(row['created_at']) ?? DateTime.now(),
-        note: LocalizedText(es: _str(row['note_es']), en: _str(row['note_en'])),
-      );
+    id: _str(row['id']),
+    title: LocalizedText(es: _str(row['title_es']), en: _str(row['title_en'])),
+    tradition: TraditionType.fromId(row['tradition']),
+    instrumentId: _str(row['instrument_id']),
+    targetTotalBeads: _int(row['target_total_beads']),
+    accumulatedBeads: _int(row['accumulated_beads']),
+    targetDays: _int(row['target_days']),
+    completedDays: _int(row['completed_days']),
+    lastCompletedDate: _date(row['last_completed_date']),
+    createdAt: _date(row['created_at']) ?? DateTime.now(),
+    note: LocalizedText(es: _str(row['note_es']), en: _str(row['note_en'])),
+  );
 
   static CompletionLog _logFromRow(Map<String, Object?> row) {
     final startedAt = _date(row['started_at']) ?? DateTime.now();

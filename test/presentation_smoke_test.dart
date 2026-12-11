@@ -32,13 +32,17 @@ import 'support/in_memory_storage_repository.dart';
 
 /// A minimal host that still provides the Material localization delegates the
 /// real app installs, so a Spanish `locale` never asserts.
-Widget _host(ProviderContainer container, Widget home) => UncontrolledProviderScope(
+Widget _host(ProviderContainer container, Widget home) =>
+    UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
         theme: container.read(themeProvider),
         locale: container.read(localeProvider),
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const <Locale>[Locale('es', 'ES'), Locale('en', 'US')],
+        supportedLocales: const <Locale>[
+          Locale('es', 'ES'),
+          Locale('en', 'US'),
+        ],
         home: home,
       ),
     );
@@ -77,12 +81,13 @@ void main() {
   });
 
   List<Override> overrides() => <Override>[
-        storageRepositoryProvider.overrideWithValue(repository),
-      ];
+    storageRepositoryProvider.overrideWithValue(repository),
+  ];
 
   group('HomeShell', () {
-    testWidgets('boots, browses the catalog and switches tradition',
-        (tester) async {
+    testWidgets('boots, browses the catalog and switches tradition', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -91,7 +96,10 @@ void main() {
       addTearDown(container.dispose);
 
       await tester.pumpWidget(
-        UncontrolledProviderScope(container: container, child: const KordaApp()),
+        UncontrolledProviderScope(
+          container: container,
+          child: const KordaApp(),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 60));
 
@@ -120,14 +128,17 @@ void main() {
       expect(find.text('Santo Rosario'), findsNothing);
 
       // Switch the whole app to the Christian tradition.
-      final christian = AppStrings(container.read(settingsProvider).languageCode)
-          .vocabularyFor(TraditionType.christian)
-          .traditionName;
+      final christian = AppStrings(
+        container.read(settingsProvider).languageCode,
+      ).vocabularyFor(TraditionType.christian).traditionName;
       expect(christian, isNotEmpty);
       await tester.tap(find.text(christian).first);
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(container.read(settingsProvider).tradition, TraditionType.christian);
+      expect(
+        container.read(settingsProvider).tradition,
+        TraditionType.christian,
+      );
       expect(find.text('Santo Rosario'), findsOneWidget);
       // The theme morphed with it.
       expect(
@@ -197,8 +208,10 @@ void main() {
       expect(prayers, hasLength(buildDefaultPrayerContents().length));
 
       // Theme, locale and vocabulary all resolve off the same settings state.
-      expect(container.read(themeProvider).extension<ChameleonProfile>(),
-          isNotNull);
+      expect(
+        container.read(themeProvider).extension<ChameleonProfile>(),
+        isNotNull,
+      );
       expect(container.read(localeProvider).languageCode, 'es');
       expect(container.read(vocabularyProvider).instrumentName, isNotEmpty);
       expect(container.read(stringsProvider).appTitle, 'Korda');
@@ -206,7 +219,7 @@ void main() {
       // Starting and finishing a session writes through to SQLite.
       final mala = instruments.firstWhere((t) => t.id == 'mala_gayatri_108');
       final notifier = container.read(sessionProvider.notifier);
-      await notifier.start(template: mala, goalId: null);
+      await notifier.start(template: mala);
       expect((await sqlite.loadActiveSession())!.instrumentId, mala.id);
 
       await notifier.end();
@@ -219,14 +232,18 @@ void main() {
         databasePath: p.join(dir.path, 'korda.db'),
       );
       await reopened.initialize();
-      expect(await reopened.loadInstruments(), hasLength(kSeedInstrumentIds.length));
+      expect(
+        await reopened.loadInstruments(),
+        hasLength(kSeedInstrumentIds.length),
+      );
       await reopened.dispose();
     });
   });
 
   group('SessionScreen', () {
-    testWidgets('advancing a bead updates the cursor and persists it',
-        (tester) async {
+    testWidgets('advancing a bead updates the cursor and persists it', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -241,8 +258,7 @@ void main() {
       await tester.pumpWidget(_host(container, const SessionScreen()));
       await tester.pump(const Duration(milliseconds: 60));
 
-      final strings =
-          AppStrings(container.read(settingsProvider).languageCode);
+      final strings = AppStrings(container.read(settingsProvider).languageCode);
 
       // The bead counter starts on the Guru seat: bead 0 of 108.
       expect(find.text(strings.beadOfLabel(0, 108)), findsOneWidget);
@@ -267,8 +283,9 @@ void main() {
       await _unmount(tester);
     });
 
-    testWidgets('step back undoes an advance and updates the stored cursor',
-        (tester) async {
+    testWidgets('step back undoes an advance and updates the stored cursor', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -286,8 +303,7 @@ void main() {
       await tester.pumpWidget(_host(container, const SessionScreen()));
       await tester.pump(const Duration(milliseconds: 60));
 
-      final strings =
-          AppStrings(container.read(settingsProvider).languageCode);
+      final strings = AppStrings(container.read(settingsProvider).languageCode);
       await tester.tap(find.byTooltip(strings.stepBack));
       await tester.pump(const Duration(milliseconds: 320));
 
@@ -299,33 +315,35 @@ void main() {
   });
 
   group('GoalsAndSettingsScreen', () {
-    testWidgets('renders the settings section and honours the language switch',
-        (tester) async {
-      tester.view.physicalSize = const Size(1200, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'renders the settings section and honours the language switch',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      final container = ProviderContainer(overrides: overrides());
-      addTearDown(container.dispose);
+        final container = ProviderContainer(overrides: overrides());
+        addTearDown(container.dispose);
 
-      await tester.pumpWidget(
-        _host(container, const Scaffold(body: GoalsAndSettingsScreen())),
-      );
-      await tester.pump(const Duration(milliseconds: 60));
+        await tester.pumpWidget(
+          _host(container, const Scaffold(body: GoalsAndSettingsScreen())),
+        );
+        await tester.pump(const Duration(milliseconds: 60));
 
-      // Spanish is the default authoring language.
-      expect(find.text(AppStrings('es').settingsTitle), findsOneWidget);
-      expect(find.text(AppStrings('es').language), findsOneWidget);
+        // Spanish is the default authoring language.
+        expect(find.text(const AppStrings('es').settingsTitle), findsOneWidget);
+        expect(find.text(const AppStrings('es').language), findsOneWidget);
 
-      await container.read(settingsProvider.notifier).setLanguage('en');
-      await tester.pump(const Duration(milliseconds: 60));
+        await container.read(settingsProvider.notifier).setLanguage('en');
+        await tester.pump(const Duration(milliseconds: 60));
 
-      expect(find.text(AppStrings('en').settingsTitle), findsOneWidget);
-      // The choice is persisted so it survives a restart.
-      expect(repository.settings['language'], 'en');
+        expect(find.text(const AppStrings('en').settingsTitle), findsOneWidget);
+        // The choice is persisted so it survives a restart.
+        expect(repository.settings['language'], 'en');
 
-      await _unmount(tester);
-    });
+        await _unmount(tester);
+      },
+    );
 
     // A plain `test`, not `testWidgets`: goal crediting is fire-and-forget off
     // the bead transition, and FakeAsync would never let those real futures run.
@@ -341,12 +359,13 @@ void main() {
       addTearDown(container.dispose);
 
       final mala = findSeedInstrument('mala_gayatri_108')!;
-      await container.read(sessionProvider.notifier).start(
-            template: mala,
-            goalId: 'goal_test',
-          );
+      await container
+          .read(sessionProvider.notifier)
+          .start(template: mala, goalId: 'goal_test');
 
-      await container.read(goalsProvider.notifier).save(
+      await container
+          .read(goalsProvider.notifier)
+          .save(
             PracticeGoal(
               id: 'goal_test',
               title: const LocalizedText(
@@ -356,7 +375,7 @@ void main() {
               tradition: TraditionType.hinduBuddhist,
               instrumentId: mala.id,
               targetTotalBeads: 108000,
-              createdAt: DateTime(2026, 3, 1),
+              createdAt: DateTime(2026, 3),
             ),
           );
 
@@ -377,8 +396,11 @@ void main() {
       // Crediting is queued behind the transitions; drain the queue.
       await notifier.pendingCredits;
 
-      expect(counting.loadGoalCalls, greaterThan(0),
-          reason: 'the credit path never looked up the goal');
+      expect(
+        counting.loadGoalCalls,
+        greaterThan(0),
+        reason: 'the credit path never looked up the goal',
+      );
       final goal = counting.goals['goal_test'];
       expect(goal, isNotNull);
       // Not 1, not 3: every rapid tap must be credited exactly once.

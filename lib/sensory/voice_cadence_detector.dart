@@ -40,14 +40,25 @@ typedef DbSampleSource = Stream<double> Function();
 
 /// Tunable thresholds, all exposed to the calibration sliders in the UI.
 class VoiceCadenceConfig {
+  factory VoiceCadenceConfig.fromMap(Map<dynamic, dynamic> map) {
+    return VoiceCadenceConfig(
+      dbThreshold: (map['dbThreshold'] as num?)?.toDouble() ?? -38.0,
+      minSpeechMs: (map['minSpeechMs'] as num?)?.toInt() ?? 320,
+      pauseGapMs: (map['pauseGapMs'] as num?)?.toInt() ?? 420,
+      hangoverMs: (map['hangoverMs'] as num?)?.toInt() ?? 120,
+    );
+  }
+
+  factory VoiceCadenceConfig.fromJson(Map<dynamic, dynamic> json) =>
+      VoiceCadenceConfig.fromMap(json);
   const VoiceCadenceConfig({
     this.dbThreshold = -38.0,
     this.minSpeechMs = 320,
     this.pauseGapMs = 420,
     this.hangoverMs = 120,
-  })  : assert(minSpeechMs >= 0, 'minSpeechMs cannot be negative'),
-        assert(pauseGapMs >= 0, 'pauseGapMs cannot be negative'),
-        assert(hangoverMs >= 0, 'hangoverMs cannot be negative');
+  }) : assert(minSpeechMs >= 0, 'minSpeechMs cannot be negative'),
+       assert(pauseGapMs >= 0, 'pauseGapMs cannot be negative'),
+       assert(hangoverMs >= 0, 'hangoverMs cannot be negative');
 
   /// Lowest dB a sensitivity slider can request (most sensitive, catches whispers).
   static const double minThresholdDb = -70.0;
@@ -98,28 +109,17 @@ class VoiceCadenceConfig {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'dbThreshold': dbThreshold,
-        'minSpeechMs': minSpeechMs,
-        'pauseGapMs': pauseGapMs,
-        'hangoverMs': hangoverMs,
-      };
-
-  factory VoiceCadenceConfig.fromMap(Map<dynamic, dynamic> map) {
-    return VoiceCadenceConfig(
-      dbThreshold: (map['dbThreshold'] as num?)?.toDouble() ?? -38.0,
-      minSpeechMs: (map['minSpeechMs'] as num?)?.toInt() ?? 320,
-      pauseGapMs: (map['pauseGapMs'] as num?)?.toInt() ?? 420,
-      hangoverMs: (map['hangoverMs'] as num?)?.toInt() ?? 120,
-    );
-  }
+    'dbThreshold': dbThreshold,
+    'minSpeechMs': minSpeechMs,
+    'pauseGapMs': pauseGapMs,
+    'hangoverMs': hangoverMs,
+  };
 
   Map<String, dynamic> toJson() => toMap();
 
-  factory VoiceCadenceConfig.fromJson(Map<dynamic, dynamic> json) =>
-      VoiceCadenceConfig.fromMap(json);
-
   @override
-  String toString() => 'VoiceCadenceConfig(threshold: ${dbThreshold.toStringAsFixed(1)} dB, '
+  String toString() =>
+      'VoiceCadenceConfig(threshold: ${dbThreshold.toStringAsFixed(1)} dB, '
       'speech: ${minSpeechMs}ms, gap: ${pauseGapMs}ms, hangover: ${hangoverMs}ms)';
 }
 
@@ -282,9 +282,8 @@ class VoiceCadenceDetector {
 
   /// Cancels the attached sample source.
   Future<void> detachSource() async {
-    final subscription = _sourceSubscription;
+    await _sourceSubscription?.cancel();
     _sourceSubscription = null;
-    if (subscription != null) await subscription.cancel();
   }
 
   /// Releases the stream controller and any attached source.
@@ -407,7 +406,8 @@ class CadenceSimulator {
   DbSampleSource get source => stream;
 
   @override
-  String toString() => 'CadenceSimulator(speech: ${speechDb.toStringAsFixed(1)}dB, '
+  String toString() =>
+      'CadenceSimulator(speech: ${speechDb.toStringAsFixed(1)}dB, '
       'silence: ${silenceDb.toStringAsFixed(1)}dB, '
       'phrase: ${speechMs}ms, gap: ${gapMs}ms)';
 }

@@ -107,8 +107,9 @@ class TextLayerReader extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(top: 14),
           child: Directionality(
-            textDirection:
-                script.isRightToLeft ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: script.isRightToLeft
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             child: Text(
               prayer.originalScript,
               style: bodyStyle.copyWith(
@@ -123,7 +124,8 @@ class TextLayerReader extends ConsumerWidget {
       );
     }
 
-    if (layers.contains(TextLayer.transliteration) && prayer.hasTransliteration) {
+    if (layers.contains(TextLayer.transliteration) &&
+        prayer.hasTransliteration) {
       children.add(
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -264,10 +266,8 @@ class _LayerChips extends StatelessWidget {
       children: <Widget>[
         Text(
           strings.textLayers.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                letterSpacing: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(letterSpacing: 1.1, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -286,7 +286,11 @@ class _LayerChips extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: <Widget>[
-            Icon(Icons.format_size, size: 16, color: Theme.of(context).hintColor),
+            Icon(
+              Icons.format_size,
+              size: 16,
+              color: Theme.of(context).hintColor,
+            ),
             const SizedBox(width: 6),
             Text(strings.fontSize),
             Expanded(
