@@ -1,0 +1,22 @@
+Korda is an offline-first contemplative bead counter and prayer/mantra engine. No accounts, no network, no tracking: the app declares no permissions at all, and everything stays on your device.
+
+Korda counts instrument graphs, not integers. Each instrument follows the rules of its own tradition:
+
+• Japa Mala (108) — turns around at the Guru bead instead of crossing it
+• Catholic Rosary — pendant cross and five decades, with mysteries by weekday
+• Chotki (100) — Orthodox prayer rope
+• Tasbih (99 and 33) — three phases of dhikr
+• Stoic focus rope (20), Middot (13) and Shir HaMaalot (15)
+
+Nine instruments are included, with texts in Spanish and English: original wording where it applies, transliteration, translation and a short note for every prayer.
+
+Everything is generated on device: the beads (rudraksha, sandalwood, mother-of-pearl, amber, basalt, lapis…) are drawn procedurally, and clicks, chimes and bells are synthesized as audio in memory. There are no bundled images or sound files.
+
+Features:
+• Visual bead canvas with a topology mini-map
+• Practice goals and session history
+• Full backup and restore as a JSON file
+• Haptic and sound feedback, plus a voice-cadence mode that advances beads as you recite
+• Build your own instruments with the instrument builder
+
+Korda is free and open source software (GPL-3.0).

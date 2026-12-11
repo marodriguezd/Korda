@@ -1,0 +1,39 @@
+# DRAFT recipe for fdroiddata — NOT submitted. See fdroid/AUDIT.md.
+# Prepared 2026-12-11 against Korda v1.0.0 (commit 15d52e9, tag v1.0.0).
+# Open points before submission are marked TODO below and in the audit.
+
+Categories:
+  - Sports & Health
+License: GPL-3.0-only
+AuthorName: Miguel Angel Rodriguez
+AuthorEmail: ""
+SourceCode: https://github.com/marodriguezd/Korda
+IssueTracker: https://github.com/marodriguezd/Korda/issues
+Changelog: https://github.com/marodriguezd/Korda/releases
+
+# NOTE: SourceCode must be a PUBLIC repository for F-Droid. Korda is
+# currently private; making it public is the maintainer's decision and
+# has NOT been taken yet. This draft assumes that decision is made.
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    sudo:
+      - apt-get update || apt-get update
+      - apt-get install -y openjdk-17-jdk-headless
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@3.47.7
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get
+      - $$flutter$$/bin/flutter build apk --release
+    # TODO: pin the exact NDK revision Flutter 3.47.7 requests on first
+    # build, if fdroidserver requires it declared here.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

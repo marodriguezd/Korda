@@ -1,0 +1,22 @@
+Korda es un contador contemplativo de cuentas y motor de oración y mantra, pensado para funcionar sin conexión. Sin cuentas, sin red, sin rastreo: la app no declara ningún permiso y todo se queda en tu dispositivo.
+
+Korda cuenta grafos de instrumentos, no enteros. Cada instrumento sigue las reglas de su propia tradición:
+
+• Japa Mala (108): gira al llegar a la cuenta Gurú en vez de cruzarla
+• Rosario católico: cruz colgante y cinco decenas, con los misterios según el día de la semana
+• Chotki (100): cuerda de oración ortodoxa
+• Tasbih (99 y 33): tres fases de dhikr
+• Cuerda estoica de enfoque (20), Middot (13) y Shir HaMaalot (15)
+
+Incluye nueve instrumentos, con textos en español e inglés: texto original cuando procede, transliteración, traducción y una nota breve para cada oración.
+
+Todo se genera en el dispositivo: las cuentas (rudraksha, sándalo, nácar, ámbar, basalto, lapislázuli…) se dibujan de forma procedural, y los clics, carillones y campanas se sintetizan como audio en memoria. No hay imágenes ni sonidos empaquetados.
+
+Funciones:
+• Lienzo visual de cuentas con minimapa de la topología
+• Metas de práctica e historial de sesiones
+• Copia de seguridad completa y restauración en un fichero JSON
+• Respuesta háptica y sonora, y modo de cadencia de voz que avanza las cuentas mientras recitas
+• Constructor de instrumentos para crear los tuyos
+
+Korda es software libre (GPL-3.0).
