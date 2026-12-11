@@ -48,8 +48,11 @@ void main() {
     test('every clip is a structurally valid 16-bit mono RIFF/WAVE', () {
       for (final entry in clips.entries) {
         final wav = entry.value;
-        expect(wav.length, greaterThan(PcmWavSynthesizer.wavHeaderBytes),
-            reason: entry.key);
+        expect(
+          wav.length,
+          greaterThan(PcmWavSynthesizer.wavHeaderBytes),
+          reason: entry.key,
+        );
 
         expect(_ascii(wav, 0, 4), 'RIFF', reason: entry.key);
         expect(_u32(wav, 4), wav.length - 8, reason: '${entry.key} chunk size');
@@ -58,27 +61,38 @@ void main() {
         expect(_ascii(wav, 12, 16), 'fmt ', reason: entry.key);
         expect(_u32(wav, 16), 16, reason: '${entry.key} fmt chunk length');
         expect(_u16(wav, 20), 1, reason: '${entry.key} must be PCM');
-        expect(_u16(wav, 22), PcmWavSynthesizer.channels,
-            reason: '${entry.key} must be mono');
+        expect(
+          _u16(wav, 22),
+          PcmWavSynthesizer.channels,
+          reason: '${entry.key} must be mono',
+        );
         expect(_u32(wav, 24), 44100, reason: '${entry.key} sample rate');
         expect(_u32(wav, 28), 44100 * 2, reason: '${entry.key} byte rate');
         expect(_u16(wav, 32), 2, reason: '${entry.key} block align');
         expect(_u16(wav, 34), 16, reason: '${entry.key} bit depth');
 
         expect(_ascii(wav, 36, 40), 'data', reason: entry.key);
-        expect(_u32(wav, 40), wav.length - PcmWavSynthesizer.wavHeaderBytes,
-            reason: '${entry.key} data chunk length');
+        expect(
+          _u32(wav, 40),
+          wav.length - PcmWavSynthesizer.wavHeaderBytes,
+          reason: '${entry.key} data chunk length',
+        );
         expect(PcmWavSynthesizer.isValidWav(wav), isTrue, reason: entry.key);
-        expect(PcmWavSynthesizer.sampleCountOf(wav),
-            _samples(wav).length, reason: entry.key);
+        expect(
+          PcmWavSynthesizer.sampleCountOf(wav),
+          _samples(wav).length,
+          reason: entry.key,
+        );
       }
     });
 
     test('clips have the documented durations', () {
       final wood = PcmWavSynthesizer.sampleCountOf(clips['wood']!) / 44100;
       final seed = PcmWavSynthesizer.sampleCountOf(clips['seed']!) / 44100;
-      final crystal = PcmWavSynthesizer.sampleCountOf(clips['crystal']!) / 44100;
-      final divider = PcmWavSynthesizer.sampleCountOf(clips['divider']!) / 44100;
+      final crystal =
+          PcmWavSynthesizer.sampleCountOf(clips['crystal']!) / 44100;
+      final divider =
+          PcmWavSynthesizer.sampleCountOf(clips['divider']!) / 44100;
       final bell = PcmWavSynthesizer.sampleCountOf(clips['bell']!) / 44100;
 
       expect(seed, closeTo(0.012, 0.004));
@@ -110,16 +124,23 @@ void main() {
           return n == 0 ? 0 : sum / n;
         }
 
-        expect(rms(tail), lessThan(rms(head)), reason: '${entry.key} must decay');
+        expect(
+          rms(tail),
+          lessThan(rms(head)),
+          reason: '${entry.key} must decay',
+        );
       }
     });
 
     test('the default bank holds all five clips and is deterministic', () {
       final bank = synth.generateDefaultBank();
-      expect(
-        bank.keys.toSet(),
-        <String>{'wood', 'seed', 'crystal', 'divider', 'bell'},
-      );
+      expect(bank.keys.toSet(), <String>{
+        'wood',
+        'seed',
+        'crystal',
+        'divider',
+        'bell',
+      });
       for (final key in bank.keys) {
         expect(bank[key], equals(clips[key]), reason: '$key must be stable');
       }
@@ -186,7 +207,10 @@ void main() {
       }
       expect(advances, hasLength(1));
       expect(detector.phase, VadPhase.idle);
-      expect(phases, containsAllInOrder(<VadPhase>[VadPhase.reciting, VadPhase.silenceGap]));
+      expect(
+        phases,
+        containsAllInOrder(<VadPhase>[VadPhase.reciting, VadPhase.silenceGap]),
+      );
 
       detector.dispose();
     });
@@ -261,7 +285,7 @@ void main() {
         onBeadAdvance: () => advances.add(clock),
       )..start();
 
-      for (final db in CadenceSimulator(realTime: false).burst(cycles: 3)) {
+      for (final db in CadenceSimulator(realTime: false).burst()) {
         detector.feed(db);
         clock += 20;
       }
@@ -278,12 +302,12 @@ void main() {
       final mostSensitive = base.withSensitivity(1.0);
       final leastSensitive = base.withSensitivity(0.0);
       expect(mostSensitive.dbThreshold, lessThan(leastSensitive.dbThreshold));
-      expect(mostSensitive.dbThreshold,
-          VoiceCadenceConfig.minThresholdDb);
-      expect(leastSensitive.dbThreshold,
-          VoiceCadenceConfig.maxThresholdDb);
-      expect(base.withSensitivity(base.sensitivity).dbThreshold,
-          closeTo(base.dbThreshold, 1.0));
+      expect(mostSensitive.dbThreshold, VoiceCadenceConfig.minThresholdDb);
+      expect(leastSensitive.dbThreshold, VoiceCadenceConfig.maxThresholdDb);
+      expect(
+        base.withSensitivity(base.sensitivity).dbThreshold,
+        closeTo(base.dbThreshold, 1.0),
+      );
 
       final restored = VoiceCadenceConfig.fromMap(base.toMap());
       expect(restored.dbThreshold, base.dbThreshold);

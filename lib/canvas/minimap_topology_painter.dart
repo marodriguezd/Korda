@@ -9,12 +9,11 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:korda/canvas/foreground_bead_painter.dart';
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
-
-import 'foreground_bead_painter.dart';
 
 const SequenceEngine _engine = SequenceEngine();
 
@@ -110,7 +109,10 @@ class MinimapTopologyPainter extends CustomPainter {
     }
 
     final unit = math.min(rx, ry);
-    final baseDot = math.max(0.9, unit * (n > 120 ? 0.010 : (n > 40 ? 0.022 : 0.035)));
+    final baseDot = math.max(
+      0.9,
+      unit * (n > 120 ? 0.010 : (n > 40 ? 0.022 : 0.035)),
+    );
 
     for (var i = 0; i < n; i++) {
       final a = -math.pi / 2 + 2 * math.pi * i / n;
@@ -220,8 +222,7 @@ class MinimapTopologyPainter extends CustomPainter {
     final pad = math.max(2.0, math.min(w, h) * 0.06);
     final cx = w / 2;
     final tailBottom = h - pad;
-    final junctionY =
-        math.max(pad + 4.0, math.min(h * 0.72, tailBottom - pad));
+    final junctionY = math.max(pad + 4.0, math.min(h * 0.72, tailBottom - pad));
     final loopTop = pad;
     final centerY = (junctionY + loopTop) / 2;
     final rx = math.max(1.0, cx - pad);
@@ -238,23 +239,19 @@ class MinimapTopologyPainter extends CustomPainter {
 
     if (loopCount > 0) {
       canvas.drawOval(
-        Rect.fromCenter(
-          center: loopCenter,
-          width: rx * 2,
-          height: ry * 2,
-        ),
+        Rect.fromCenter(center: loopCenter, width: rx * 2, height: ry * 2),
         cordPaint,
       );
     }
-    canvas.drawLine(
-      Offset(cx, junctionY),
-      Offset(cx, tailBottom),
-      cordPaint,
-    );
+    canvas.drawLine(Offset(cx, junctionY), Offset(cx, tailBottom), cordPaint);
 
     // Medallion junction between tail and loop.
     final medallion = math.max(1.6, baseDot * 1.6);
-    canvas.drawCircle(Offset(cx, junctionY), medallion, Paint()..color = palette.gold);
+    canvas.drawCircle(
+      Offset(cx, junctionY),
+      medallion,
+      Paint()..color = palette.gold,
+    );
     canvas.drawCircle(
       Offset(cx, junctionY),
       medallion + baseDot * 0.8,
@@ -364,7 +361,8 @@ class MinimapTopologyPainter extends CustomPainter {
 
   void _paintPlaceholder(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final r = math.min(size.width, size.height) / 2 - math.max(2.0, strokeWidth);
+    final r =
+        math.min(size.width, size.height) / 2 - math.max(2.0, strokeWidth);
     if (r <= 0) return;
     canvas.drawCircle(
       center,

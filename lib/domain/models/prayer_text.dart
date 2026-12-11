@@ -3,7 +3,7 @@
 /// Part of the frozen Phase 0 contract layer.
 library;
 
-import 'tradition_profile.dart';
+import 'package:korda/domain/models/tradition_profile.dart';
 
 /// The script a text's `originalScript` is written in. Drives font selection
 /// in the presentation layer (Devanagari, Arabic, Greek, Latin…).
@@ -31,11 +31,28 @@ enum ScriptSystem {
   String get id => name;
 
   /// True when the script needs a right-to-left text direction.
-  bool get isRightToLeft => this == ScriptSystem.arabic || this == ScriptSystem.hebrew;
+  bool get isRightToLeft =>
+      this == ScriptSystem.arabic || this == ScriptSystem.hebrew;
 }
 
 /// One recitable unit of content, referenced by `BeadNode.prayerContentId`.
 class PrayerContent {
+  factory PrayerContent.fromMap(Map<dynamic, dynamic> map) => PrayerContent(
+    id: map['id']?.toString() ?? '',
+    title: LocalizedText.fromMap(map['title'] as Map<dynamic, dynamic>?),
+    originalScript: map['originalScript']?.toString() ?? '',
+    transliteration: map['transliteration']?.toString() ?? '',
+    translation: LocalizedText.fromMap(
+      map['translation'] as Map<dynamic, dynamic>?,
+    ),
+    meditationNote: LocalizedText.fromMap(
+      map['meditationNote'] as Map<dynamic, dynamic>?,
+    ),
+    originalScriptLanguage: ScriptSystem.fromId(map['originalScriptLanguage']),
+  );
+
+  factory PrayerContent.fromJson(Map<dynamic, dynamic> json) =>
+      PrayerContent.fromMap(json);
   const PrayerContent({
     required this.id,
     required this.title,
@@ -87,37 +104,22 @@ class PrayerContent {
       transliteration: transliteration ?? this.transliteration,
       translation: translation ?? this.translation,
       meditationNote: meditationNote ?? this.meditationNote,
-      originalScriptLanguage: originalScriptLanguage ?? this.originalScriptLanguage,
+      originalScriptLanguage:
+          originalScriptLanguage ?? this.originalScriptLanguage,
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'title': title.toMap(),
-        'originalScript': originalScript,
-        'transliteration': transliteration,
-        'translation': translation.toMap(),
-        'meditationNote': meditationNote.toMap(),
-        'originalScriptLanguage': originalScriptLanguage.id,
-      };
-
-  factory PrayerContent.fromMap(Map<dynamic, dynamic> map) => PrayerContent(
-        id: map['id']?.toString() ?? '',
-        title: LocalizedText.fromMap(map['title'] as Map<dynamic, dynamic>?),
-        originalScript: map['originalScript']?.toString() ?? '',
-        transliteration: map['transliteration']?.toString() ?? '',
-        translation:
-            LocalizedText.fromMap(map['translation'] as Map<dynamic, dynamic>?),
-        meditationNote:
-            LocalizedText.fromMap(map['meditationNote'] as Map<dynamic, dynamic>?),
-        originalScriptLanguage:
-            ScriptSystem.fromId(map['originalScriptLanguage']),
-      );
+    'id': id,
+    'title': title.toMap(),
+    'originalScript': originalScript,
+    'transliteration': transliteration,
+    'translation': translation.toMap(),
+    'meditationNote': meditationNote.toMap(),
+    'originalScriptLanguage': originalScriptLanguage.id,
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory PrayerContent.fromJson(Map<dynamic, dynamic> json) =>
-      PrayerContent.fromMap(json);
 
   @override
   String toString() => 'PrayerContent($id, ${title.en})';

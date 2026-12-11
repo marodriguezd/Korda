@@ -46,33 +46,33 @@ InstrumentTemplate _circularInstrument({
 }
 
 /// Builds a synthetic linear (branched) three-node instrument.
-InstrumentTemplate _linearInstrument() => InstrumentTemplate(
-      id: 'synthetic_linear',
-      name: const LocalizedText.same('Synthetic Linear'),
-      tradition: TraditionType.christian,
-      material: BeadMaterial.oliveWood,
-      topology: InstrumentTopology.branchedRosary,
-      nodes: const <BeadNode>[
-        BeadNode(
-          index: 0,
-          id: 'l0',
-          nodeType: BeadNodeType.headTerminal,
-          prayerContentId: 'a',
-        ),
-        BeadNode(
-          index: 1,
-          id: 'l1',
-          nodeType: BeadNodeType.majorDivider,
-          prayerContentId: 'b',
-        ),
-        BeadNode(
-          index: 2,
-          id: 'l2',
-          nodeType: BeadNodeType.closingNode,
-          prayerContentId: 'c',
-        ),
-      ],
-    );
+InstrumentTemplate _linearInstrument() => const InstrumentTemplate(
+  id: 'synthetic_linear',
+  name: LocalizedText.same('Synthetic Linear'),
+  tradition: TraditionType.christian,
+  material: BeadMaterial.oliveWood,
+  topology: InstrumentTopology.branchedRosary,
+  nodes: <BeadNode>[
+    BeadNode(
+      index: 0,
+      id: 'l0',
+      nodeType: BeadNodeType.headTerminal,
+      prayerContentId: 'a',
+    ),
+    BeadNode(
+      index: 1,
+      id: 'l1',
+      nodeType: BeadNodeType.majorDivider,
+      prayerContentId: 'b',
+    ),
+    BeadNode(
+      index: 2,
+      id: 'l2',
+      nodeType: BeadNodeType.closingNode,
+      prayerContentId: 'c',
+    ),
+  ],
+);
 
 void main() {
   const engine = SequenceEngine();
@@ -224,10 +224,13 @@ void main() {
       expect(session.currentNodeIndex, 0);
 
       final noop = engine.advanceDetailed(
-        _circularInstrument(beads: 0, withHead: true),
+        _circularInstrument(beads: 0),
         engine.startSession(_circularInstrument(beads: 0), now: t0),
       );
-      expect(noop.didAdvance, isTrue); // degenerate single-node instrument flips
+      expect(
+        noop.didAdvance,
+        isTrue,
+      ); // degenerate single-node instrument flips
       expect(noop.state.currentRound, 2);
     });
 
@@ -328,8 +331,9 @@ void main() {
         final built = buildRosary(mysterySet: set);
         expect(built.nodeCount, rosary.nodeCount);
         for (var decade = 1; decade <= 5; decade++) {
-          final header = built.nodes
-              .firstWhere((n) => n.id == 'rosary_decade_${decade}_mystery');
+          final header = built.nodes.firstWhere(
+            (n) => n.id == 'rosary_decade_${decade}_mystery',
+          );
           expect(header.nodeType, BeadNodeType.meditationHeader);
           expect(header.prayerContentId, 'mystery_${set.id}_$decade');
           expect(header.sectionTitle!.en, 'Mystery $decade · ${set.label.en}');
@@ -358,22 +362,20 @@ void main() {
       expect(guard, rosary.nodeCount - 1);
 
       // Intro: Cross, Creed, Our Father, 3 Hail Marys, Glory Be.
-      expect(
-        visited.take(7).map((n) => n.prayerContentId).toList(),
-        <String>[
-          'sign_of_cross',
-          'apostles_creed',
-          'pater_noster',
-          'ave_maria',
-          'ave_maria',
-          'ave_maria',
-          'gloria_patri',
-        ],
-      );
+      expect(visited.take(7).map((n) => n.prayerContentId).toList(), <String>[
+        'sign_of_cross',
+        'apostles_creed',
+        'pater_noster',
+        'ave_maria',
+        'ave_maria',
+        'ave_maria',
+        'gloria_patri',
+      ]);
 
       // Mystery headers: exactly one per decade, with the joyful titles.
-      final headers =
-          visited.where((n) => n.nodeType == BeadNodeType.meditationHeader).toList();
+      final headers = visited
+          .where((n) => n.nodeType == BeadNodeType.meditationHeader)
+          .toList();
       expect(headers.length, 5);
       for (var i = 0; i < 5; i++) {
         expect(headers[i].prayerContentId, 'mystery_joyful_${i + 1}');
@@ -389,9 +391,11 @@ void main() {
         expect(deciders.length, 1);
         expect(deciders.single.prayerContentId, 'pater_noster');
         final hail = inDecade
-            .where((n) =>
-                n.nodeType == BeadNodeType.standardBead &&
-                n.prayerContentId == 'ave_maria')
+            .where(
+              (n) =>
+                  n.nodeType == BeadNodeType.standardBead &&
+                  n.prayerContentId == 'ave_maria',
+            )
             .toList();
         expect(hail.length, 10);
         expect(
@@ -408,11 +412,20 @@ void main() {
     test('weekday selector follows the post-2002 universal calendar', () {
       expect(mysterySetForWeekday(DateTime.monday), RosaryMysterySet.joyful);
       expect(mysterySetForWeekday(DateTime.saturday), RosaryMysterySet.joyful);
-      expect(mysterySetForWeekday(DateTime.tuesday), RosaryMysterySet.sorrowful);
+      expect(
+        mysterySetForWeekday(DateTime.tuesday),
+        RosaryMysterySet.sorrowful,
+      );
       expect(mysterySetForWeekday(DateTime.friday), RosaryMysterySet.sorrowful);
-      expect(mysterySetForWeekday(DateTime.wednesday), RosaryMysterySet.glorious);
+      expect(
+        mysterySetForWeekday(DateTime.wednesday),
+        RosaryMysterySet.glorious,
+      );
       expect(mysterySetForWeekday(DateTime.sunday), RosaryMysterySet.glorious);
-      expect(mysterySetForWeekday(DateTime.thursday), RosaryMysterySet.luminous);
+      expect(
+        mysterySetForWeekday(DateTime.thursday),
+        RosaryMysterySet.luminous,
+      );
 
       // 2026-10-14 is a Wednesday -> Glorious.
       final today = buildDefaultRosary(DateTime(2026, 10, 14));
@@ -459,7 +472,10 @@ void main() {
       expect(session.currentNodeIndex, 33);
       expect(session.totalBeadsInSession, 33);
       expect(session.currentRound, 1);
-      expect(tasbih.nodes[session.currentNodeIndex].prayerContentId, 'subhan_allah');
+      expect(
+        tasbih.nodes[session.currentNodeIndex].prayerContentId,
+        'subhan_allah',
+      );
       expect(engine.beadsElapsedInRound(tasbih, session), 33);
 
       // Phase 2.
@@ -469,7 +485,10 @@ void main() {
       expect(session.currentNodeIndex, 66);
       expect(session.totalBeadsInSession, 66);
       expect(session.currentRound, 1);
-      expect(tasbih.nodes[session.currentNodeIndex].prayerContentId, 'alhamdulillah');
+      expect(
+        tasbih.nodes[session.currentNodeIndex].prayerContentId,
+        'alhamdulillah',
+      );
 
       // Phase 3 closes the round at bead 99.
       for (var i = 0; i < 33; i++) {
@@ -478,7 +497,10 @@ void main() {
       expect(session.currentNodeIndex, 99);
       expect(session.totalBeadsInSession, 99);
       expect(session.currentRound, 1);
-      expect(tasbih.nodes[session.currentNodeIndex].prayerContentId, 'allahu_akbar');
+      expect(
+        tasbih.nodes[session.currentNodeIndex].prayerContentId,
+        'allahu_akbar',
+      );
 
       final wrap = engine.advanceDetailed(tasbih, session);
       expect(wrap.isRoundBoundary, isTrue);
@@ -523,10 +545,16 @@ void main() {
       // Every 25th knot is a Kyrie rest, including the 100th (the wrap point).
       const kyrieMarks = <int>[25, 50, 75, 100];
       for (var i = 1; i <= 100; i++) {
-        expect(chotki.nodes[i].nodeType,
-            kyrieMarks.contains(i) ? BeadNodeType.majorDivider : BeadNodeType.standardBead);
-        expect(chotki.nodes[i].prayerContentId,
-            kyrieMarks.contains(i) ? 'kyrie_eleison' : 'jesus_prayer_greek');
+        expect(
+          chotki.nodes[i].nodeType,
+          kyrieMarks.contains(i)
+              ? BeadNodeType.majorDivider
+              : BeadNodeType.standardBead,
+        );
+        expect(
+          chotki.nodes[i].prayerContentId,
+          kyrieMarks.contains(i) ? 'kyrie_eleison' : 'jesus_prayer_greek',
+        );
       }
     });
 
@@ -662,8 +690,7 @@ void main() {
       }
     });
 
-    test('13 Attributes: a full round walks the kavanah then all 13 beads',
-        () {
+    test('13 Attributes: a full round walks the kavanah then all 13 beads', () {
       final middot = findSeedInstrument('jewish_middot_13')!;
       var session = engine.startSession(middot, now: t0);
       expect(session.currentNodeIndex, 0);
@@ -697,8 +724,11 @@ void main() {
       expect(closing.state.isReversedDirection, isFalse);
       expect(
         closing.loopCompletedEvent,
-        isA<LoopCompletedEvent>().having((e) => e.beadsInRound,
-            'beadsInRound', 14),
+        isA<LoopCompletedEvent>().having(
+          (e) => e.beadsInRound,
+          'beadsInRound',
+          14,
+        ),
       );
     });
 
@@ -736,8 +766,7 @@ void main() {
       }
     });
 
-    test('15 Psalms of Ascents: ascending 120→134 then the round restarts',
-        () {
+    test('15 Psalms of Ascents: ascending 120→134 then the round restarts', () {
       final shir = findSeedInstrument('jewish_shir_hamaalot_15')!;
       var session = engine.startSession(shir, now: t0);
 
@@ -747,10 +776,7 @@ void main() {
         session = step.state;
         visited.add(shir.nodes[session.currentNodeIndex].prayerContentId);
       }
-      expect(
-        visited,
-        [for (var p = 120; p <= 134; p++) 'shir_hamaalot_$p'],
-      );
+      expect(visited, [for (var p = 120; p <= 134; p++) 'shir_hamaalot_$p']);
       expect(session.totalBeadsInSession, 15);
       expect(session.currentRound, 1);
 

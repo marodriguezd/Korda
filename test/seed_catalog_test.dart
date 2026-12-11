@@ -22,10 +22,7 @@ void main() {
   group('Catalog shape', () {
     test('ships the nine documented instruments', () {
       expect(kSeedInstrumentIds, hasLength(9));
-      expect(
-        instruments.map((t) => t.id).toList(),
-        kSeedInstrumentIds,
-      );
+      expect(instruments.map((t) => t.id).toList(), kSeedInstrumentIds);
       for (final id in kSeedInstrumentIds) {
         expect(findSeedInstrument(id), isNotNull, reason: 'missing $id');
       }
@@ -64,7 +61,8 @@ void main() {
           expect(
             prayersById.containsKey(node.prayerContentId),
             isTrue,
-            reason: '$id node ${node.id} references '
+            reason:
+                '$id node ${node.id} references '
                 '${node.prayerContentId} which is not in the catalog',
           );
         }
@@ -128,11 +126,13 @@ void main() {
     test('the Spanish copy is genuinely translated, not copied English', () {
       // Proper nouns and mantras legitimately share both languages; prose does
       // not. Guard against a lazy catalog where `es` is just `en`.
-      final identicalTranslations =
-          prayers.where((p) => p.translation.es == p.translation.en).toList();
+      final identicalTranslations = prayers
+          .where((p) => p.translation.es == p.translation.en)
+          .toList();
       expect(identicalTranslations.length, lessThanOrEqualTo(1));
-      final identicalNotes =
-          prayers.where((p) => p.meditationNote.es == p.meditationNote.en).toList();
+      final identicalNotes = prayers
+          .where((p) => p.meditationNote.es == p.meditationNote.en)
+          .toList();
       expect(identicalNotes, isEmpty);
     });
 
@@ -172,7 +172,12 @@ void main() {
     });
 
     test('the Arabic dhikr of the tasbih is genuinely Arabic', () {
-      for (final id in <String>['subhan_allah', 'alhamdulillah', 'allahu_akbar', 'tahlil']) {
+      for (final id in <String>[
+        'subhan_allah',
+        'alhamdulillah',
+        'allahu_akbar',
+        'tahlil',
+      ]) {
         final prayer = prayersById[id]!;
         expect(prayer.originalScriptLanguage, ScriptSystem.arabic);
         expect(prayer.originalScriptLanguage.isRightToLeft, isTrue);
@@ -216,8 +221,10 @@ void main() {
       }
       expect(TraditionType.fromId('nonsense'), TraditionType.hinduBuddhist);
       expect(BeadMaterial.fromId('amber_crystal'), BeadMaterial.rudraksha);
-      expect(InstrumentTopology.fromId('branchedRosary'),
-          InstrumentTopology.branchedRosary);
+      expect(
+        InstrumentTopology.fromId('branchedRosary'),
+        InstrumentTopology.branchedRosary,
+      );
       expect(ScriptSystem.fromId('arabic'), ScriptSystem.arabic);
 
       const profile = TraditionProfile(

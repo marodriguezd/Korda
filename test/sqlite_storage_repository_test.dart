@@ -47,16 +47,15 @@ void main() {
     test('installs the full seed catalog on a cold database', () async {
       final instruments = await repository.loadInstruments();
       expect(instruments, hasLength(kSeedInstrumentIds.length));
-      expect(
-        instruments.map((t) => t.id).toSet(),
-        kSeedInstrumentIds.toSet(),
-      );
+      expect(instruments.map((t) => t.id).toSet(), kSeedInstrumentIds.toSet());
 
       final prayers = await repository.loadPrayerCatalog();
       expect(prayers, isNotEmpty);
       expect(prayers.keys, contains('gayatri_mantra'));
-      expect(prayers['gayatri_mantra']!.originalScriptLanguage,
-          ScriptSystem.devanagari);
+      expect(
+        prayers['gayatri_mantra']!.originalScriptLanguage,
+        ScriptSystem.devanagari,
+      );
     });
 
     test('re-initialising never duplicates or overwrites seeds', () async {
@@ -64,10 +63,7 @@ void main() {
       await repository.initialize();
       final after = await repository.loadInstruments();
       expect(after, hasLength(before.length));
-      expect(
-        after.map((t) => t.id).toList(),
-        before.map((t) => t.id).toList(),
-      );
+      expect(after.map((t) => t.id).toList(), before.map((t) => t.id).toList());
     });
 
     test('a fresh session store is empty', () async {
@@ -79,42 +75,44 @@ void main() {
   });
 
   group('instruments', () {
-    test('reads back the full node list, in order and in tradition order',
-        () async {
-      final instruments = await repository.loadInstruments();
-      final mala = instruments.firstWhere((t) => t.id == 'mala_gayatri_108');
+    test(
+      'reads back the full node list, in order and in tradition order',
+      () async {
+        final instruments = await repository.loadInstruments();
+        final mala = instruments.firstWhere((t) => t.id == 'mala_gayatri_108');
 
-      expect(mala.topology, InstrumentTopology.circularLoop);
-      expect(mala.reverseOnLoop, isTrue);
-      expect(mala.material, BeadMaterial.rudraksha);
-      expect(mala.nodeCount, 109);
-      // Ordering survives the round trip through two tables.
-      for (var i = 0; i < mala.nodeCount; i++) {
-        expect(mala.nodes[i].index, i);
-      }
-      expect(mala.nodes[0].nodeType, BeadNodeType.headTerminal);
-      expect(mala.nodes[108].beadNumberInSubSection, 108);
-      expect(mala.nodes[0].visualRadiusScale, 1.6);
-      expect(mala.validate(), isEmpty);
-
-      // Instruments are grouped by tradition, traditions in their declared
-      // order, names alphabetical inside each group.
-      final groups = <TraditionType>[];
-      for (final template in instruments) {
-        if (groups.isEmpty || groups.last != template.tradition) {
-          groups.add(template.tradition);
+        expect(mala.topology, InstrumentTopology.circularLoop);
+        expect(mala.reverseOnLoop, isTrue);
+        expect(mala.material, BeadMaterial.rudraksha);
+        expect(mala.nodeCount, 109);
+        // Ordering survives the round trip through two tables.
+        for (var i = 0; i < mala.nodeCount; i++) {
+          expect(mala.nodes[i].index, i);
         }
-      }
-      expect(groups, TraditionType.values);
-      for (final tradition in TraditionType.values) {
-        final names = instruments
-            .where((t) => t.tradition == tradition)
-            .map((t) => t.name.en)
-            .toList();
-        final sorted = List<String>.of(names)..sort();
-        expect(names, sorted, reason: '${tradition.id} names must be sorted');
-      }
-    });
+        expect(mala.nodes[0].nodeType, BeadNodeType.headTerminal);
+        expect(mala.nodes[108].beadNumberInSubSection, 108);
+        expect(mala.nodes[0].visualRadiusScale, 1.6);
+        expect(mala.validate(), isEmpty);
+
+        // Instruments are grouped by tradition, traditions in their declared
+        // order, names alphabetical inside each group.
+        final groups = <TraditionType>[];
+        for (final template in instruments) {
+          if (groups.isEmpty || groups.last != template.tradition) {
+            groups.add(template.tradition);
+          }
+        }
+        expect(groups, TraditionType.values);
+        for (final tradition in TraditionType.values) {
+          final names = instruments
+              .where((t) => t.tradition == tradition)
+              .map((t) => t.name.en)
+              .toList();
+          final sorted = List<String>.of(names)..sort();
+          expect(names, sorted, reason: '${tradition.id} names must be sorted');
+        }
+      },
+    );
 
     test('upserts a custom instrument and its nodes', () async {
       final base = findSeedInstrument('stoic_focus_rope_20')!;
@@ -141,27 +139,28 @@ void main() {
       expect(again.nodeCount, base.nodeCount);
     });
 
-    test('refuses to delete a seeded instrument but drops a custom one',
-        () async {
-      await repository.deleteInstrument('mala_gayatri_108');
-      expect(await repository.loadInstrument('mala_gayatri_108'), isNotNull);
+    test(
+      'refuses to delete a seeded instrument but drops a custom one',
+      () async {
+        await repository.deleteInstrument('mala_gayatri_108');
+        expect(await repository.loadInstrument('mala_gayatri_108'), isNotNull);
 
-      final custom = findSeedInstrument('tasbih_33_loop')!
-          .copyWith(id: 'custom_tasbih_x', isCustom: true);
-      await repository.saveInstrument(custom);
-      expect(await repository.loadInstrument('custom_tasbih_x'), isNotNull);
+        final custom = findSeedInstrument('tasbih_33_loop')!
+            .copyWith(id: 'custom_tasbih_x', isCustom: true);
+        await repository.saveInstrument(custom);
+        expect(await repository.loadInstrument('custom_tasbih_x'), isNotNull);
 
-      await repository.deleteInstrument('custom_tasbih_x');
-      expect(await repository.loadInstrument('custom_tasbih_x'), isNull);
-    });
+        await repository.deleteInstrument('custom_tasbih_x');
+        expect(await repository.loadInstrument('custom_tasbih_x'), isNull);
+      },
+    );
 
     test('rejects a structurally invalid template', () async {
       final broken = findSeedInstrument('tasbih_33_loop')!.copyWith(
         id: 'custom_broken',
         isCustom: true,
         // Node indices no longer match their positions.
-        nodes: findSeedInstrument('tasbih_33_loop')!
-            .nodes
+        nodes: findSeedInstrument('tasbih_33_loop')!.nodes
             .map((n) => n.copyWith(index: 999))
             .toList(),
       );
@@ -193,7 +192,9 @@ void main() {
       expect(restored.activeGoalId, 'goal_x');
       expect(restored.startedAt, t0);
       expect(
-        restored.lastUpdatedAt.isBefore(before.subtract(const Duration(seconds: 1))),
+        restored.lastUpdatedAt.isBefore(
+          before.subtract(const Duration(seconds: 1)),
+        ),
         isFalse,
       );
       // Resume is exact: 66 beads still ahead in the round.
@@ -203,49 +204,57 @@ void main() {
       expect(await repository.loadActiveSession(), isNull);
     });
 
-    test('overwrites the single session row rather than accumulating', () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
-      var session = engine.startSession(mala, now: t0);
-      await repository.saveSessionState(session);
-
-      for (var i = 0; i < 5; i++) {
-        session = engine.advance(mala, session);
+    test(
+      'overwrites the single session row rather than accumulating',
+      () async {
+        final mala = findSeedInstrument('mala_gayatri_108')!;
+        var session = engine.startSession(mala, now: t0);
         await repository.saveSessionState(session);
-      }
-      final restored = await repository.loadActiveSession();
-      expect(restored!.currentNodeIndex, 5);
-      expect(restored.totalBeadsInSession, 5);
-    });
 
-    test('persists a reversed-direction mala session across the turnaround',
-        () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
-      var session = engine.startSession(mala, now: t0);
-      for (var i = 0; i < 109; i++) {
-        session = engine.advance(mala, session);
-      }
-      await repository.saveSessionState(session);
+        for (var i = 0; i < 5; i++) {
+          session = engine.advance(mala, session);
+          await repository.saveSessionState(session);
+        }
+        final restored = await repository.loadActiveSession();
+        expect(restored!.currentNodeIndex, 5);
+        expect(restored.totalBeadsInSession, 5);
+      },
+    );
 
-      final restored = (await repository.loadActiveSession())!;
-      expect(restored.currentNodeIndex, 107);
-      expect(restored.isReversedDirection, isTrue);
-      expect(restored.currentRound, 2);
-      expect(restored.totalBeadsInSession, 109);
-    });
+    test(
+      'persists a reversed-direction mala session across the turnaround',
+      () async {
+        final mala = findSeedInstrument('mala_gayatri_108')!;
+        var session = engine.startSession(mala, now: t0);
+        for (var i = 0; i < 109; i++) {
+          session = engine.advance(mala, session);
+        }
+        await repository.saveSessionState(session);
+
+        final restored = (await repository.loadActiveSession())!;
+        expect(restored.currentNodeIndex, 107);
+        expect(restored.isReversedDirection, isTrue);
+        expect(restored.currentRound, 2);
+        expect(restored.totalBeadsInSession, 109);
+      },
+    );
   });
 
   group('goals, history and settings', () {
     test('round-trips a goal including its nullable completion date', () async {
       final goal = PracticeGoal(
         id: 'goal_novena',
-        title: const LocalizedText(es: 'Novena de 9 días', en: 'Nine-day novena'),
+        title: const LocalizedText(
+          es: 'Novena de 9 días',
+          en: 'Nine-day novena',
+        ),
         tradition: TraditionType.christian,
         instrumentId: 'rosary_catholic',
         targetTotalBeads: 0,
         accumulatedBeads: 72,
         targetDays: 9,
         completedDays: 3,
-        lastCompletedDate: DateTime(2026, 4, 1),
+        lastCompletedDate: DateTime(2026, 4),
         createdAt: t0,
         note: const LocalizedText(es: 'Por la paz.', en: 'For peace.'),
       );
@@ -258,7 +267,7 @@ void main() {
       expect(loaded.tradition, TraditionType.christian);
       expect(loaded.targetDays, 9);
       expect(loaded.completedDays, 3);
-      expect(loaded.lastCompletedDate, DateTime(2026, 4, 1));
+      expect(loaded.lastCompletedDate, DateTime(2026, 4));
       expect(loaded.note.en, 'For peace.');
       expect(loaded.progress, closeTo(3 / 9, 0.0001));
       expect(loaded.isComplete, isFalse);
@@ -267,42 +276,45 @@ void main() {
       await repository.saveGoal(
         goal.copyWith(id: 'goal_fresh', lastCompletedDate: null),
       );
-      final fresh = (await repository.loadGoals())
-          .firstWhere((g) => g.id == 'goal_fresh');
+      final fresh = (await repository.loadGoals()).firstWhere(
+        (g) => g.id == 'goal_fresh',
+      );
       expect(fresh.lastCompletedDate, isNull);
 
       await repository.deleteGoal('goal_novena');
       expect(await repository.loadGoals(), hasLength(1));
     });
 
-    test('appends history newest-first and honours the limit contract',
-        () async {
-      for (var i = 0; i < 5; i++) {
-        await repository.appendCompletionLog(
-          CompletionLog(
-            id: 'log_$i',
-            instrumentId: 'mala_gayatri_108',
-            beadsCounted: 108 * (i + 1),
-            roundsCompleted: i + 1,
-            startedAt: t0,
-            endedAt: t0.add(Duration(minutes: i)),
-          ),
-        );
-      }
+    test(
+      'appends history newest-first and honours the limit contract',
+      () async {
+        for (var i = 0; i < 5; i++) {
+          await repository.appendCompletionLog(
+            CompletionLog(
+              id: 'log_$i',
+              instrumentId: 'mala_gayatri_108',
+              beadsCounted: 108 * (i + 1),
+              roundsCompleted: i + 1,
+              startedAt: t0,
+              endedAt: t0.add(Duration(minutes: i)),
+            ),
+          );
+        }
 
-      final all = await repository.loadCompletionLogs(limit: 0);
-      expect(all, hasLength(5));
-      expect(all.first.beadsCounted, 540); // the latest, not the earliest
-      expect(all.last.beadsCounted, 108);
-      expect(all.first.durationSeconds, 240);
+        final all = await repository.loadCompletionLogs(limit: 0);
+        expect(all, hasLength(5));
+        expect(all.first.beadsCounted, 540); // the latest, not the earliest
+        expect(all.last.beadsCounted, 108);
+        expect(all.first.durationSeconds, 240);
 
-      final top = await repository.loadCompletionLogs(limit: 2);
-      expect(top, hasLength(2));
-      expect(top.map((l) => l.id).toList(), <String>['log_4', 'log_3']);
+        final top = await repository.loadCompletionLogs(limit: 2);
+        expect(top, hasLength(2));
+        expect(top.map((l) => l.id).toList(), <String>['log_4', 'log_3']);
 
-      // The contract's default is 100.
-      expect((await repository.loadCompletionLogs()).length, 5);
-    });
+        // The contract's default is 100.
+        expect((await repository.loadCompletionLogs()).length, 5);
+      },
+    );
 
     test('round-trips settings as a flat key/value map', () async {
       expect(await repository.loadSettings(), isEmpty);
@@ -311,10 +323,10 @@ void main() {
         'language': 'es',
         'tradition': 'islamic',
       });
-      expect(
-        await repository.loadSettings(),
-        <String, String>{'language': 'es', 'tradition': 'islamic'},
-      );
+      expect(await repository.loadSettings(), <String, String>{
+        'language': 'es',
+        'tradition': 'islamic',
+      });
 
       // saveSettings merges.
       await repository.saveSettings(<String, String>{'language': 'en'});
@@ -325,68 +337,75 @@ void main() {
   });
 
   group('JSON export against the real database', () {
-    test('export → import restores instruments, goals, history and session',
-        () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
-      var session = engine.startSession(mala, goalId: 'goal_e', now: t0);
-      for (var i = 0; i < 7; i++) {
-        session = engine.advance(mala, session);
-      }
-      await repository.saveSessionState(session);
-      await repository.saveGoal(
-        PracticeGoal(
-          id: 'goal_e',
-          title: const LocalizedText(es: 'Meta', en: 'Goal'),
-          tradition: TraditionType.hinduBuddhist,
-          instrumentId: mala.id,
-          targetTotalBeads: 108000,
-          accumulatedBeads: 7,
-          createdAt: t0,
-        ),
-      );
-      await repository.appendCompletionLog(
-        CompletionLog(
-          id: 'log_e',
-          instrumentId: mala.id,
-          beadsCounted: 7,
-          roundsCompleted: 0,
-          startedAt: t0,
-          endedAt: t0.add(const Duration(minutes: 2)),
-        ),
-      );
-      await repository.saveSettings(<String, String>{'language': 'es'});
+    test(
+      'export → import restores instruments, goals, history and session',
+      () async {
+        final mala = findSeedInstrument('mala_gayatri_108')!;
+        var session = engine.startSession(mala, goalId: 'goal_e', now: t0);
+        for (var i = 0; i < 7; i++) {
+          session = engine.advance(mala, session);
+        }
+        await repository.saveSessionState(session);
+        await repository.saveGoal(
+          PracticeGoal(
+            id: 'goal_e',
+            title: const LocalizedText(es: 'Meta', en: 'Goal'),
+            tradition: TraditionType.hinduBuddhist,
+            instrumentId: mala.id,
+            targetTotalBeads: 108000,
+            accumulatedBeads: 7,
+            createdAt: t0,
+          ),
+        );
+        await repository.appendCompletionLog(
+          CompletionLog(
+            id: 'log_e',
+            instrumentId: mala.id,
+            beadsCounted: 7,
+            roundsCompleted: 0,
+            startedAt: t0,
+            endedAt: t0.add(const Duration(minutes: 2)),
+          ),
+        );
+        await repository.saveSettings(<String, String>{'language': 'es'});
 
-      final json =
-          await JsonPortabilityService(repository: repository).exportToJson();
-      expect(json, contains('"schemaVersion"'));
+        final json = await JsonPortabilityService(repository: repository)
+            .exportToJson();
+        expect(json, contains('"schemaVersion"'));
 
-      // Restore into a completely separate database file.
-      final otherDir = Directory.systemTemp.createTempSync('korda_sqlite_dst');
-      addTearDown(() {
-        if (otherDir.existsSync()) otherDir.deleteSync(recursive: true);
-      });
-      final target = SqliteStorageRepository(
-        databasePath: p.join(otherDir.path, 'korda.db'),
-      );
-      await target.initialize();
-      addTearDown(target.dispose);
+        // Restore into a completely separate database file.
+        final otherDir = Directory.systemTemp.createTempSync(
+          'korda_sqlite_dst',
+        );
+        addTearDown(() {
+          if (otherDir.existsSync()) otherDir.deleteSync(recursive: true);
+        });
+        final target = SqliteStorageRepository(
+          databasePath: p.join(otherDir.path, 'korda.db'),
+        );
+        await target.initialize();
+        addTearDown(target.dispose);
 
-      final report = await JsonPortabilityService(repository: target)
-          .importFromJson(json);
+        final report = await JsonPortabilityService(repository: target)
+            .importFromJson(json);
 
-      expect(report.instruments, greaterThan(0));
-      expect(report.goals, 1);
-      expect(report.historyEntries, 1);
-      expect(report.sessionRestored, isTrue);
+        expect(report.instruments, greaterThan(0));
+        expect(report.goals, 1);
+        expect(report.historyEntries, 1);
+        expect(report.sessionRestored, isTrue);
 
-      final restoredMala = await target.loadInstrument('mala_gayatri_108');
-      expect(restoredMala, isNotNull);
-      expect(restoredMala!.nodeCount, 109);
-      expect((await target.loadGoals()).single.accumulatedBeads, 7);
-      expect((await target.loadCompletionLogs(limit: 0)).single.beadsCounted, 7);
-      expect((await target.loadActiveSession())!.currentNodeIndex, 7);
-      expect((await target.loadSettings())['language'], 'es');
-    });
+        final restoredMala = await target.loadInstrument('mala_gayatri_108');
+        expect(restoredMala, isNotNull);
+        expect(restoredMala!.nodeCount, 109);
+        expect((await target.loadGoals()).single.accumulatedBeads, 7);
+        expect(
+          (await target.loadCompletionLogs(limit: 0)).single.beadsCounted,
+          7,
+        );
+        expect((await target.loadActiveSession())!.currentNodeIndex, 7);
+        expect((await target.loadSettings())['language'], 'es');
+      },
+    );
   });
 
   group('performance', () {
@@ -394,8 +413,7 @@ void main() {
     // cursor is written on *every* bead touch. This asserts the documented
     // budget directly (rather than a made-up speedup claim), and re-reads the
     // cursor afterwards to prove the fast path is still correct.
-    test('session upsert stays inside the <5 ms per-transition budget',
-        () async {
+    test('session upsert stays inside the <5 ms per-transition budget', () async {
       final mala = findSeedInstrument('mala_gayatri_108')!;
       var session = engine.startSession(mala, now: t0);
 
@@ -411,7 +429,8 @@ void main() {
       expect(
         perUpsertMicros,
         lessThan(5000),
-        reason: 'average session upsert was '
+        reason:
+            'average session upsert was '
             '${(perUpsertMicros / 1000).toStringAsFixed(3)} ms, budget is 5 ms',
       );
 
@@ -426,7 +445,9 @@ void main() {
 
   group('lifecycle', () {
     test('throws a clear StateError when used before initialize()', () async {
-      final freshDir = Directory.systemTemp.createTempSync('korda_sqlite_uninit');
+      final freshDir = Directory.systemTemp.createTempSync(
+        'korda_sqlite_uninit',
+      );
       addTearDown(() {
         if (freshDir.existsSync()) freshDir.deleteSync(recursive: true);
       });

@@ -34,12 +34,12 @@ class BeadPhysicsController extends ChangeNotifier {
     Duration arrivalDuration = const Duration(milliseconds: 260),
     Duration flipDuration = const Duration(milliseconds: 700),
     this.reduceMotionQuery,
-  })  : snapDuration = snapDuration,
-        arrivalDuration = arrivalDuration,
-        flipDuration = flipDuration,
-        _settle = AnimationController(vsync: vsync, duration: snapDuration),
-        _arrival = AnimationController(vsync: vsync, duration: arrivalDuration),
-        _flip = AnimationController(vsync: vsync, duration: flipDuration) {
+  }) : snapDuration = snapDuration,
+       arrivalDuration = arrivalDuration,
+       flipDuration = flipDuration,
+       _settle = AnimationController(vsync: vsync, duration: snapDuration),
+       _arrival = AnimationController(vsync: vsync, duration: arrivalDuration),
+       _flip = AnimationController(vsync: vsync, duration: flipDuration) {
     _settle.addListener(_onSettleTick);
     _arrival.addListener(_onArrivalTick);
     _flip.addListener(notifyListeners);

@@ -33,7 +33,8 @@ class CatalogAndBuilderScreen extends ConsumerStatefulWidget {
       _CatalogAndBuilderScreenState();
 }
 
-class _CatalogAndBuilderScreenState extends ConsumerState<CatalogAndBuilderScreen> {
+class _CatalogAndBuilderScreenState
+    extends ConsumerState<CatalogAndBuilderScreen> {
   /// The mystery set the user explicitly picked, or `null` for "today's".
   RosaryMysterySet? _mysteryOverride;
 
@@ -43,14 +44,12 @@ class _CatalogAndBuilderScreenState extends ConsumerState<CatalogAndBuilderScree
 
   Future<void> _startSession(InstrumentTemplate template) async {
     final goalId = ref.read(activeGoalProvider)?.id;
-    await ref.read(sessionProvider.notifier).start(
-          template: template,
-          goalId: goalId,
-        );
+    await ref
+        .read(sessionProvider.notifier)
+        .start(template: template, goalId: goalId);
     if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SessionScreen()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SessionScreen()));
   }
 
   /// Swaps the catalog's Rosary for one built with the selected mystery set.
@@ -87,9 +86,8 @@ class _CatalogAndBuilderScreenState extends ConsumerState<CatalogAndBuilderScree
         _TraditionSwitcher(
           selected: settings.tradition,
           languageCode: languageCode,
-          onChanged: (tradition) => ref
-              .read(settingsProvider.notifier)
-              .setTradition(tradition),
+          onChanged: (tradition) =>
+              ref.read(settingsProvider.notifier).setTradition(tradition),
         ),
         const SizedBox(height: 8),
         if (settings.tradition == TraditionType.christian)
@@ -112,9 +110,8 @@ class _CatalogAndBuilderScreenState extends ConsumerState<CatalogAndBuilderScree
                   ),
                   Text(
                     strings.catalogSubtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: profile.onSurfaceMuted,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: profile.onSurfaceMuted),
                   ),
                 ],
               ),
@@ -269,11 +266,11 @@ class _RosaryMysteryPanel extends StatelessWidget {
   /// `DateTime` weekday numbers mapped to each mystery set.
   static const Map<RosaryMysterySet, List<int>> _weekdays =
       <RosaryMysterySet, List<int>>{
-    RosaryMysterySet.joyful: <int>[DateTime.monday, DateTime.saturday],
-    RosaryMysterySet.sorrowful: <int>[DateTime.tuesday, DateTime.friday],
-    RosaryMysterySet.glorious: <int>[DateTime.wednesday, DateTime.sunday],
-    RosaryMysterySet.luminous: <int>[DateTime.thursday],
-  };
+        RosaryMysterySet.joyful: <int>[DateTime.monday, DateTime.saturday],
+        RosaryMysterySet.sorrowful: <int>[DateTime.tuesday, DateTime.friday],
+        RosaryMysterySet.glorious: <int>[DateTime.wednesday, DateTime.sunday],
+        RosaryMysterySet.luminous: <int>[DateTime.thursday],
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -301,9 +298,9 @@ class _RosaryMysteryPanel extends StatelessWidget {
                 Text(
                   selected.label.resolve(languageCode),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: profile.gold,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: profile.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -339,9 +336,8 @@ class _RosaryMysteryPanel extends StatelessWidget {
                     ),
                     Text(
                       _weekdays[set]!.join(' · '),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: profile.onSurfaceMuted,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: profile.onSurfaceMuted),
                     ),
                   ],
                 ),
@@ -376,7 +372,10 @@ class _InstrumentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings(languageCode);
     final profile = context.chameleon;
-    final palette = BeadPalette.forMaterial(template.material, isDark: profile.isDark);
+    final palette = BeadPalette.forMaterial(
+      template.material,
+      isDark: profile.isDark,
+    );
 
     return Card(
       child: InkWell(
@@ -398,7 +397,11 @@ class _InstrumentCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
-                        colors: <Color>[palette.highlight, palette.base, palette.shadow],
+                        colors: <Color>[
+                          palette.highlight,
+                          palette.base,
+                          palette.shadow,
+                        ],
                         stops: const <double>[0.0, 0.6, 1.0],
                       ),
                       border: Border.all(color: palette.divider, width: 0.6),
@@ -417,9 +420,8 @@ class _InstrumentCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               template.description.resolve(languageCode),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: profile.onSurfaceMuted,
-                                  ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: profile.onSurfaceMuted),
                             ),
                           ),
                       ],
@@ -456,7 +458,10 @@ class _InstrumentCard extends StatelessWidget {
                     label: '${template.nodeCount} ${vocabulary.countingUnit}',
                   ),
                   if (template.reverseOnLoop)
-                    _MetaChip(icon: Icons.swap_vert, label: strings.reverseOnLoop),
+                    _MetaChip(
+                      icon: Icons.swap_vert,
+                      label: strings.reverseOnLoop,
+                    ),
                   if (template.isCustom)
                     _MetaChip(
                       icon: Icons.build_outlined,
@@ -497,7 +502,8 @@ class _MetaChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 11),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(fontSize: 11),
           ),
         ],
       ),
@@ -543,9 +549,8 @@ class _Message extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.chameleon.onSurfaceMuted,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: context.chameleon.onSurfaceMuted),
           ),
         ],
       ),
@@ -620,7 +625,9 @@ class _CustomInstrumentBuilderState
   }
 
   bool get _canSave =>
-      _nameEs.text.trim().isNotEmpty && _nameEn.text.trim().isNotEmpty && !_busy;
+      _nameEs.text.trim().isNotEmpty &&
+      _nameEn.text.trim().isNotEmpty &&
+      !_busy;
 
   /// Total nodes the current form will produce, for the live preview.
   int get _nodeCount {
@@ -635,7 +642,10 @@ class _CustomInstrumentBuilderState
     final headId = 'custom_${stamp}_head';
     final dividerId = 'custom_${stamp}_divider';
 
-    final name = LocalizedText(es: _nameEs.text.trim(), en: _nameEn.text.trim());
+    final name = LocalizedText(
+      es: _nameEs.text.trim(),
+      en: _nameEn.text.trim(),
+    );
     final sectionTitle = LocalizedText(
       es: _sectionTitleEs.text.trim(),
       en: _sectionTitleEn.text.trim(),
@@ -712,13 +722,16 @@ class _CustomInstrumentBuilderState
       for (var within = 1; within <= _beadsPerSection; within++) {
         // On a circular cord, every section but the last closes on a spacer —
         // mirroring the tasbih's 33-bead phases.
-        final isSpacer = _topology == InstrumentTopology.circularLoop &&
+        final isSpacer =
+            _topology == InstrumentTopology.circularLoop &&
             _sections > 1 &&
             section < _sections - 1 &&
             within == _beadsPerSection;
         add(
           id: '${stamp}_s${section}_b$within',
-          type: isSpacer ? BeadNodeType.majorDivider : BeadNodeType.standardBead,
+          type: isSpacer
+              ? BeadNodeType.majorDivider
+              : BeadNodeType.standardBead,
           prayer: isSpacer ? dividerId : beadId,
           title: title,
           beadNumber: within,
@@ -733,7 +746,8 @@ class _CustomInstrumentBuilderState
       tradition: _tradition,
       material: _material,
       topology: _topology,
-      reverseOnLoop: _topology == InstrumentTopology.circularLoop && _reverseOnLoop,
+      reverseOnLoop:
+          _topology == InstrumentTopology.circularLoop && _reverseOnLoop,
       isCustom: true,
       nodes: nodes,
     );
@@ -757,9 +771,11 @@ class _CustomInstrumentBuilderState
           .savePrayerContents(draft.prayers);
       await ref.read(catalogProvider.notifier).save(draft.template);
       messenger?.showSnackBar(
-        SnackBar(content: Text(draft.template.name.resolve(strings.languageCode))),
+        SnackBar(
+          content: Text(draft.template.name.resolve(strings.languageCode)),
+        ),
       );
-    } catch (_) {
+    } on Object catch (_) {
       messenger?.showSnackBar(SnackBar(content: Text(strings.importFailed)));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -778,9 +794,8 @@ class _CustomInstrumentBuilderState
         title: Text(strings.builderTitle),
         subtitle: Text(
           '$_nodeCount ${strings.sections.toLowerCase()}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: profile.onSurfaceMuted,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: profile.onSurfaceMuted),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
         children: <Widget>[
@@ -885,11 +900,15 @@ class _CustomInstrumentBuilderState
           const Divider(),
           TextField(
             controller: _sectionTitleEs,
-            decoration: InputDecoration(labelText: '${strings.sectionTitle} (ES)'),
+            decoration: InputDecoration(
+              labelText: '${strings.sectionTitle} (ES)',
+            ),
           ),
           TextField(
             controller: _sectionTitleEn,
-            decoration: InputDecoration(labelText: '${strings.sectionTitle} (EN)'),
+            decoration: InputDecoration(
+              labelText: '${strings.sectionTitle} (EN)',
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -905,22 +924,30 @@ class _CustomInstrumentBuilderState
           TextField(
             controller: _translationEs,
             maxLines: 2,
-            decoration: InputDecoration(labelText: '${strings.translation} (ES)'),
+            decoration: InputDecoration(
+              labelText: '${strings.translation} (ES)',
+            ),
           ),
           TextField(
             controller: _translationEn,
             maxLines: 2,
-            decoration: InputDecoration(labelText: '${strings.translation} (EN)'),
+            decoration: InputDecoration(
+              labelText: '${strings.translation} (EN)',
+            ),
           ),
           TextField(
             controller: _meditationEs,
             maxLines: 2,
-            decoration: InputDecoration(labelText: '${strings.meditationNote} (ES)'),
+            decoration: InputDecoration(
+              labelText: '${strings.meditationNote} (ES)',
+            ),
           ),
           TextField(
             controller: _meditationEn,
             maxLines: 2,
-            decoration: InputDecoration(labelText: '${strings.meditationNote} (EN)'),
+            decoration: InputDecoration(
+              labelText: '${strings.meditationNote} (EN)',
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -928,9 +955,8 @@ class _CustomInstrumentBuilderState
               Expanded(
                 child: Text(
                   '$_nodeCount ${strings.beadCounter}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: profile.onSurfaceMuted,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: profile.onSurfaceMuted),
                 ),
               ),
               FilledButton.icon(

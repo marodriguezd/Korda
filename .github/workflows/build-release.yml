@@ -50,11 +50,8 @@ jobs:
             exit 1
           fi
 
-      - name: Analyze code
-        run: flutter analyze
-
-      - name: Run tests
-        run: flutter test
+      - name: Gauntlet (format + analyze + test)
+        run: ./tool/gauntlet.sh
 
       - name: Configure release signing
         env:

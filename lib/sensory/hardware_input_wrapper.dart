@@ -222,7 +222,9 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
           onVerticalDragStart: _onVerticalDragStart,
           onVerticalDragUpdate: _onVerticalDragUpdate,
           onVerticalDragEnd: _onVerticalDragEnd,
-          onTap: widget.enabled && widget.tapToAdvance ? widget.onAdvance : null,
+          onTap: widget.enabled && widget.tapToAdvance
+              ? widget.onAdvance
+              : null,
           child: widget.child,
         ),
       ),

@@ -129,7 +129,9 @@ class LanguageCode {
     if (raw == null || raw.isEmpty) return fallback;
     final lower = raw.toLowerCase();
     for (final code in supported) {
-      if (lower == code || lower.startsWith('${code}_') || lower.startsWith('$code-')) {
+      if (lower == code ||
+          lower.startsWith('${code}_') ||
+          lower.startsWith('$code-')) {
         return code;
       }
     }
@@ -142,6 +144,16 @@ class LanguageCode {
 /// Handwritten (no codegen) and const-constructible so the seed catalog stays
 /// a compile-time constant.
 class LocalizedText {
+  factory LocalizedText.fromMap(Map<dynamic, dynamic>? map) {
+    if (map == null) return const LocalizedText.empty();
+    return LocalizedText(
+      es: (map['es'] ?? map[LanguageCode.spanish] ?? '').toString(),
+      en: (map['en'] ?? map[LanguageCode.english] ?? '').toString(),
+    );
+  }
+
+  factory LocalizedText.fromJson(Map<dynamic, dynamic>? json) =>
+      LocalizedText.fromMap(json);
   const LocalizedText({required this.es, required this.en});
 
   /// Both languages identical — useful for proper nouns, mantras and Latin.
@@ -164,18 +176,7 @@ class LocalizedText {
 
   Map<String, dynamic> toMap() => <String, dynamic>{'es': es, 'en': en};
 
-  factory LocalizedText.fromMap(Map<dynamic, dynamic>? map) {
-    if (map == null) return const LocalizedText.empty();
-    return LocalizedText(
-      es: (map['es'] ?? map[LanguageCode.spanish] ?? '').toString(),
-      en: (map['en'] ?? map[LanguageCode.english] ?? '').toString(),
-    );
-  }
-
   Map<String, dynamic> toJson() => toMap();
-
-  factory LocalizedText.fromJson(Map<dynamic, dynamic>? json) =>
-      LocalizedText.fromMap(json);
 
   @override
   String toString() => 'LocalizedText(es: $es, en: $en)';
@@ -190,6 +191,16 @@ class LocalizedText {
 
 /// Describes one tradition: how it is named, what it counts and how it looks.
 class TraditionProfile {
+  factory TraditionProfile.fromMap(Map<dynamic, dynamic> map) =>
+      TraditionProfile(
+        tradition: TraditionType.fromId(map['tradition']),
+        name: LocalizedText.fromMap(map['name'] as Map<dynamic, dynamic>?),
+        defaultMaterial: BeadMaterial.fromId(map['defaultMaterial']),
+        supportsReverseOnLoop: map['supportsReverseOnLoop'] == true,
+      );
+
+  factory TraditionProfile.fromJson(Map<dynamic, dynamic> json) =>
+      TraditionProfile.fromMap(json);
   const TraditionProfile({
     required this.tradition,
     required this.name,
@@ -206,21 +217,11 @@ class TraditionProfile {
   final bool supportsReverseOnLoop;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'tradition': tradition.id,
-        'name': name.toMap(),
-        'defaultMaterial': defaultMaterial.id,
-        'supportsReverseOnLoop': supportsReverseOnLoop,
-      };
-
-  factory TraditionProfile.fromMap(Map<dynamic, dynamic> map) => TraditionProfile(
-        tradition: TraditionType.fromId(map['tradition']),
-        name: LocalizedText.fromMap(map['name'] as Map<dynamic, dynamic>?),
-        defaultMaterial: BeadMaterial.fromId(map['defaultMaterial']),
-        supportsReverseOnLoop: map['supportsReverseOnLoop'] == true,
-      );
+    'tradition': tradition.id,
+    'name': name.toMap(),
+    'defaultMaterial': defaultMaterial.id,
+    'supportsReverseOnLoop': supportsReverseOnLoop,
+  };
 
   Map<String, dynamic> toJson() => toMap();
-
-  factory TraditionProfile.fromJson(Map<dynamic, dynamic> json) =>
-      TraditionProfile.fromMap(json);
 }

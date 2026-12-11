@@ -162,7 +162,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
       // No microphone plugin is bundled: the deterministic cadence simulator
       // stands in so the feature stays calibratable and testable on every
       // platform (the spec's "Cadence Simulator / Mic Stream Adapter").
-      _cadence.attachSource(CadenceSimulator(realTime: true).source);
+      _cadence.attachSource(CadenceSimulator().source);
       _cadenceSimulated = true;
     }
   }
@@ -205,7 +205,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
         .valueOrNull?[snapshot.prayerContentId];
     final engine = ref.watch(sequenceEngineProvider);
     final roundLength = engine.roundLength(snapshot.template);
-    final elapsed = engine.beadsElapsedInRound(snapshot.template, snapshot.state);
+    final elapsed = engine.beadsElapsedInRound(
+      snapshot.template,
+      snapshot.state,
+    );
     final totalBeads = snapshot.template.nodeCount - 1;
     final palette = ref.watch(beadPaletteProvider(snapshot.template.material));
 
@@ -224,7 +227,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
           palette: palette,
           physics: _physics,
           pulse: _pulse,
-          roundProgress: engine.roundProgress(snapshot.template, snapshot.state),
+          roundProgress: engine.roundProgress(
+            snapshot.template,
+            snapshot.state,
+          ),
           onTap: _advance,
           onDragEnd: (disposition) {
             switch (disposition) {
@@ -292,7 +298,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
         onMuteToggle: (muted) => setState(() => _muted = muted),
         onBlackoutToggle: _togglePocket,
         onAutoPacerToggle: () => unawaited(
-          ref.read(settingsProvider.notifier).setAutoPacerEnabled(
+          ref
+              .read(settingsProvider.notifier)
+              .setAutoPacerEnabled(
                 !ref.read(settingsProvider).autoPacerEnabled,
               ),
         ),
@@ -302,7 +310,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
         child: PocketOledOverlay(
           enabled: settings.pocketMode,
           beadLabel: '$elapsed / $roundLength',
-          headline: content?.title.resolve(settings.languageCode) ??
+          headline:
+              content?.title.resolve(settings.languageCode) ??
               snapshot.template.name.resolve(settings.languageCode),
           onExit: _togglePocket,
           child: Column(
@@ -329,10 +338,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
                 onAdvance: () => unawaited(_advance()),
                 onRetreat: () => unawaited(_stepBack()),
                 onVoiceCadence: (value) => unawaited(
-                  ref.read(settingsProvider.notifier).setVoiceCadenceEnabled(value),
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setVoiceCadenceEnabled(value),
                 ),
                 onAutoPacer: (value) => unawaited(
-                  ref.read(settingsProvider.notifier).setAutoPacerEnabled(value),
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setAutoPacerEnabled(value),
                 ),
               ),
             ],
@@ -367,7 +380,12 @@ class _ReaderPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final node = template.nodeAt(state.currentNodeIndex);
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(compact ? 14 : 18, 14, compact ? 14 : 18, 24),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 18,
+        14,
+        compact ? 14 : 18,
+        24,
+      ),
       child: TextLayerReader(
         content: content,
         sectionTitle: node?.sectionTitle,
@@ -449,8 +467,8 @@ class _TrackPanel extends StatelessWidget {
                     pull: physics.pull,
                     flipTurns: physics.flipTurns,
                     reversedDirection: state.isReversedDirection,
-                    beadNumberLabel: (node) => node.nodeType ==
-                            BeadNodeType.standardBead
+                    beadNumberLabel: (node) =>
+                        node.nodeType == BeadNodeType.standardBead
                         ? '${node.beadNumberInSubSection}'
                         : '',
                     repaint: physics.repaint,
@@ -506,10 +524,7 @@ class _StatusStrip extends StatelessWidget {
             label: strings.beadOfLabel(elapsed, roundLength),
             emphasis: true,
           ),
-          _Pill(
-            icon: Icons.timer_outlined,
-            label: clock,
-          ),
+          _Pill(icon: Icons.timer_outlined, label: clock),
           _Pill(
             icon: Icons.check_circle_outline,
             label: strings.goalProgressLabel(
@@ -550,13 +565,17 @@ class _Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 14, color: emphasis ? profile.primary : profile.onSurfaceMuted),
+          Icon(
+            icon,
+            size: 14,
+            color: emphasis ? profile.primary : profile.onSurfaceMuted,
+          ),
           const SizedBox(width: 5),
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: emphasis ? FontWeight.w700 : FontWeight.w500,
-                ),
+              fontWeight: emphasis ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -606,7 +625,9 @@ class _ControlBar extends StatelessWidget {
                   avatar: Icon(
                     Icons.mic_none,
                     size: 16,
-                    color: settings.voiceCadenceEnabled ? profile.primary : null,
+                    color: settings.voiceCadenceEnabled
+                        ? profile.primary
+                        : null,
                   ),
                   label: Text(
                     simulatedCadence
@@ -659,8 +680,8 @@ class _ControlBar extends StatelessWidget {
 
   String _simLabel(BuildContext context) =>
       Localizations.maybeLocaleOf(context)?.languageCode == 'es'
-          ? 'simulador'
-          : 'simulator';
+      ? 'simulador'
+      : 'simulator';
 }
 
 /// Shown when a linear instrument reaches its closing node.
@@ -731,13 +752,14 @@ class _EmptySession extends StatelessWidget {
               Text(
                 strings.catalogSubtitle,
                 textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
+                style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: profile.onSurfaceMuted),
               ),
               const SizedBox(height: 20),
-              FilledButton(onPressed: onBack, child: Text(strings.catalogTitle)),
+              FilledButton(
+                onPressed: onBack,
+                child: Text(strings.catalogTitle),
+              ),
             ],
           ),
         ),

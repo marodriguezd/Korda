@@ -36,111 +36,111 @@ class _VocabRow {
 
 const Map<String, Map<TraditionType, _VocabRow>> _kVocabulary =
     <String, Map<TraditionType, _VocabRow>>{
-  LanguageCode.spanish: <TraditionType, _VocabRow>{
-    TraditionType.hinduBuddhist: _VocabRow(
-      traditionName: 'Hindú / Budista',
-      instrumentName: 'Japa Mala',
-      unitName: 'Mantra / Sutra',
-      sectionHeaderName: 'Bhava',
-      goalName: 'Sadhana',
-      terminalNodeName: 'Cuenta Gurú',
-      countingUnit: 'cuenta',
-      roundName: 'Ronda',
-    ),
-    TraditionType.christian: _VocabRow(
-      traditionName: 'Cristiana',
-      instrumentName: 'Rosario / Cuerda',
-      unitName: 'Oración / Jaculatoria',
-      sectionHeaderName: 'Misterio',
-      goalName: 'Novena / Promesa',
-      terminalNodeName: 'Cruz / Cabeza',
-      countingUnit: 'cuenta',
-      roundName: 'Ronda',
-    ),
-    TraditionType.islamic: _VocabRow(
-      traditionName: 'Islámica',
-      instrumentName: 'Tasbih / Misbaha',
-      unitName: 'Dhikr / Dua',
-      sectionHeaderName: 'Fase',
-      goalName: 'Wird',
-      terminalNodeName: 'Cuenta Al-Imam',
-      countingUnit: 'cuenta',
-      roundName: 'Ronda',
-    ),
-    TraditionType.secularStoic: _VocabRow(
-      traditionName: 'Estoica / Secular',
-      instrumentName: 'Cuerda de Enfoque',
-      unitName: 'Máxima',
-      sectionHeaderName: 'Reflexión',
-      goalName: 'Ciclo / Hábito',
-      terminalNodeName: 'Piedra Angular',
-      countingUnit: 'nudo',
-      roundName: 'Ronda',
-    ),
-    TraditionType.jewish: _VocabRow(
-      traditionName: 'Judaica',
-      instrumentName: 'Cordón de Cómputo / Tzitzit',
-      unitName: 'Tehilim / Pasuk',
-      sectionHeaderName: 'Kavaná / Nivel',
-      goalName: 'Tikkun / Seder Diario',
-      terminalNodeName: 'Nudo Shamash',
-      countingUnit: 'nudo',
-      roundName: 'Ronda',
-    ),
-  },
-  LanguageCode.english: <TraditionType, _VocabRow>{
-    TraditionType.hinduBuddhist: _VocabRow(
-      traditionName: 'Hindu / Buddhist',
-      instrumentName: 'Japa Mala',
-      unitName: 'Mantra / Sutra',
-      sectionHeaderName: 'Bhava',
-      goalName: 'Sadhana',
-      terminalNodeName: 'Guru Bead',
-      countingUnit: 'bead',
-      roundName: 'Round',
-    ),
-    TraditionType.christian: _VocabRow(
-      traditionName: 'Christian',
-      instrumentName: 'Rosary / Chotki',
-      unitName: 'Prayer / Aspiration',
-      sectionHeaderName: 'Mystery',
-      goalName: 'Novena / Promise',
-      terminalNodeName: 'Cross / Head',
-      countingUnit: 'bead',
-      roundName: 'Round',
-    ),
-    TraditionType.islamic: _VocabRow(
-      traditionName: 'Islamic',
-      instrumentName: 'Tasbih / Misbaha',
-      unitName: 'Dhikr / Dua',
-      sectionHeaderName: 'Phase',
-      goalName: 'Wird',
-      terminalNodeName: 'Al-Imam Bead',
-      countingUnit: 'bead',
-      roundName: 'Round',
-    ),
-    TraditionType.secularStoic: _VocabRow(
-      traditionName: 'Stoic / Secular',
-      instrumentName: 'Focus Rope',
-      unitName: 'Maxim',
-      sectionHeaderName: 'Reflection',
-      goalName: 'Cycle / Habit',
-      terminalNodeName: 'Keystone',
-      countingUnit: 'knot',
-      roundName: 'Round',
-    ),
-    TraditionType.jewish: _VocabRow(
-      traditionName: 'Jewish',
-      instrumentName: 'Counting Cord / Tzitzit',
-      unitName: 'Tehillim / Pasuk',
-      sectionHeaderName: 'Kavanah / Ascent',
-      goalName: 'Tikkun / Daily Seder',
-      terminalNodeName: 'Shamash Knot',
-      countingUnit: 'knot',
-      roundName: 'Round',
-    ),
-  },
-};
+      LanguageCode.spanish: <TraditionType, _VocabRow>{
+        TraditionType.hinduBuddhist: _VocabRow(
+          traditionName: 'Hindú / Budista',
+          instrumentName: 'Japa Mala',
+          unitName: 'Mantra / Sutra',
+          sectionHeaderName: 'Bhava',
+          goalName: 'Sadhana',
+          terminalNodeName: 'Cuenta Gurú',
+          countingUnit: 'cuenta',
+          roundName: 'Ronda',
+        ),
+        TraditionType.christian: _VocabRow(
+          traditionName: 'Cristiana',
+          instrumentName: 'Rosario / Cuerda',
+          unitName: 'Oración / Jaculatoria',
+          sectionHeaderName: 'Misterio',
+          goalName: 'Novena / Promesa',
+          terminalNodeName: 'Cruz / Cabeza',
+          countingUnit: 'cuenta',
+          roundName: 'Ronda',
+        ),
+        TraditionType.islamic: _VocabRow(
+          traditionName: 'Islámica',
+          instrumentName: 'Tasbih / Misbaha',
+          unitName: 'Dhikr / Dua',
+          sectionHeaderName: 'Fase',
+          goalName: 'Wird',
+          terminalNodeName: 'Cuenta Al-Imam',
+          countingUnit: 'cuenta',
+          roundName: 'Ronda',
+        ),
+        TraditionType.secularStoic: _VocabRow(
+          traditionName: 'Estoica / Secular',
+          instrumentName: 'Cuerda de Enfoque',
+          unitName: 'Máxima',
+          sectionHeaderName: 'Reflexión',
+          goalName: 'Ciclo / Hábito',
+          terminalNodeName: 'Piedra Angular',
+          countingUnit: 'nudo',
+          roundName: 'Ronda',
+        ),
+        TraditionType.jewish: _VocabRow(
+          traditionName: 'Judaica',
+          instrumentName: 'Cordón de Cómputo / Tzitzit',
+          unitName: 'Tehilim / Pasuk',
+          sectionHeaderName: 'Kavaná / Nivel',
+          goalName: 'Tikkun / Seder Diario',
+          terminalNodeName: 'Nudo Shamash',
+          countingUnit: 'nudo',
+          roundName: 'Ronda',
+        ),
+      },
+      LanguageCode.english: <TraditionType, _VocabRow>{
+        TraditionType.hinduBuddhist: _VocabRow(
+          traditionName: 'Hindu / Buddhist',
+          instrumentName: 'Japa Mala',
+          unitName: 'Mantra / Sutra',
+          sectionHeaderName: 'Bhava',
+          goalName: 'Sadhana',
+          terminalNodeName: 'Guru Bead',
+          countingUnit: 'bead',
+          roundName: 'Round',
+        ),
+        TraditionType.christian: _VocabRow(
+          traditionName: 'Christian',
+          instrumentName: 'Rosary / Chotki',
+          unitName: 'Prayer / Aspiration',
+          sectionHeaderName: 'Mystery',
+          goalName: 'Novena / Promise',
+          terminalNodeName: 'Cross / Head',
+          countingUnit: 'bead',
+          roundName: 'Round',
+        ),
+        TraditionType.islamic: _VocabRow(
+          traditionName: 'Islamic',
+          instrumentName: 'Tasbih / Misbaha',
+          unitName: 'Dhikr / Dua',
+          sectionHeaderName: 'Phase',
+          goalName: 'Wird',
+          terminalNodeName: 'Al-Imam Bead',
+          countingUnit: 'bead',
+          roundName: 'Round',
+        ),
+        TraditionType.secularStoic: _VocabRow(
+          traditionName: 'Stoic / Secular',
+          instrumentName: 'Focus Rope',
+          unitName: 'Maxim',
+          sectionHeaderName: 'Reflection',
+          goalName: 'Cycle / Habit',
+          terminalNodeName: 'Keystone',
+          countingUnit: 'knot',
+          roundName: 'Round',
+        ),
+        TraditionType.jewish: _VocabRow(
+          traditionName: 'Jewish',
+          instrumentName: 'Counting Cord / Tzitzit',
+          unitName: 'Tehillim / Pasuk',
+          sectionHeaderName: 'Kavanah / Ascent',
+          goalName: 'Tikkun / Daily Seder',
+          terminalNodeName: 'Shamash Knot',
+          countingUnit: 'knot',
+          roundName: 'Round',
+        ),
+      },
+    };
 
 /// Tradition-aware nouns for a single language.
 class TraditionVocabulary {
@@ -155,7 +155,7 @@ class TraditionVocabulary {
   _VocabRow _row() {
     final languages =
         _kVocabulary[LanguageCode.normalize(languageCode)] ??
-            _kVocabulary[LanguageCode.english];
+        _kVocabulary[LanguageCode.english];
     final row = languages?[tradition];
     if (row != null) return row;
     return _kVocabulary[LanguageCode.english]![TraditionType.hinduBuddhist]!;
@@ -210,7 +210,8 @@ class AppStrings {
   static const String languageLabelEs = 'Español';
   static const String languageLabelEn = 'English';
 
-  bool get _isEs => LanguageCode.normalize(languageCode) == LanguageCode.spanish;
+  bool get _isEs =>
+      LanguageCode.normalize(languageCode) == LanguageCode.spanish;
 
   String _t(String es, String en) => _isEs ? es : en;
 
@@ -221,27 +222,25 @@ class AppStrings {
   /// Display name of a language code, in its own language.
   static String languageLabel(String code) =>
       LanguageCode.normalize(code) == LanguageCode.spanish
-          ? languageLabelEs
-          : languageLabelEn;
+      ? languageLabelEs
+      : languageLabelEn;
 
   // --- App / navigation ------------------------------------------------------
 
   String get appTitle => 'Korda';
 
   String get appTagline => _t(
-        'Contador contemplativo de cuentas, 100 % sin conexión',
-        'Contemplative bead counter, 100% offline',
-      );
+    'Contador contemplativo de cuentas, 100 % sin conexión',
+    'Contemplative bead counter, 100% offline',
+  );
 
-  String get catalogTitle => _t(
-        'Catálogo de instrumentos',
-        'Instrument catalog',
-      );
+  String get catalogTitle =>
+      _t('Catálogo de instrumentos', 'Instrument catalog');
 
   String get catalogSubtitle => _t(
-        'Instrumentos tradicionales listos para practicar',
-        'Traditional instruments ready to practice',
-      );
+    'Instrumentos tradicionales listos para practicar',
+    'Traditional instruments ready to practice',
+  );
 
   String get builderTitle =>
       _t('Constructor de instrumentos', 'Instrument builder');
@@ -250,7 +249,8 @@ class AppStrings {
 
   String get settingsTitle => _t('Ajustes', 'Settings');
 
-  String get sessionTitle => _t('Sesión de contemplación', 'Contemplation session');
+  String get sessionTitle =>
+      _t('Sesión de contemplación', 'Contemplation session');
 
   // --- Session actions -------------------------------------------------------
 
@@ -272,13 +272,13 @@ class AppStrings {
 
   String get roundComplete => _t('Ronda completada', 'Round complete');
 
-  String get pocketMode =>
-      _t('Modo bolsillo (pantalla OLED negra)', 'Pocket mode (OLED black screen)');
+  String get pocketMode => _t(
+    'Modo bolsillo (pantalla OLED negra)',
+    'Pocket mode (OLED black screen)',
+  );
 
-  String get exitPocketMode => _t(
-        'Toca dos veces y mantén para salir',
-        'Double tap and hold to exit',
-      );
+  String get exitPocketMode =>
+      _t('Toca dos veces y mantén para salir', 'Double tap and hold to exit');
 
   String get mute => _t('Silenciar', 'Mute');
 
@@ -322,11 +322,11 @@ class AppStrings {
       _t('Invertir la marcha al cerrar la vuelta', 'Reverse direction on loop');
 
   String get reverseOnLoopHelp => _t(
-        'Al llegar a la última cuenta no se cruza la cuenta del Gurú: el cordón '
-            'gira 180 grados y la marcha se invierte.',
-        'At the last bead the Guru bead is not crossed: the cord turns 180 '
-            'degrees and traversal reverses.',
-      );
+    'Al llegar a la última cuenta no se cruza la cuenta del Gurú: el cordón '
+        'gira 180 grados y la marcha se invierte.',
+    'At the last bead the Guru bead is not crossed: the cord turns 180 '
+        'degrees and traversal reverses.',
+  );
 
   String get topologyCircular => _t('Cordón circular', 'Circular loop');
 
@@ -365,7 +365,8 @@ class AppStrings {
 
   String get importBackup => _t('Importar copia JSON', 'Import JSON backup');
 
-  String get copyToClipboard => _t('Copiar al portapapeles', 'Copy to clipboard');
+  String get copyToClipboard =>
+      _t('Copiar al portapapeles', 'Copy to clipboard');
 
   String get pasteFromClipboard =>
       _t('Pegar desde el portapapeles', 'Paste from clipboard');
@@ -411,8 +412,7 @@ class AppStrings {
   // --- Interpolating helpers -------------------------------------------------
 
   /// `Ronda 3` / `Round 3`.
-  String roundLabel(int round) =>
-      _t('Ronda $round', 'Round $round');
+  String roundLabel(int round) => _t('Ronda $round', 'Round $round');
 
   /// `Cuenta 42 de 108` / `Bead 42 of 108`.
   String beadOfLabel(int current, int total) =>
@@ -420,9 +420,9 @@ class AppStrings {
 
   /// `Continuar en la cuenta 42 de 108` / `Resume at bead 42 of 108`.
   String resumeAtLabel(int bead, int total) => _t(
-        'Continuar en la cuenta $bead de $total',
-        'Resume at bead $bead of $total',
-      );
+    'Continuar en la cuenta $bead de $total',
+    'Resume at bead $bead of $total',
+  );
 
   /// `Fase 2 de 3` / `Phase 2 of 3`.
   String phaseLabel(int index, int total) =>

@@ -20,6 +20,27 @@ import 'package:korda/domain/services/storage_repository.dart';
 
 /// A complete snapshot of a Korda installation.
 class KordaBackupBundle {
+  factory KordaBackupBundle.fromMap(Map<dynamic, dynamic> map) {
+    return KordaBackupBundle(
+      schemaVersion: JsonPortabilityService.readSchemaVersion(map),
+      exportedAt: _date(map['exportedAt']) ?? DateTime.now(),
+      instruments: _list<InstrumentTemplate>(
+        map['instruments'],
+        InstrumentTemplate.fromMap,
+      ),
+      prayerContents: _list<PrayerContent>(
+        map['prayerContents'],
+        PrayerContent.fromMap,
+      ),
+      goals: _list<PracticeGoal>(map['goals'], PracticeGoal.fromMap),
+      history: _list<CompletionLog>(map['history'], CompletionLog.fromMap),
+      session: _sessionFrom(map['session']),
+      settings: _settingsFrom(map['settings']),
+    );
+  }
+
+  factory KordaBackupBundle.fromJson(String raw) =>
+      KordaBackupBundle.fromMap(JsonPortabilityService.decodeRoot(raw));
   const KordaBackupBundle({
     required this.schemaVersion,
     required this.exportedAt,
@@ -53,48 +74,28 @@ class KordaBackupBundle {
       settings.length;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'schemaVersion': schemaVersion,
-        'app': JsonPortabilityService.appTag,
-        'exportedAt': exportedAt.toIso8601String(),
-        'instruments':
-            instruments.map((e) => e.toMap()).toList(growable: false),
-        'prayerContents':
-            prayerContents.map((e) => e.toMap()).toList(growable: false),
-        'goals': goals.map((e) => e.toMap()).toList(growable: false),
-        'history': history.map((e) => e.toMap()).toList(growable: false),
-        'session': session?.toMap(),
-        'settings': settings,
-      };
-
-  factory KordaBackupBundle.fromMap(Map<dynamic, dynamic> map) {
-    return KordaBackupBundle(
-      schemaVersion: JsonPortabilityService.readSchemaVersion(map),
-      exportedAt: _date(map['exportedAt']) ?? DateTime.now(),
-      instruments: _list<InstrumentTemplate>(
-        map['instruments'],
-        InstrumentTemplate.fromMap,
-      ),
-      prayerContents: _list<PrayerContent>(
-        map['prayerContents'],
-        PrayerContent.fromMap,
-      ),
-      goals: _list<PracticeGoal>(map['goals'], PracticeGoal.fromMap),
-      history: _list<CompletionLog>(map['history'], CompletionLog.fromMap),
-      session: _sessionFrom(map['session']),
-      settings: _settingsFrom(map['settings']),
-    );
-  }
+    'schemaVersion': schemaVersion,
+    'app': JsonPortabilityService.appTag,
+    'exportedAt': exportedAt.toIso8601String(),
+    'instruments': instruments.map((e) => e.toMap()).toList(growable: false),
+    'prayerContents': prayerContents
+        .map((e) => e.toMap())
+        .toList(growable: false),
+    'goals': goals.map((e) => e.toMap()).toList(growable: false),
+    'history': history.map((e) => e.toMap()).toList(growable: false),
+    'session': session?.toMap(),
+    'settings': settings,
+  };
 
   String toJson({bool pretty = true}) =>
       pretty ? _prettyEncoder.convert(toMap()) : jsonEncode(toMap());
 
-  factory KordaBackupBundle.fromJson(String raw) => KordaBackupBundle.fromMap(
-        JsonPortabilityService.decodeRoot(raw),
-      );
-
   static const JsonEncoder _prettyEncoder = JsonEncoder.withIndent('  ');
 
-  static List<T> _list<T>(Object? raw, T Function(Map<dynamic, dynamic>) build) {
+  static List<T> _list<T>(
+    Object? raw,
+    T Function(Map<dynamic, dynamic>) build,
+  ) {
     if (raw is! List) return <T>[];
     final result = <T>[];
     for (final entry in raw) {
@@ -123,7 +124,8 @@ class KordaBackupBundle {
   }
 
   @override
-  String toString() => 'KordaBackupBundle(schema $schemaVersion, '
+  String toString() =>
+      'KordaBackupBundle(schema $schemaVersion, '
       '${instruments.length} instruments, ${goals.length} goals, '
       '${history.length} history entries)';
 }
@@ -147,10 +149,15 @@ class ImportReport {
   final List<String> warnings;
 
   int get totalRestored =>
-      instruments + prayerContents + goals + historyEntries + (sessionRestored ? 1 : 0);
+      instruments +
+      prayerContents +
+      goals +
+      historyEntries +
+      (sessionRestored ? 1 : 0);
 
   @override
-  String toString() => 'ImportReport($totalRestored restored, '
+  String toString() =>
+      'ImportReport($totalRestored restored, '
       '${warnings.length} warnings)';
 }
 
@@ -217,7 +224,9 @@ class JsonPortabilityService {
     if (replaceExisting) {
       final keepInstruments = bundle.instruments.map((e) => e.id).toSet();
       for (final existing in await repository.loadInstruments()) {
-        if (!existing.isCustom || keepInstruments.contains(existing.id)) continue;
+        if (!existing.isCustom || keepInstruments.contains(existing.id)) {
+          continue;
+        }
         await repository.deleteInstrument(existing.id);
         warnings.add('removed custom instrument "${existing.id}"');
       }
@@ -299,12 +308,12 @@ class JsonPortabilityService {
     try {
       decoded = jsonDecode(raw);
     } on FormatException catch (error) {
-      throw StorageFormatException('backup is not valid JSON: ${error.message}');
+      throw StorageFormatException(
+        'backup is not valid JSON: ${error.message}',
+      );
     }
     if (decoded is! Map) {
-      throw const StorageFormatException(
-        'backup root must be a JSON object',
-      );
+      throw const StorageFormatException('backup root must be a JSON object');
     }
     readSchemaVersion(decoded);
     return decoded;
