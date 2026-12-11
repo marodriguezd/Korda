@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Signing — never commit the release keystore or its credentials
+**/android/key.properties
+*.jks
+*.keystore

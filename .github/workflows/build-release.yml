@@ -1,0 +1,147 @@
+name: Build Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.7'
+  APP_ID: com.marodriguezd.korda
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify tag matches app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f1)
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::pubspec version $version does not match tag $GITHUB_REF_NAME."
+            exit 1
+          fi
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is not configured; refusing to publish a debug-signed release."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=release.jks"
+          } > android/key.properties
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Name release APK
+        id: apk
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f1)
+          name="Korda-${version}.apk"
+          cp "build/app/outputs/flutter-apk/app-release.apk" "build/app/outputs/flutter-apk/${name}"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify release signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "build/app/outputs/flutter-apk/${{ steps.apk.outputs.name }}" | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then
+            echo "::error::Release APK is debug-signed; updates would not be installable."
+            exit 1
+          fi
+
+      - name: Write checksum
+        run: |
+          cd build/app/outputs/flutter-apk
+          sha256sum "${{ steps.apk.outputs.name }}" > "${{ steps.apk.outputs.name }}.sha256"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-apk
+          path: |
+            build/app/outputs/flutter-apk/${{ steps.apk.outputs.name }}
+            build/app/outputs/flutter-apk/${{ steps.apk.outputs.name }}.sha256
+          retention-days: 90
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-apk
+          path: release
+
+      - name: Verify checksum file
+        run: cd release && sha256sum -c ./*.sha256
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          files: |
+            release/*.apk
+            release/*.sha256
+          name: Korda ${{ github.ref_name }}
+          prerelease: true
+          body: |
+            Korda, signed with the project release key.
+
+            From this release the app identity is `com.marodriguezd.korda`,
+            aligned with the author's other apps (earlier local builds were
+            `com.korda.korda`). Android treats the new identity as a
+            different app: export a JSON backup from the old build first,
+            install this one, import the backup, then uninstall the old app.
+
+            A SHA-256 checksum is attached. This is a pre-release until the
+            owner has tested it thoroughly.
