@@ -8,7 +8,7 @@
 PRODUCT_NAME = korda
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.korda.korda
+PRODUCT_BUNDLE_IDENTIFIER = com.marodriguezd.korda
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.korda. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 marodriguezd. All rights reserved.
