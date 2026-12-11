@@ -2,9 +2,10 @@
 
 ## Verdict
 
-**Viable with changes** — and the only blocking change is not technical:
-the source repository is private and F-Droid requires public source.
-Everything else is already clean or prepared in this branch.
+**Viable.** The only blocking change was not technical: the source
+repository was private and F-Droid requires public source. The
+maintainer decided to make Korda public on 2026-12-11. Everything
+else was already clean or is prepared in this branch.
 
 ## License
 
@@ -52,8 +53,8 @@ Everything else is already clean or prepared in this branch.
 - `fdroid/com.marodriguezd.korda.yml` — draft fdroiddata recipe
   (this file's sibling), with TODOs marked inline.
 
-## The one decision that blocks submission
+## Submission
 
-Making `github.com/marodriguezd/Korda` public. That is the
-maintainer's call, deliberately not taken here. Submission to
-fdroiddata is also out of scope of this preparation.
+Making the repository public was the maintainer's call, taken on
+2026-12-11. Submission to fdroiddata is the remaining step and is
+out of scope of this preparation.

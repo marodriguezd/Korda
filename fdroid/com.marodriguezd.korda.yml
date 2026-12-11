@@ -11,9 +11,8 @@ SourceCode: https://github.com/marodriguezd/Korda
 IssueTracker: https://github.com/marodriguezd/Korda/issues
 Changelog: https://github.com/marodriguezd/Korda/releases
 
-# NOTE: SourceCode must be a PUBLIC repository for F-Droid. Korda is
-# currently private; making it public is the maintainer's decision and
-# has NOT been taken yet. This draft assumes that decision is made.
+# NOTE: SourceCode must be a PUBLIC repository for F-Droid. The
+# maintainer decided to make Korda public on 2026-12-11.
 
 Builds:
   - versionName: 1.0.0
