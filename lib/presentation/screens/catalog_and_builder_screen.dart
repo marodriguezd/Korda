@@ -642,14 +642,14 @@ class _CustomInstrumentBuilderState
     final headId = 'custom_${stamp}_head';
     final dividerId = 'custom_${stamp}_divider';
 
-    final name = LocalizedText(
-      es: _nameEs.text.trim(),
-      en: _nameEn.text.trim(),
-    );
-    final sectionTitle = LocalizedText(
-      es: _sectionTitleEs.text.trim(),
-      en: _sectionTitleEn.text.trim(),
-    );
+    final name = LocalizedText(<String, String>{
+      'es': _nameEs.text.trim(),
+      'en': _nameEn.text.trim(),
+    });
+    final sectionTitle = LocalizedText(<String, String>{
+      'es': _sectionTitleEs.text.trim(),
+      'en': _sectionTitleEn.text.trim(),
+    });
 
     final prayers = <PrayerContent>[
       PrayerContent(
@@ -657,22 +657,22 @@ class _CustomInstrumentBuilderState
         title: name,
         originalScript: _original.text.trim(),
         transliteration: _transliteration.text.trim(),
-        translation: LocalizedText(
-          es: _translationEs.text.trim(),
-          en: _translationEn.text.trim(),
-        ),
-        meditationNote: LocalizedText(
-          es: _meditationEs.text.trim(),
-          en: _meditationEn.text.trim(),
-        ),
+        translation: LocalizedText(<String, String>{
+          'es': _translationEs.text.trim(),
+          'en': _translationEn.text.trim(),
+        }),
+        meditationNote: LocalizedText(<String, String>{
+          'es': _meditationEs.text.trim(),
+          'en': _meditationEn.text.trim(),
+        }),
       ),
       PrayerContent(
         id: headId,
         title: name,
-        translation: LocalizedText(
-          es: _translationEs.text.trim(),
-          en: _translationEn.text.trim(),
-        ),
+        translation: LocalizedText(<String, String>{
+          'es': _translationEs.text.trim(),
+          'en': _translationEn.text.trim(),
+        }),
       ),
       PrayerContent(
         id: dividerId,

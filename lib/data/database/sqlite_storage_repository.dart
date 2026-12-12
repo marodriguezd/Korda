@@ -43,7 +43,10 @@ class SqliteStorageRepository implements StorageRepository {
   static const String tableSettings = 'settings';
 
   static const String databaseFileName = 'korda.db';
-  static const int schemaVersion = 1;
+
+  /// v2: localized text gains `<field>_i18n` JSON-map columns next to the
+  /// legacy `<field>_es`/`<field>_en` pairs (kept for downgrade safety).
+  static const int schemaVersion = 2;
 
   static const String _subDir = 'korda';
 
@@ -120,6 +123,7 @@ class SqliteStorageRepository implements StorageRepository {
           // Every statement is `IF NOT EXISTS`, so re-running the schema is a
           // safe forward migration for additive changes.
           await _createSchema(db);
+          if (oldVersion < 2) await _migrateToV2(db);
         },
       ),
     );
@@ -148,8 +152,10 @@ class SqliteStorageRepository implements StorageRepository {
         id TEXT PRIMARY KEY,
         name_es TEXT NOT NULL DEFAULT '',
         name_en TEXT NOT NULL DEFAULT '',
+        name_i18n TEXT NOT NULL DEFAULT '{}',
         description_es TEXT NOT NULL DEFAULT '',
         description_en TEXT NOT NULL DEFAULT '',
+        description_i18n TEXT NOT NULL DEFAULT '{}',
         tradition TEXT NOT NULL,
         material TEXT NOT NULL,
         topology TEXT NOT NULL,
@@ -168,6 +174,7 @@ class SqliteStorageRepository implements StorageRepository {
         prayer_content_id TEXT NOT NULL,
         section_title_es TEXT,
         section_title_en TEXT,
+        section_title_i18n TEXT,
         bead_number_in_subsection INTEGER NOT NULL DEFAULT 1,
         visual_radius_scale REAL NOT NULL DEFAULT 1.0,
         sub_section_index INTEGER NOT NULL DEFAULT 0,
@@ -182,12 +189,15 @@ class SqliteStorageRepository implements StorageRepository {
         id TEXT PRIMARY KEY,
         title_es TEXT NOT NULL DEFAULT '',
         title_en TEXT NOT NULL DEFAULT '',
+        title_i18n TEXT NOT NULL DEFAULT '{}',
         original_script TEXT NOT NULL DEFAULT '',
         transliteration TEXT NOT NULL DEFAULT '',
         translation_es TEXT NOT NULL DEFAULT '',
         translation_en TEXT NOT NULL DEFAULT '',
+        translation_i18n TEXT NOT NULL DEFAULT '{}',
         meditation_note_es TEXT NOT NULL DEFAULT '',
         meditation_note_en TEXT NOT NULL DEFAULT '',
+        meditation_note_i18n TEXT NOT NULL DEFAULT '{}',
         script_system TEXT NOT NULL
       )
     ''');
@@ -204,6 +214,7 @@ class SqliteStorageRepository implements StorageRepository {
         id TEXT PRIMARY KEY,
         title_es TEXT NOT NULL DEFAULT '',
         title_en TEXT NOT NULL DEFAULT '',
+        title_i18n TEXT NOT NULL DEFAULT '{}',
         tradition TEXT NOT NULL,
         instrument_id TEXT NOT NULL,
         target_total_beads INTEGER NOT NULL DEFAULT 0,
@@ -213,7 +224,8 @@ class SqliteStorageRepository implements StorageRepository {
         last_completed_date TEXT,
         created_at TEXT NOT NULL,
         note_es TEXT NOT NULL DEFAULT '',
-        note_en TEXT NOT NULL DEFAULT ''
+        note_en TEXT NOT NULL DEFAULT '',
+        note_i18n TEXT NOT NULL DEFAULT '{}'
       )
     ''');
 
@@ -275,6 +287,54 @@ class SqliteStorageRepository implements StorageRepository {
     for (final template in instruments) {
       if (existingInstrumentIds.contains(template.id)) continue;
       await _writeInstrument(db, template);
+    }
+
+    await _refreshSeedI18n(db, contents, instruments);
+  }
+
+  /// Seed content is canonical and app-owned: when a new language ships,
+  /// existing installs pick it up by refreshing the seed rows' i18n maps
+  /// from the bundled catalog on every boot. User-created rows (different
+  /// ids) are never touched.
+  Future<void> _refreshSeedI18n(
+    sqflite.Database db,
+    List<PrayerContent> contents,
+    List<InstrumentTemplate> instruments,
+  ) async {
+    for (final content in contents) {
+      await db.update(
+        tablePrayerContents,
+        <String, Object?>{
+          'title_i18n': jsonEncode(content.title.toMap()),
+          'translation_i18n': jsonEncode(content.translation.toMap()),
+          'meditation_note_i18n': jsonEncode(content.meditationNote.toMap()),
+        },
+        where: 'id = ?',
+        whereArgs: <Object?>[content.id],
+      );
+    }
+    for (final template in instruments) {
+      await db.update(
+        tableInstruments,
+        <String, Object?>{
+          'name_i18n': jsonEncode(template.name.toMap()),
+          'description_i18n': jsonEncode(template.description.toMap()),
+        },
+        where: 'id = ?',
+        whereArgs: <Object?>[template.id],
+      );
+      for (final node in template.nodes) {
+        await db.update(
+          tableBeadNodes,
+          <String, Object?>{
+            'section_title_i18n': node.sectionTitle == null
+                ? null
+                : jsonEncode(node.sectionTitle!.toMap()),
+          },
+          where: 'instrument_id = ? AND node_index = ?',
+          whereArgs: <Object?>[template.id, node.index],
+        );
+      }
     }
   }
 
@@ -540,8 +600,10 @@ class SqliteStorageRepository implements StorageRepository {
         'id': t.id,
         'name_es': t.name.es,
         'name_en': t.name.en,
+        'name_i18n': jsonEncode(t.name.toMap()),
         'description_es': t.description.es,
         'description_en': t.description.en,
+        'description_i18n': jsonEncode(t.description.toMap()),
         'tradition': t.tradition.id,
         'material': t.material.id,
         'topology': t.topology.id,
@@ -559,6 +621,9 @@ class SqliteStorageRepository implements StorageRepository {
         'prayer_content_id': node.prayerContentId,
         'section_title_es': node.sectionTitle?.es,
         'section_title_en': node.sectionTitle?.en,
+        'section_title_i18n': node.sectionTitle == null
+            ? null
+            : jsonEncode(node.sectionTitle!.toMap()),
         'bead_number_in_subsection': node.beadNumberInSubSection,
         'visual_radius_scale': node.visualRadiusScale,
         'sub_section_index': node.subSectionIndex,
@@ -569,12 +634,15 @@ class SqliteStorageRepository implements StorageRepository {
         'id': c.id,
         'title_es': c.title.es,
         'title_en': c.title.en,
+        'title_i18n': jsonEncode(c.title.toMap()),
         'original_script': c.originalScript,
         'transliteration': c.transliteration,
         'translation_es': c.translation.es,
         'translation_en': c.translation.en,
+        'translation_i18n': jsonEncode(c.translation.toMap()),
         'meditation_note_es': c.meditationNote.es,
         'meditation_note_en': c.meditationNote.en,
+        'meditation_note_i18n': jsonEncode(c.meditationNote.toMap()),
         'script_system': c.originalScriptLanguage.id,
       };
 
@@ -583,6 +651,7 @@ class SqliteStorageRepository implements StorageRepository {
         'id': goal.id,
         'title_es': goal.title.es,
         'title_en': goal.title.en,
+        'title_i18n': jsonEncode(goal.title.toMap()),
         'tradition': goal.tradition.id,
         'instrument_id': goal.instrumentId,
         'target_total_beads': goal.targetTotalBeads,
@@ -593,6 +662,7 @@ class SqliteStorageRepository implements StorageRepository {
         'created_at': goal.createdAt.toIso8601String(),
         'note_es': goal.note.es,
         'note_en': goal.note.en,
+        'note_i18n': jsonEncode(goal.note.toMap()),
       };
 
   static Map<String, Object?> _logToRow(CompletionLog log) => <String, Object?>{
@@ -611,14 +681,8 @@ class SqliteStorageRepository implements StorageRepository {
   ) {
     return InstrumentTemplate.fromMap(<String, dynamic>{
       'id': _str(row['id']),
-      'name': <String, dynamic>{
-        'es': _str(row['name_es']),
-        'en': _str(row['name_en']),
-      },
-      'description': <String, dynamic>{
-        'es': _str(row['description_es']),
-        'en': _str(row['description_en']),
-      },
+      'name': _localizedFromRow(row, 'name'),
+      'description': _localizedFromRow(row, 'description'),
       'tradition': _str(row['tradition']),
       'material': _str(row['material']),
       'topology': _str(row['topology']),
@@ -631,10 +695,7 @@ class SqliteStorageRepository implements StorageRepository {
             'id': _str(node['node_id']),
             'nodeType': _str(node['node_type']),
             'prayerContentId': _str(node['prayer_content_id']),
-            'sectionTitle': _nullableLocalized(
-              node['section_title_es'],
-              node['section_title_en'],
-            ),
+            'sectionTitle': _nullableLocalizedFromRow(node),
             'beadNumberInSubSection': _int(node['bead_number_in_subsection']),
             'visualRadiusScale': _double(
               node['visual_radius_scale'],
@@ -649,26 +710,21 @@ class SqliteStorageRepository implements StorageRepository {
   static PrayerContent _prayerFromRow(Map<String, Object?> row) =>
       PrayerContent(
         id: _str(row['id']),
-        title: LocalizedText(
-          es: _str(row['title_es']),
-          en: _str(row['title_en']),
-        ),
+        title: LocalizedText.fromMap(_localizedFromRow(row, 'title')),
         originalScript: _str(row['original_script']),
         transliteration: _str(row['transliteration']),
-        translation: LocalizedText(
-          es: _str(row['translation_es']),
-          en: _str(row['translation_en']),
+        translation: LocalizedText.fromMap(
+          _localizedFromRow(row, 'translation'),
         ),
-        meditationNote: LocalizedText(
-          es: _str(row['meditation_note_es']),
-          en: _str(row['meditation_note_en']),
+        meditationNote: LocalizedText.fromMap(
+          _localizedFromRow(row, 'meditation_note'),
         ),
         originalScriptLanguage: ScriptSystem.fromId(row['script_system']),
       );
 
   static PracticeGoal _goalFromRow(Map<String, Object?> row) => PracticeGoal(
     id: _str(row['id']),
-    title: LocalizedText(es: _str(row['title_es']), en: _str(row['title_en'])),
+    title: LocalizedText.fromMap(_localizedFromRow(row, 'title')),
     tradition: TraditionType.fromId(row['tradition']),
     instrumentId: _str(row['instrument_id']),
     targetTotalBeads: _int(row['target_total_beads']),
@@ -677,7 +733,7 @@ class SqliteStorageRepository implements StorageRepository {
     completedDays: _int(row['completed_days']),
     lastCompletedDate: _date(row['last_completed_date']),
     createdAt: _date(row['created_at']) ?? DateTime.now(),
-    note: LocalizedText(es: _str(row['note_es']), en: _str(row['note_en'])),
+    note: LocalizedText.fromMap(_localizedFromRow(row, 'note')),
   );
 
   static CompletionLog _logFromRow(Map<String, Object?> row) {
@@ -693,9 +749,127 @@ class SqliteStorageRepository implements StorageRepository {
     );
   }
 
-  static Map<String, dynamic>? _nullableLocalized(Object? es, Object? en) {
+  /// Reads a localized field preferring its `<field>_i18n` JSON map;
+  /// rows written before schema v2 fall back to the legacy es/en pair.
+  static Map<String, dynamic> _localizedFromRow(
+    Map<String, Object?> row,
+    String field,
+  ) {
+    final raw = row['${field}_i18n'];
+    if (raw is String && raw.isNotEmpty && raw != '{}') {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map && decoded.isNotEmpty) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } on Object {
+        // Corrupt JSON: fall through to the legacy columns.
+      }
+    }
+    return <String, dynamic>{
+      'es': _str(row['${field}_es']),
+      'en': _str(row['${field}_en']),
+    };
+  }
+
+  static Map<String, dynamic>? _nullableLocalizedFromRow(
+    Map<String, Object?> row,
+  ) {
+    final raw = row['section_title_i18n'];
+    if (raw is String && raw.isNotEmpty && raw != '{}') {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map && decoded.isNotEmpty) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } on Object {
+        // Corrupt JSON: fall through to the legacy columns.
+      }
+    }
+    final es = row['section_title_es'];
+    final en = row['section_title_en'];
     if (es == null && en == null) return null;
     return <String, dynamic>{'es': _str(es), 'en': _str(en)};
+  }
+
+  /// Schema v1 → v2: add the `<field>_i18n` columns (CREATE TABLE IF NOT
+  /// EXISTS does not add columns to existing tables) and backfill them
+  /// from the legacy es/en pairs for every existing row.
+  Future<void> _migrateToV2(sqflite.Database db) async {
+    const columns = <String, List<String>>{
+      tableInstruments: <String>['name_i18n', 'description_i18n'],
+      tableBeadNodes: <String>['section_title_i18n'],
+      tablePrayerContents: <String>[
+        'title_i18n',
+        'translation_i18n',
+        'meditation_note_i18n',
+      ],
+      tableGoals: <String>['title_i18n', 'note_i18n'],
+    };
+    for (final entry in columns.entries) {
+      final existing = <String>{
+        for (final row in await db.rawQuery('PRAGMA table_info(${entry.key})'))
+          row['name']?.toString() ?? '',
+      };
+      for (final column in entry.value) {
+        if (existing.contains(column)) continue;
+        final nullable = entry.key == tableBeadNodes;
+        await db.execute(
+          'ALTER TABLE ${entry.key} ADD COLUMN $column TEXT'
+          "${nullable ? '' : " NOT NULL DEFAULT '{}'"}",
+        );
+      }
+    }
+    await _backfillI18n(db, tableInstruments, 'name');
+    await _backfillI18n(db, tableInstruments, 'description');
+    await _backfillI18n(db, tablePrayerContents, 'title');
+    await _backfillI18n(db, tablePrayerContents, 'translation');
+    await _backfillI18n(db, tablePrayerContents, 'meditation_note');
+    await _backfillI18n(db, tableGoals, 'title');
+    await _backfillI18n(db, tableGoals, 'note');
+    // Bead node section titles are nullable; backfill only non-null pairs.
+    final nodeRows = await db.query(tableBeadNodes);
+    for (final row in nodeRows) {
+      final map = _nullableLocalizedFromLegacy(
+        row['section_title_es'],
+        row['section_title_en'],
+      );
+      if (map == null) continue;
+      await db.update(
+        tableBeadNodes,
+        <String, Object?>{'section_title_i18n': jsonEncode(map)},
+        where: 'instrument_id = ? AND node_index = ?',
+        whereArgs: <Object?>[row['instrument_id'], row['node_index']],
+      );
+    }
+  }
+
+  static Map<String, dynamic>? _nullableLocalizedFromLegacy(
+    Object? es,
+    Object? en,
+  ) {
+    if (es == null && en == null) return null;
+    return <String, dynamic>{'es': _str(es), 'en': _str(en)};
+  }
+
+  Future<void> _backfillI18n(
+    sqflite.Database db,
+    String table,
+    String field,
+  ) async {
+    final rows = await db.query(table);
+    for (final row in rows) {
+      final map = <String, dynamic>{
+        'es': _str(row['${field}_es']),
+        'en': _str(row['${field}_en']),
+      };
+      await db.update(
+        table,
+        <String, Object?>{'${field}_i18n': jsonEncode(map)},
+        where: 'id = ?',
+        whereArgs: <Object?>[row['id']],
+      );
+    }
   }
 
   static String _str(Object? value) => value?.toString() ?? '';

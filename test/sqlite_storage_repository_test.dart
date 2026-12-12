@@ -119,7 +119,7 @@ void main() {
       final custom = base.copyWith(
         id: 'custom_rope_abc',
         isCustom: true,
-        name: const LocalizedText(es: 'Mi cuerda', en: 'My rope'),
+        name: const LocalizedText({'es': 'Mi cuerda', 'en': 'My rope'}),
       );
       await repository.saveInstrument(custom);
 
@@ -131,7 +131,7 @@ void main() {
 
       // A second save replaces rather than appends.
       final renamed = loaded.copyWith(
-        name: const LocalizedText(es: 'Mi cuerda 2', en: 'My rope 2'),
+        name: const LocalizedText({'es': 'Mi cuerda 2', 'en': 'My rope 2'}),
       );
       await repository.saveInstrument(renamed);
       final again = await repository.loadInstrument('custom_rope_abc');
@@ -244,10 +244,10 @@ void main() {
     test('round-trips a goal including its nullable completion date', () async {
       final goal = PracticeGoal(
         id: 'goal_novena',
-        title: const LocalizedText(
-          es: 'Novena de 9 días',
-          en: 'Nine-day novena',
-        ),
+        title: const LocalizedText({
+          'es': 'Novena de 9 días',
+          'en': 'Nine-day novena',
+        }),
         tradition: TraditionType.christian,
         instrumentId: 'rosary_catholic',
         targetTotalBeads: 0,
@@ -256,7 +256,7 @@ void main() {
         completedDays: 3,
         lastCompletedDate: DateTime(2026, 4),
         createdAt: t0,
-        note: const LocalizedText(es: 'Por la paz.', en: 'For peace.'),
+        note: const LocalizedText({'es': 'Por la paz.', 'en': 'For peace.'}),
       );
       await repository.saveGoal(goal);
 
@@ -283,6 +283,32 @@ void main() {
 
       await repository.deleteGoal('goal_novena');
       expect(await repository.loadGoals(), hasLength(1));
+    });
+
+    test('round-trips German text through the i18n columns', () async {
+      final goal = PracticeGoal(
+        id: 'goal_de',
+        title: const LocalizedText({
+          'es': 'Novena de 9 días',
+          'en': 'Nine-day novena',
+          'de': 'Neuntägige Novene',
+        }),
+        tradition: TraditionType.christian,
+        instrumentId: 'rosary_catholic',
+        targetTotalBeads: 0,
+        targetDays: 9,
+        createdAt: t0,
+        note: const LocalizedText({
+          'es': 'Por la paz.',
+          'en': 'For peace.',
+          'de': 'Für den Frieden.',
+        }),
+      );
+      await repository.saveGoal(goal);
+      final loaded = (await repository.loadGoals()).single;
+      expect(loaded.title.de, 'Neuntägige Novene');
+      expect(loaded.title.resolve('de'), 'Neuntägige Novene');
+      expect(loaded.note.de, 'Für den Frieden.');
     });
 
     test(
@@ -349,7 +375,7 @@ void main() {
         await repository.saveGoal(
           PracticeGoal(
             id: 'goal_e',
-            title: const LocalizedText(es: 'Meta', en: 'Goal'),
+            title: const LocalizedText({'es': 'Meta', 'en': 'Goal'}),
             tradition: TraditionType.hinduBuddhist,
             instrumentId: mala.id,
             targetTotalBeads: 108000,

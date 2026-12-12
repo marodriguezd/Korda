@@ -22,10 +22,10 @@ void main() {
 
   PracticeGoal buildGoal() => PracticeGoal(
     id: 'goal_sadhana_108k',
-    title: const LocalizedText(
-      es: 'Sadhana: 108.000 Gayatrí',
-      en: 'Sadhana: 108,000 Gayatri',
-    ),
+    title: const LocalizedText({
+      'es': 'Sadhana: 108.000 Gayatrí',
+      'en': 'Sadhana: 108,000 Gayatri',
+    }),
     tradition: TraditionType.hinduBuddhist,
     instrumentId: 'mala_gayatri_108',
     targetTotalBeads: 108000,
@@ -34,7 +34,7 @@ void main() {
     completedDays: 2,
     lastCompletedDate: DateTime(2026, 2, 2),
     createdAt: t0,
-    note: const LocalizedText(es: 'Cuarenta días.', en: 'Forty days.'),
+    note: const LocalizedText({'es': 'Cuarenta días.', 'en': 'Forty days.'}),
   );
 
   group('KordaBackupBundle codec', () {

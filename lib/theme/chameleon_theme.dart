@@ -531,11 +531,13 @@ ChameleonProfile chameleonProfileFor(
   return byBrightness[brightness] ?? byBrightness[Brightness.dark]!;
 }
 
-/// Locale for a Korda language code (`es` → `es_ES`, `en` → `en_US`).
+/// Locale for a Korda language code (`es` → `es_ES`, `de` → `de_DE`).
 Locale kordaLocaleFor(String languageCode) =>
-    LanguageCode.normalize(languageCode) == LanguageCode.spanish
-    ? const Locale('es', 'ES')
-    : const Locale('en', 'US');
+    switch (LanguageCode.normalize(languageCode)) {
+      LanguageCode.spanish => const Locale('es', 'ES'),
+      LanguageCode.german => const Locale('de', 'DE'),
+      _ => const Locale('en', 'US'),
+    };
 
 /// Builds the whole Korda [ThemeData] for one tradition + brightness.
 ///

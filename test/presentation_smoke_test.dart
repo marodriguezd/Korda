@@ -368,10 +368,10 @@ void main() {
           .save(
             PracticeGoal(
               id: 'goal_test',
-              title: const LocalizedText(
-                es: 'Sadhana de prueba',
-                en: 'Test sadhana',
-              ),
+              title: const LocalizedText({
+                'es': 'Sadhana de prueba',
+                'en': 'Test sadhana',
+              }),
               tradition: TraditionType.hinduBuddhist,
               instrumentId: mala.id,
               targetTotalBeads: 108000,

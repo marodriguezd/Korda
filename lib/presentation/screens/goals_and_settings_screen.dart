@@ -27,9 +27,14 @@ import 'package:korda/theme/localization_strings.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Picks the Spanish or English phrase for [languageCode].
-String _label(String languageCode, String es, String en) =>
-    LanguageCode.normalize(languageCode) == LanguageCode.spanish ? es : en;
+/// Picks the phrase for [languageCode] from a trilingual literal, through
+/// the same [LocalizedText] fallback chain as everything else.
+String _label(String languageCode, String es, String en, String de) =>
+    LocalizedText(<String, String>{
+      LanguageCode.spanish: es,
+      LanguageCode.english: en,
+      LanguageCode.german: de,
+    }).resolve(languageCode);
 
 /// *Hindú / Budista*, *Cristiana*, *Islámica*, *Estoica / Secular*.
 String _traditionName(String languageCode, TraditionType tradition) =>
@@ -292,6 +297,7 @@ class _GoalsSection extends ConsumerWidget {
             ref.watch(settingsProvider).languageCode,
             'No se pudieron cargar las metas',
             'The goals could not be loaded',
+            'Die Ziele konnten nicht geladen werden',
           ),
         ),
         data: (List<PracticeGoal> items) {
@@ -301,6 +307,7 @@ class _GoalsSection extends ConsumerWidget {
                 ref.watch(settingsProvider).languageCode,
                 'Aún no hay metas. Crea una abajo.',
                 'No goals yet. Create one below.',
+                'Noch keine Ziele. Erstelle unten eines.',
               ),
             );
           }
@@ -328,7 +335,7 @@ class _GoalCard extends ConsumerWidget {
         title: Text(strings.delete),
         content: Text(
           '${goal.title.resolve(lang)}\n\n'
-          '${_label(lang, 'Esta acción no se puede deshacer.', 'This cannot be undone.')}',
+          '${_label(lang, 'Esta acción no se puede deshacer.', 'This cannot be undone.', 'Diese Aktion kann nicht rückgängig gemacht werden.')}',
         ),
         actions: <Widget>[
           TextButton(
@@ -408,7 +415,12 @@ class _GoalCard extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               parts.isEmpty
-                  ? _label(lang, 'Sin objetivo definido', 'No target set')
+                  ? _label(
+                      lang,
+                      'Sin objetivo definido',
+                      'No target set',
+                      'Kein Ziel festgelegt',
+                    )
                   : parts.join('  ·  '),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: profile.onSurfaceMuted),
@@ -429,7 +441,9 @@ class _GoalCard extends ConsumerWidget {
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.event_available, size: 16),
-                  label: Text(_label(lang, 'Marcar día', 'Mark day')),
+                  label: Text(
+                    _label(lang, 'Marcar día', 'Mark day', 'Tag markieren'),
+                  ),
                   onPressed: () => ref
                       .read(goalsProvider.notifier)
                       .save(goal.markDayCompleted(DateTime.now())),
@@ -498,6 +512,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
               lang,
               'Indica al menos una meta de cuentas o de días.',
               'Set a bead target or a day target.',
+              'Lege mindestens ein Perlen- oder Tagesziel fest.',
             ),
           ),
         ),
@@ -516,7 +531,12 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
       }
     }
 
-    final fallback = _label(lang, 'Meta sin título', 'Untitled goal');
+    final fallback = _label(
+      lang,
+      'Meta sin título',
+      'Untitled goal',
+      'Ziel ohne Titel',
+    );
     final esTitle = _titleEs.text.trim().isEmpty
         ? fallback
         : _titleEs.text.trim();
@@ -526,13 +546,16 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
 
     final goal = PracticeGoal(
       id: 'goal_${DateTime.now().microsecondsSinceEpoch}',
-      title: LocalizedText(es: esTitle, en: enTitle),
+      title: LocalizedText(<String, String>{'es': esTitle, 'en': enTitle}),
       tradition: tradition,
       instrumentId: instrumentId,
       targetTotalBeads: beads < 0 ? 0 : beads,
       targetDays: days < 0 ? 0 : days,
       createdAt: DateTime.now(),
-      note: LocalizedText(es: _noteEs.text.trim(), en: _noteEn.text.trim()),
+      note: LocalizedText(<String, String>{
+        'es': _noteEs.text.trim(),
+        'en': _noteEn.text.trim(),
+      }),
     );
 
     await ref.read(goalsProvider.notifier).save(goal);
@@ -592,12 +615,22 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                 const SizedBox(height: 6),
                 _Field(
                   controller: _titleEs,
-                  label: _label(lang, 'Título (español)', 'Title (Spanish)'),
+                  label: _label(
+                    lang,
+                    'Título (español)',
+                    'Title (Spanish)',
+                    'Titel (Spanisch)',
+                  ),
                   icon: Icons.title,
                 ),
                 _Field(
                   controller: _titleEn,
-                  label: _label(lang, 'Título (inglés)', 'Title (English)'),
+                  label: _label(
+                    lang,
+                    'Título (inglés)',
+                    'Title (English)',
+                    'Titel (Englisch)',
+                  ),
                   icon: Icons.title,
                 ),
                 const SizedBox(height: 6),
@@ -610,7 +643,12 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     _tradition = value;
                     _instrumentId = null;
                   }),
-                  hint: _label(lang, 'Sin opciones', 'No options'),
+                  hint: _label(
+                    lang,
+                    'Sin opciones',
+                    'No options',
+                    'Keine Optionen',
+                  ),
                 ),
                 _DropdownRow(
                   label: vocabulary.instrumentName,
@@ -621,7 +659,12 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                   labelOf: (String id) => _instrumentName(lang, id, catalog),
                   onChanged: (String value) =>
                       setState(() => _instrumentId = value),
-                  hint: _label(lang, 'Sin opciones', 'No options'),
+                  hint: _label(
+                    lang,
+                    'Sin opciones',
+                    'No options',
+                    'Keine Optionen',
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -647,13 +690,23 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                 ),
                 _Field(
                   controller: _noteEs,
-                  label: _label(lang, 'Nota (español)', 'Note (Spanish)'),
+                  label: _label(
+                    lang,
+                    'Nota (español)',
+                    'Note (Spanish)',
+                    'Notiz (Spanisch)',
+                  ),
                   icon: Icons.notes,
                   maxLines: 2,
                 ),
                 _Field(
                   controller: _noteEn,
-                  label: _label(lang, 'Nota (inglés)', 'Note (English)'),
+                  label: _label(
+                    lang,
+                    'Nota (inglés)',
+                    'Note (English)',
+                    'Notiz (Englisch)',
+                  ),
                   icon: Icons.notes,
                   maxLines: 2,
                 ),
@@ -677,6 +730,9 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                         'sólo se completa al cumplir los dos.',
                     'Leave a target at 0 to ignore it. With both set, the goal '
                         'only completes when both are met.',
+                    'Lass ein Ziel auf 0, um es zu ignorieren. Sind beide '
+                        'gesetzt, ist das Ziel erst erfüllt, wenn beide '
+                        'erreicht sind.',
                   ),
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: profile.onSurfaceMuted),
@@ -835,6 +891,7 @@ class _BackupSection extends ConsumerWidget {
                 lang,
                 'El portapapeles está vacío.',
                 'The clipboard is empty.',
+                'Die Zwischenablage ist leer.',
               ),
             ),
           ),
@@ -887,11 +944,17 @@ class _BackupSection extends ConsumerWidget {
 
     return _Section(
       icon: Icons.import_export,
-      title: _label(settings.languageCode, 'Copia de seguridad', 'Backup'),
+      title: _label(
+        settings.languageCode,
+        'Copia de seguridad',
+        'Backup',
+        'Sicherung',
+      ),
       subtitle: _label(
         settings.languageCode,
         'Formato JSON versionado (esquema $schemaVersion)',
         'Versioned JSON format (schema $schemaVersion)',
+        'Versioniertes JSON-Format (Schema $schemaVersion)',
       ),
       child: Card(
         child: Padding(
@@ -906,6 +969,9 @@ class _BackupSection extends ConsumerWidget {
                       'único archivo legible. Nunca sale del dispositivo.',
                   'All your instruments, goals, settings and history in one '
                       'readable file. It never leaves the device.',
+                  'Alle deine Instrumente, Ziele, Einstellungen und dein '
+                      'Verlauf in einer lesbaren Datei. Sie verlässt das '
+                      'Gerät nie.',
                 ),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: profile.onSurfaceMuted),
@@ -972,7 +1038,12 @@ class _HistorySection extends ConsumerWidget {
       child: history.when(
         loading: () => _Placeholder(strings.history, busy: true),
         error: (Object error, StackTrace stack) => _Placeholder(
-          _label(lang, 'No se pudo leer el historial', 'History unavailable'),
+          _label(
+            lang,
+            'No se pudo leer el historial',
+            'History unavailable',
+            'Verlauf nicht verfügbar',
+          ),
         ),
         data: (List<CompletionLog> logs) {
           if (logs.isEmpty) return _Placeholder(strings.noHistory);
@@ -1086,6 +1157,7 @@ class _SettingsSection extends ConsumerWidget {
                       lang,
                       'Cuenta una cuenta al terminar cada respiración.',
                       'Counts a bead at the end of each breath cycle.',
+                      'Zählt eine Perle am Ende jedes Atemzyklus.',
                     ),
                   ),
                   value: settings.voiceCadenceEnabled,
@@ -1116,6 +1188,9 @@ class _SettingsSection extends ConsumerWidget {
                             'el ruido de fondo dispara cuentas.',
                         'Raise sensitivity if you recite quietly; lower it if '
                             'background noise triggers counts.',
+                        'Erhöhe die Empfindlichkeit, wenn du leise '
+                            'rezitierst; senke sie, wenn Hintergrundgeräusche '
+                            'Perlen auslösen.',
                       ),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: profile.onSurfaceMuted),
@@ -1201,6 +1276,8 @@ class _AboutFooter extends ConsumerWidget {
                   'guardan sólo en este dispositivo.',
               'Offline, no accounts, no telemetry. Your counts live only on '
                   'this device.',
+              'Offline, keine Konten, keine Telemetrie. Deine Zählungen '
+                  'leben nur auf diesem Gerät.',
             ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall
