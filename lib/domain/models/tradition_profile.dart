@@ -148,6 +148,7 @@ class LanguageCode {
     english,
     german,
     french,
+    italian,
   ];
   static const String fallback = english;
 
