@@ -36,12 +36,14 @@ String _label(
   String de,
   String fr,
   String it,
+  String zh,
 ) => LocalizedText(<String, String>{
   LanguageCode.spanish: es,
   LanguageCode.english: en,
   LanguageCode.german: de,
   LanguageCode.french: fr,
   LanguageCode.italian: it,
+  LanguageCode.chinese: zh,
 }).resolve(languageCode);
 
 /// *Hindú / Budista*, *Cristiana*, *Islámica*, *Estoica / Secular*.
@@ -308,6 +310,7 @@ class _GoalsSection extends ConsumerWidget {
             'Die Ziele konnten nicht geladen werden',
             'Les objectifs n’ont pas pu être chargés',
             'Impossibile caricare gli obiettivi',
+            '无法加载目标',
           ),
         ),
         data: (List<PracticeGoal> items) {
@@ -320,6 +323,7 @@ class _GoalsSection extends ConsumerWidget {
                 'Noch keine Ziele. Erstelle unten eines.',
                 'Pas encore d’objectifs. Crées-en un ci-dessous.',
                 'Ancora nessun obiettivo. Creane uno qui sotto.',
+                '暂无目标。在下方创建一个。',
               ),
             );
           }
@@ -347,7 +351,7 @@ class _GoalCard extends ConsumerWidget {
         title: Text(strings.delete),
         content: Text(
           '${goal.title.resolve(lang)}\n\n'
-          '${_label(lang, 'Esta acción no se puede deshacer.', 'This cannot be undone.', 'Diese Aktion kann nicht rückgängig gemacht werden.', 'Cette action est irréversible.', 'Questa azione non può essere annullata.')}',
+          '${_label(lang, 'Esta acción no se puede deshacer.', 'This cannot be undone.', 'Diese Aktion kann nicht rückgängig gemacht werden.', 'Cette action est irréversible.', 'Questa azione non può essere annullata.', '此操作无法撤销。')}',
         ),
         actions: <Widget>[
           TextButton(
@@ -434,6 +438,7 @@ class _GoalCard extends ConsumerWidget {
                       'Kein Ziel festgelegt',
                       'Aucun objectif défini',
                       'Nessun obiettivo definito',
+                      '未设定目标',
                     )
                   : parts.join('  ·  '),
               style: Theme.of(context).textTheme.bodySmall
@@ -463,6 +468,7 @@ class _GoalCard extends ConsumerWidget {
                       'Tag markieren',
                       'Marquer le jour',
                       'Segna il giorno',
+                      '标记这一天',
                     ),
                   ),
                   onPressed: () => ref
@@ -536,6 +542,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
               'Lege mindestens ein Perlen- oder Tagesziel fest.',
               'Définis au moins un objectif de grains ou de jours.',
               'Imposta almeno un obiettivo di grani o di giorni.',
+              '至少设定一个珠数或天数目标。',
             ),
           ),
         ),
@@ -561,6 +568,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
       'Ziel ohne Titel',
       'Objectif sans titre',
       'Obiettivo senza titolo',
+      '无标题目标',
     );
     final esTitle = _titleEs.text.trim().isEmpty
         ? fallback
@@ -647,6 +655,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Titel (Spanisch)',
                     'Titre (espagnol)',
                     'Titolo (spagnolo)',
+                    '标题(西班牙语)',
                   ),
                   icon: Icons.title,
                 ),
@@ -659,6 +668,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Titel (Englisch)',
                     'Titre (anglais)',
                     'Titolo (inglese)',
+                    '标题(英语)',
                   ),
                   icon: Icons.title,
                 ),
@@ -679,6 +689,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Keine Optionen',
                     'Aucune option',
                     'Nessuna opzione',
+                    '无选项',
                   ),
                 ),
                 _DropdownRow(
@@ -697,6 +708,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Keine Optionen',
                     'Aucune option',
                     'Nessuna opzione',
+                    '无选项',
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -730,6 +742,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Notiz (Spanisch)',
                     'Note (espagnol)',
                     'Nota (spagnolo)',
+                    '备注(西班牙语)',
                   ),
                   icon: Icons.notes,
                   maxLines: 2,
@@ -743,6 +756,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Notiz (Englisch)',
                     'Note (anglais)',
                     'Nota (inglese)',
+                    '备注(英语)',
                   ),
                   icon: Icons.notes,
                   maxLines: 2,
@@ -776,6 +790,8 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                     'Lascia un obiettivo a 0 per ignorarlo. Se sono '
                         'impostati entrambi, l’obiettivo si completa '
                         'solo quando entrambi sono raggiunti.',
+                    '将某个目标设为0即忽略它。若两个都设定,'
+                        '两个都达成才算完成。',
                   ),
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: profile.onSurfaceMuted),
@@ -937,6 +953,7 @@ class _BackupSection extends ConsumerWidget {
                 'Die Zwischenablage ist leer.',
                 'Le presse-papiers est vide.',
                 'Gli appunti sono vuoti.',
+                '剪贴板为空。',
               ),
             ),
           ),
@@ -993,6 +1010,7 @@ class _BackupSection extends ConsumerWidget {
         settings.languageCode,
         'Copia de seguridad',
         'Backup',
+        '备份',
         'Sicherung',
         'Sauvegarde',
         'Backup',
@@ -1004,6 +1022,7 @@ class _BackupSection extends ConsumerWidget {
         'Versioniertes JSON-Format (Schema $schemaVersion)',
         'Format JSON versionné (schéma $schemaVersion)',
         'Formato JSON con versione (schema $schemaVersion)',
+        '带版本的JSON格式(架构 $schemaVersion)',
       ),
       child: Card(
         child: Padding(
@@ -1027,6 +1046,8 @@ class _BackupSection extends ConsumerWidget {
                   'Tutti i tuoi strumenti, obiettivi, impostazioni e la '
                       'cronologia in un unico file leggibile. Non lascia '
                       'mai il dispositivo.',
+                  '你所有的法器、目标、设置和历史记录都在一个可读文件中。'
+                      '它永不离开设备。',
                 ),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: profile.onSurfaceMuted),
@@ -1100,6 +1121,7 @@ class _HistorySection extends ConsumerWidget {
             'Verlauf nicht verfügbar',
             'Historique indisponible',
             'Cronologia non disponibile',
+            '历史记录不可用',
           ),
         ),
         data: (List<CompletionLog> logs) {
@@ -1217,6 +1239,7 @@ class _SettingsSection extends ConsumerWidget {
                       'Zählt eine Perle am Ende jedes Atemzyklus.',
                       'Compte un grain à la fin de chaque cycle respiratoire.',
                       'Conta un grano alla fine di ogni ciclo di respiro.',
+                      '在每个呼吸周期结束时计一颗珠。',
                     ),
                   ),
                   value: settings.voiceCadenceEnabled,
@@ -1256,6 +1279,7 @@ class _SettingsSection extends ConsumerWidget {
                         'Alza la sensibilità se reciti in silenzio; '
                             'abbassala se il rumore di fondo fa scattare '
                             'i grani.',
+                        '默念时调高灵敏度;背景噪音误触发时调低。',
                       ),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: profile.onSurfaceMuted),
@@ -1347,6 +1371,7 @@ class _AboutFooter extends ConsumerWidget {
                   'vivent uniquement sur cet appareil.',
               'Offline, senza account, senza telemetria. I tuoi conteggi '
                   'vivono solo su questo dispositivo.',
+              '离线、无账户、无遥测。你的计数只存于此设备。',
             ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall

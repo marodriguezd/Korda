@@ -79,6 +79,7 @@ void main() {
           expect(title.de.trim(), isNotEmpty, reason: '$id ${node.id} de');
           expect(title.fr.trim(), isNotEmpty, reason: '$id ${node.id} fr');
           expect(title.it.trim(), isNotEmpty, reason: '$id ${node.id} it');
+          expect(title.zh.trim(), isNotEmpty, reason: '$id ${node.id} zh');
         }
 
         // visualRadiusScale follows the node type contract.
@@ -149,11 +150,13 @@ void main() {
         expect(template.name.de.trim(), isNotEmpty);
         expect(template.name.fr.trim(), isNotEmpty);
         expect(template.name.it.trim(), isNotEmpty);
+        expect(template.name.zh.trim(), isNotEmpty);
         expect(template.description.es.trim(), isNotEmpty);
         expect(template.description.en.trim(), isNotEmpty);
         expect(template.description.de.trim(), isNotEmpty);
         expect(template.description.fr.trim(), isNotEmpty);
         expect(template.description.it.trim(), isNotEmpty);
+        expect(template.description.zh.trim(), isNotEmpty);
       }
     });
 
@@ -223,10 +226,12 @@ void main() {
           expect(mystery.title.de, isNotEmpty);
           expect(mystery.title.fr, isNotEmpty);
           expect(mystery.title.it, isNotEmpty);
+          expect(mystery.title.zh, isNotEmpty);
           expect(mystery.meditationNote.en, isNotEmpty);
           expect(mystery.meditationNote.de, isNotEmpty);
           expect(mystery.meditationNote.fr, isNotEmpty);
           expect(mystery.meditationNote.it, isNotEmpty);
+          expect(mystery.meditationNote.zh, isNotEmpty);
         }
       }
     });
@@ -278,7 +283,31 @@ void main() {
       expect(text.resolve('fr'), 'Bead');
       expect(text.de, 'Perle');
       expect(LanguageCode.normalize('DE_de'), 'de');
-      expect(LanguageCode.supported, <String>['es', 'en', 'de', 'fr', 'it']);
+      expect(LanguageCode.supported, <String>[
+        'es',
+        'en',
+        'de',
+        'fr',
+        'it',
+        'zh',
+      ]);
+      expect(LanguageCode.supported, LanguageCode.targetSet);
+    });
+
+    test('resolves Simplified Chinese with its own wording', () {
+      const text = LocalizedText({
+        'es': 'Cuenta',
+        'en': 'Bead',
+        'de': 'Perle',
+        'fr': 'Grain',
+        'it': 'Grano',
+        'zh': '珠',
+      });
+      expect(text.resolve('zh'), '珠');
+      expect(text.resolve('zh-Hans-CN'), '珠');
+      expect(text.resolve('zh_CN'), '珠');
+      expect(text.zh, '珠');
+      expect(LanguageCode.normalize('ZH_hans'), 'zh');
     });
 
     test('resolves Italian with its own wording', () {

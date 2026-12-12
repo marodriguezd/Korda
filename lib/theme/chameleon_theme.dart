@@ -538,6 +538,7 @@ Locale kordaLocaleFor(String languageCode) =>
       LanguageCode.german => const Locale('de', 'DE'),
       LanguageCode.french => const Locale('fr', 'FR'),
       LanguageCode.italian => const Locale('it', 'IT'),
+      LanguageCode.chinese => const Locale('zh', 'CN'),
       _ => const Locale('en', 'US'),
     };
 
