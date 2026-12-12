@@ -192,6 +192,58 @@ const Map<String, Map<TraditionType, _VocabRow>> _kVocabulary =
           roundName: 'Runde',
         ),
       },
+      LanguageCode.french: <TraditionType, _VocabRow>{
+        TraditionType.hinduBuddhist: _VocabRow(
+          traditionName: 'Hindoue / Bouddhiste',
+          instrumentName: 'Japa Mala',
+          unitName: 'Mantra / Soutra',
+          sectionHeaderName: 'Bhava',
+          goalName: 'Sadhana',
+          terminalNodeName: 'Perle Gourou',
+          countingUnit: 'perle',
+          roundName: 'Tour',
+        ),
+        TraditionType.christian: _VocabRow(
+          traditionName: 'Chrétienne',
+          instrumentName: 'Rosaire / Tchotki',
+          unitName: 'Prière / Aspiration',
+          sectionHeaderName: 'Mystère',
+          goalName: 'Neuvaine / Promesse',
+          terminalNodeName: 'Croix / Tête',
+          countingUnit: 'grain',
+          roundName: 'Tour',
+        ),
+        TraditionType.islamic: _VocabRow(
+          traditionName: 'Islamique',
+          instrumentName: 'Tasbih / Misbaha',
+          unitName: 'Dhikr / Doua',
+          sectionHeaderName: 'Phase',
+          goalName: 'Wird',
+          terminalNodeName: 'Perle Al-Imam',
+          countingUnit: 'perle',
+          roundName: 'Tour',
+        ),
+        TraditionType.secularStoic: _VocabRow(
+          traditionName: 'Stoïcienne / Laïque',
+          instrumentName: 'Corde de concentration',
+          unitName: 'Maxime',
+          sectionHeaderName: 'Réflexion',
+          goalName: 'Cycle / Habitude',
+          terminalNodeName: 'Pierre angulaire',
+          countingUnit: 'nœud',
+          roundName: 'Tour',
+        ),
+        TraditionType.jewish: _VocabRow(
+          traditionName: 'Juive',
+          instrumentName: 'Corde de comptage / Tzitzit',
+          unitName: 'Tehilim / Passouk',
+          sectionHeaderName: 'Kavana / Degré',
+          goalName: 'Tikkoun / Seder quotidien',
+          terminalNodeName: 'Nœud Shamash',
+          countingUnit: 'nœud',
+          roundName: 'Tour',
+        ),
+      },
     };
 
 /// Tradition-aware nouns for a single language.
@@ -242,6 +294,7 @@ class TraditionVocabulary {
   String get practiceLabel => switch (LanguageCode.normalize(languageCode)) {
     LanguageCode.spanish => 'Sesión de $instrumentName',
     LanguageCode.german => '$instrumentName-Sitzung',
+    LanguageCode.french => 'Séance de $instrumentName',
     _ => '$instrumentName session',
   };
 }
@@ -260,14 +313,17 @@ class AppStrings {
   static const String languageLabelEs = 'Español';
   static const String languageLabelEn = 'English';
   static const String languageLabelDe = 'Deutsch';
+  static const String languageLabelFr = 'Français';
 
-  /// Resolves a trilingual literal through the same map mechanism (and the
-  /// same fallback chain) as every [LocalizedText].
-  String _t(String es, String en, String de) => LocalizedText(<String, String>{
-    LanguageCode.spanish: es,
-    LanguageCode.english: en,
-    LanguageCode.german: de,
-  }).resolve(languageCode);
+  /// Resolves a multilingual literal through the same map mechanism (and
+  /// the same fallback chain) as every [LocalizedText].
+  String _t(String es, String en, String de, String fr) =>
+      LocalizedText(<String, String>{
+        LanguageCode.spanish: es,
+        LanguageCode.english: en,
+        LanguageCode.german: de,
+        LanguageCode.french: fr,
+      }).resolve(languageCode);
 
   /// The vocabulary adapter for [tradition] in this language.
   TraditionVocabulary vocabularyFor(TraditionType tradition) =>
@@ -278,6 +334,7 @@ class AppStrings {
       switch (LanguageCode.normalize(code)) {
         LanguageCode.spanish => languageLabelEs,
         LanguageCode.german => languageLabelDe,
+        LanguageCode.french => languageLabelFr,
         _ => languageLabelEn,
       };
 
@@ -289,128 +346,187 @@ class AppStrings {
     'Contador contemplativo de cuentas, 100 % sin conexión',
     'Contemplative bead counter, 100% offline',
     'Kontemplativer Perlenzähler, 100 % offline',
+    'Compteur contemplatif de grains, 100 % hors ligne',
   );
 
   String get catalogTitle => _t(
     'Catálogo de instrumentos',
     'Instrument catalog',
     'Instrumentenkatalog',
+    'Catalogue des instruments',
   );
 
   String get catalogSubtitle => _t(
     'Instrumentos tradicionales listos para practicar',
     'Traditional instruments ready to practice',
     'Traditionelle Instrumente, bereit zur Praxis',
+    'Instruments traditionnels prêts pour la pratique',
   );
 
   String get builderTitle => _t(
     'Constructor de instrumentos',
     'Instrument builder',
     'Instrumentenbauer',
+    "Créateur d'instruments",
   );
 
-  String get goalsTitle =>
-      _t('Metas y compromisos', 'Goals and commitments', 'Ziele und Vorsätze');
+  String get goalsTitle => _t(
+    'Metas y compromisos',
+    'Goals and commitments',
+    'Ziele und Vorsätze',
+    'Objectifs et engagements',
+  );
 
-  String get settingsTitle => _t('Ajustes', 'Settings', 'Einstellungen');
+  String get settingsTitle =>
+      _t('Ajustes', 'Settings', 'Einstellungen', 'Réglages');
 
   String get sessionTitle => _t(
     'Sesión de contemplación',
     'Contemplation session',
     'Kontemplationssitzung',
+    'Séance de contemplation',
   );
 
   // --- Session actions -------------------------------------------------------
 
-  String get advance => _t('Avanzar', 'Advance', 'Weiter');
+  String get advance => _t('Avanzar', 'Advance', 'Weiter', 'Avancer');
 
-  String get stepBack => _t('Retroceder', 'Step back', 'Zurück');
+  String get stepBack => _t('Retroceder', 'Step back', 'Zurück', 'Reculer');
 
-  String get pause => _t('Pausar', 'Pause', 'Pause');
+  String get pause => _t('Pausar', 'Pause', 'Pause', 'Pause');
 
-  String get resume => _t('Reanudar', 'Resume', 'Fortsetzen');
+  String get resume => _t('Reanudar', 'Resume', 'Fortsetzen', 'Reprendre');
 
-  String get restart => _t('Reiniciar', 'Restart', 'Neu starten');
+  String get restart =>
+      _t('Reiniciar', 'Restart', 'Neu starten', 'Recommencer');
 
-  String get newSession => _t('Nueva sesión', 'New session', 'Neue Sitzung');
+  String get newSession =>
+      _t('Nueva sesión', 'New session', 'Neue Sitzung', 'Nouvelle séance');
 
-  String get endSession =>
-      _t('Terminar sesión', 'End session', 'Sitzung beenden');
+  String get endSession => _t(
+    'Terminar sesión',
+    'End session',
+    'Sitzung beenden',
+    'Terminer la séance',
+  );
 
-  String get sessionComplete =>
-      _t('Sesión completada', 'Session complete', 'Sitzung abgeschlossen');
+  String get sessionComplete => _t(
+    'Sesión completada',
+    'Session complete',
+    'Sitzung abgeschlossen',
+    'Séance terminée',
+  );
 
-  String get roundComplete =>
-      _t('Ronda completada', 'Round complete', 'Runde abgeschlossen');
+  String get roundComplete => _t(
+    'Ronda completada',
+    'Round complete',
+    'Runde abgeschlossen',
+    'Tour terminé',
+  );
 
   String get pocketMode => _t(
     'Modo bolsillo (pantalla OLED negra)',
     'Pocket mode (OLED black screen)',
     'Taschenmodus (schwarzer OLED-Bildschirm)',
+    'Mode poche (écran OLED noir)',
   );
 
   String get exitPocketMode => _t(
     'Toca dos veces y mantén para salir',
     'Double tap and hold to exit',
     'Zweimal tippen und halten zum Beenden',
+    'Touchez deux fois et maintenez pour quitter',
   );
 
-  String get mute => _t('Silenciar', 'Mute', 'Stumm');
+  String get mute => _t('Silenciar', 'Mute', 'Stumm', 'Silencieux');
 
-  String get unmute => _t('Activar sonido', 'Unmute', 'Ton an');
+  String get unmute =>
+      _t('Activar sonido', 'Unmute', 'Ton an', 'Activer le son');
 
-  String get voiceCadence =>
-      _t('Cadencia de voz (VAD)', 'Voice cadence (VAD)', 'Stimmkadenz (VAD)');
+  String get voiceCadence => _t(
+    'Cadencia de voz (VAD)',
+    'Voice cadence (VAD)',
+    'Stimmkadenz (VAD)',
+    'Cadence vocale (VAD)',
+  );
 
-  String get autoPacer =>
-      _t('Marcapasos automático', 'Auto pacer', 'Automatischer Schrittgeber');
+  String get autoPacer => _t(
+    'Marcapasos automático',
+    'Auto pacer',
+    'Automatischer Schrittgeber',
+    'Métronome automatique',
+  );
 
   String get autoPacerInterval => _t(
     'Intervalo del marcapasos',
     'Auto pacer interval',
     'Intervall des Schrittgebers',
+    'Intervalle du métronome',
   );
 
   String get sensitivity =>
-      _t('Sensibilidad', 'Sensitivity', 'Empfindlichkeit');
+      _t('Sensibilidad', 'Sensitivity', 'Empfindlichkeit', 'Sensibilité');
 
   String get minSpeechDuration => _t(
     'Duración mínima de recitación',
     'Minimum recitation duration',
     'Mindestdauer der Rezitation',
+    'Durée minimale de récitation',
   );
 
-  String get breathPause =>
-      _t('Pausa de respiración', 'Breath pause', 'Atempause');
+  String get breathPause => _t(
+    'Pausa de respiración',
+    'Breath pause',
+    'Atempause',
+    'Pause respiratoire',
+  );
 
-  String get calibrate => _t('Calibrar', 'Calibrate', 'Kalibrieren');
+  String get calibrate =>
+      _t('Calibrar', 'Calibrate', 'Kalibrieren', 'Calibrer');
 
-  String get listening => _t('Escuchando', 'Listening', 'Hört zu');
+  String get listening =>
+      _t('Escuchando', 'Listening', 'Hört zu', 'Écoute en cours');
 
-  String get textLayers => _t('Capas de texto', 'Text layers', 'Textebenen');
+  String get textLayers =>
+      _t('Capas de texto', 'Text layers', 'Textebenen', 'Couches de texte');
 
   String get originalScript =>
-      _t('Texto original', 'Original script', 'Originaltext');
+      _t('Texto original', 'Original script', 'Originaltext', 'Texte original');
 
-  String get transliteration =>
-      _t('Transliteración', 'Transliteration', 'Transliteration');
+  String get transliteration => _t(
+    'Transliteración',
+    'Transliteration',
+    'Transliteration',
+    'Translittération',
+  );
 
-  String get translation => _t('Traducción', 'Translation', 'Übersetzung');
+  String get translation =>
+      _t('Traducción', 'Translation', 'Übersetzung', 'Traduction');
 
-  String get meditationNote =>
-      _t('Nota de meditación', 'Meditation note', 'Meditationsnotiz');
+  String get meditationNote => _t(
+    'Nota de meditación',
+    'Meditation note',
+    'Meditationsnotiz',
+    'Note de méditation',
+  );
 
-  String get fontSize => _t('Tamaño de letra', 'Font size', 'Schriftgröße');
+  String get fontSize =>
+      _t('Tamaño de letra', 'Font size', 'Schriftgröße', 'Taille de police');
 
-  String get mystery => _t('Misterio', 'Mystery', 'Geheimnis');
+  String get mystery => _t('Misterio', 'Mystery', 'Geheimnis', 'Mystère');
 
-  String get weekdayMystery =>
-      _t('Misterio del día', 'Mystery of the day', 'Geheimnis des Tages');
+  String get weekdayMystery => _t(
+    'Misterio del día',
+    'Mystery of the day',
+    'Geheimnis des Tages',
+    'Mystère du jour',
+  );
 
   String get reverseOnLoop => _t(
     'Invertir la marcha al cerrar la vuelta',
     'Reverse direction on loop',
     'Richtung am Schleifenschluss umkehren',
+    'Inverser le sens à la fermeture de la boucle',
   );
 
   String get reverseOnLoopHelp => _t(
@@ -420,137 +536,186 @@ class AppStrings {
         'degrees and traversal reverses.',
     'An der letzten Perle wird die Guru-Perle nicht überquert: Die Schnur '
         'dreht sich um 180 Grad und die Richtung kehrt sich um.',
+    'À la dernière perle, on ne franchit pas la perle du Gourou : le '
+        'cordon tourne de 180 degrés et le parcours s\u2019inverse.',
   );
 
-  String get topologyCircular =>
-      _t('Cordón circular', 'Circular loop', 'Kreisförmige Schnur');
+  String get topologyCircular => _t(
+    'Cordón circular',
+    'Circular loop',
+    'Kreisförmige Schnur',
+    'Cordon circulaire',
+  );
 
-  String get topologyBranched =>
-      _t('Rosario ramificado', 'Branched rosary', 'Verzweigter Rosenkranz');
+  String get topologyBranched => _t(
+    'Rosario ramificado',
+    'Branched rosary',
+    'Verzweigter Rosenkranz',
+    'Rosaire ramifié',
+  );
 
-  String get material => _t('Material', 'Material', 'Material');
+  String get material => _t('Material', 'Material', 'Material', 'Matériau');
 
-  String get tradition => _t('Tradición', 'Tradition', 'Tradition');
+  String get tradition =>
+      _t('Tradición', 'Tradition', 'Tradition', 'Tradition');
 
-  String get beadsPerSection =>
-      _t('Cuentas por sección', 'Beads per section', 'Perlen pro Abschnitt');
+  String get beadsPerSection => _t(
+    'Cuentas por sección',
+    'Beads per section',
+    'Perlen pro Abschnitt',
+    'Grains par section',
+  );
 
-  String get sections => _t('Secciones', 'Sections', 'Abschnitte');
+  String get sections => _t('Secciones', 'Sections', 'Abschnitte', 'Sections');
 
-  String get sectionTitle =>
-      _t('Título de la sección', 'Section title', 'Abschnittstitel');
+  String get sectionTitle => _t(
+    'Título de la sección',
+    'Section title',
+    'Abschnittstitel',
+    'Titre de la section',
+  );
 
   // --- Goals / settings / backup --------------------------------------------
 
-  String get goalProgress =>
-      _t('Progreso de la meta', 'Goal progress', 'Zielfortschritt');
+  String get goalProgress => _t(
+    'Progreso de la meta',
+    'Goal progress',
+    'Zielfortschritt',
+    'Progression de l\u2019objectif',
+  );
 
   String get targetBeads =>
-      _t('Cuentas objetivo', 'Target beads', 'Zielperlen');
+      _t('Cuentas objetivo', 'Target beads', 'Zielperlen', 'Grains cibles');
 
-  String get targetDays => _t('Días objetivo', 'Target days', 'Zieltage');
+  String get targetDays =>
+      _t('Días objetivo', 'Target days', 'Zieltage', 'Jours cibles');
 
-  String get days => _t('días', 'days', 'Tage');
+  String get days => _t('días', 'days', 'Tage', 'jours');
 
-  String get accumulated => _t('Acumulado', 'Accumulated', 'Gesammelt');
+  String get accumulated =>
+      _t('Acumulado', 'Accumulated', 'Gesammelt', 'Accumulé');
 
-  String get createGoal => _t('Crear meta', 'Create goal', 'Ziel erstellen');
+  String get createGoal =>
+      _t('Crear meta', 'Create goal', 'Ziel erstellen', 'Créer un objectif');
 
-  String get history => _t('Historial', 'History', 'Verlauf');
+  String get history => _t('Historial', 'History', 'Verlauf', 'Historique');
 
   String get noHistory => _t(
     'Todavía no hay sesiones registradas',
     'No sessions recorded yet',
     'Noch keine Sitzungen aufgezeichnet',
+    'Aucune séance enregistrée pour le moment',
   );
 
   String get exportBackup => _t(
     'Exportar copia JSON',
     'Export JSON backup',
     'JSON-Sicherung exportieren',
+    'Exporter la sauvegarde JSON',
   );
 
   String get importBackup => _t(
     'Importar copia JSON',
     'Import JSON backup',
     'JSON-Sicherung importieren',
+    'Importer la sauvegarde JSON',
   );
 
   String get copyToClipboard => _t(
     'Copiar al portapapeles',
     'Copy to clipboard',
     'In Zwischenablage kopieren',
+    'Copier dans le presse-papiers',
   );
 
   String get pasteFromClipboard => _t(
     'Pegar desde el portapapeles',
     'Paste from clipboard',
     'Aus Zwischenablage einfügen',
+    'Coller depuis le presse-papiers',
   );
 
   String get importSuccess => _t(
     'Copia importada correctamente',
     'Backup imported successfully',
     'Sicherung erfolgreich importiert',
+    'Sauvegarde importée avec succès',
   );
 
   String get importFailed => _t(
     'No se pudo importar la copia',
     'The backup could not be imported',
     'Die Sicherung konnte nicht importiert werden',
+    'La sauvegarde n\u2019a pas pu être importée',
   );
 
-  String get language => _t('Idioma', 'Language', 'Sprache');
+  String get language => _t('Idioma', 'Language', 'Sprache', 'Langue');
 
-  String get appearance => _t('Apariencia', 'Appearance', 'Erscheinungsbild');
+  String get appearance =>
+      _t('Apariencia', 'Appearance', 'Erscheinungsbild', 'Apparence');
 
-  String get hapticsEnabled => _t('Vibración', 'Haptics', 'Vibration');
+  String get hapticsEnabled =>
+      _t('Vibración', 'Haptics', 'Vibration', 'Vibration');
 
-  String get audioEnabled => _t('Sonido', 'Audio', 'Ton');
+  String get audioEnabled => _t('Sonido', 'Audio', 'Ton', 'Son');
 
-  String get about => _t('Acerca de Korda', 'About Korda', 'Über Korda');
+  String get about =>
+      _t('Acerca de Korda', 'About Korda', 'Über Korda', 'À propos de Korda');
 
-  String get save => _t('Guardar', 'Save', 'Speichern');
+  String get save => _t('Guardar', 'Save', 'Speichern', 'Enregistrer');
 
-  String get cancel => _t('Cancelar', 'Cancel', 'Abbrechen');
+  String get cancel => _t('Cancelar', 'Cancel', 'Abbrechen', 'Annuler');
 
-  String get delete => _t('Eliminar', 'Delete', 'Löschen');
+  String get delete => _t('Eliminar', 'Delete', 'Löschen', 'Supprimer');
 
-  String get create => _t('Crear', 'Create', 'Erstellen');
+  String get create => _t('Crear', 'Create', 'Erstellen', 'Créer');
 
-  String get custom => _t('Personalizado', 'Custom', 'Benutzerdefiniert');
+  String get custom =>
+      _t('Personalizado', 'Custom', 'Benutzerdefiniert', 'Personnalisé');
 
   String get emptyCatalog => _t(
     'No hay instrumentos disponibles',
     'No instruments available',
     'Keine Instrumente verfügbar',
+    'Aucun instrument disponible',
   );
 
   String get resumeSessionPrompt => _t(
     'Tienes una sesión sin terminar',
     'You have an unfinished session',
     'Du hast eine unvollendete Sitzung',
+    'Tu as une séance inachevée',
   );
 
-  String get resumeSessionAction => _t('Continuar', 'Continue', 'Fortsetzen');
+  String get resumeSessionAction =>
+      _t('Continuar', 'Continue', 'Fortsetzen', 'Continuer');
 
-  String get beadCounter =>
-      _t('Contador de cuentas', 'Bead counter', 'Perlenzähler');
+  String get beadCounter => _t(
+    'Contador de cuentas',
+    'Bead counter',
+    'Perlenzähler',
+    'Compteur de grains',
+  );
 
-  String get sessionTotals =>
-      _t('Totales de la sesión', 'Session totals', 'Sitzungsbilanz');
+  String get sessionTotals => _t(
+    'Totales de la sesión',
+    'Session totals',
+    'Sitzungsbilanz',
+    'Totaux de la séance',
+  );
 
   // --- Interpolating helpers -------------------------------------------------
 
-  /// `Ronda 3` / `Round 3` / `Runde 3`.
+  /// `Ronda 3` / `Round 3` / `Runde 3` / `Tour 3`.
   String roundLabel(int round) =>
-      _t('Ronda $round', 'Round $round', 'Runde $round');
+      _t('Ronda $round', 'Round $round', 'Runde $round', 'Tour $round');
 
   /// `Cuenta 42 de 108` / `Bead 42 of 108` / `Perle 42 von 108`.
   String beadOfLabel(int current, int total) => _t(
     'Cuenta $current de $total',
     'Bead $current of $total',
     'Perle $current von $total',
+    'Grain $current sur $total',
   );
 
   /// `Continuar en la cuenta 42 de 108` / `Resume at bead 42 of 108`.
@@ -558,6 +723,7 @@ class AppStrings {
     'Continuar en la cuenta $bead de $total',
     'Resume at bead $bead of $total',
     'Weiter bei Perle $bead von $total',
+    'Reprendre au grain $bead sur $total',
   );
 
   /// `Fase 2 de 3` / `Phase 2 of 3`.
@@ -565,13 +731,22 @@ class AppStrings {
     'Fase $index de $total',
     'Phase $index of $total',
     'Phase $index von $total',
+    'Phase $index sur $total',
   );
 
   /// `540 de 108.000` style goal read-out.
-  String goalProgressLabel(int done, int target) =>
-      _t('$done de $target', '$done of $target', '$done von $target');
+  String goalProgressLabel(int done, int target) => _t(
+    '$done de $target',
+    '$done of $target',
+    '$done von $target',
+    '$done sur $target',
+  );
 
-  /// `Día 4 de 9` / `Day 4 of 9` / `Tag 4 von 9`.
-  String dayLabel(int day, int total) =>
-      _t('Día $day de $total', 'Day $day of $total', 'Tag $day von $total');
+  /// `Día 4 de 9` / `Day 4 of 9` / `Tag 4 von 9` / `Jour 4 sur 9`.
+  String dayLabel(int day, int total) => _t(
+    'Día $day de $total',
+    'Day $day of $total',
+    'Tag $day von $total',
+    'Jour $day sur $total',
+  );
 }

@@ -143,7 +143,12 @@ class LanguageCode {
   ];
 
   /// Languages with complete strings today, in switcher order.
-  static const List<String> supported = <String>[spanish, english, german];
+  static const List<String> supported = <String>[
+    spanish,
+    english,
+    german,
+    french,
+  ];
   static const String fallback = english;
 
   /// Normalizes an arbitrary locale tag (`es_MX`, `EN-us`, `zh-Hans-CN`)
