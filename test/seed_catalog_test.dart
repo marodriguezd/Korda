@@ -78,6 +78,7 @@ void main() {
           expect(title.en.trim(), isNotEmpty, reason: '$id ${node.id} en');
           expect(title.de.trim(), isNotEmpty, reason: '$id ${node.id} de');
           expect(title.fr.trim(), isNotEmpty, reason: '$id ${node.id} fr');
+          expect(title.it.trim(), isNotEmpty, reason: '$id ${node.id} it');
         }
 
         // visualRadiusScale follows the node type contract.
@@ -147,10 +148,12 @@ void main() {
         expect(template.name.en.trim(), isNotEmpty);
         expect(template.name.de.trim(), isNotEmpty);
         expect(template.name.fr.trim(), isNotEmpty);
+        expect(template.name.it.trim(), isNotEmpty);
         expect(template.description.es.trim(), isNotEmpty);
         expect(template.description.en.trim(), isNotEmpty);
         expect(template.description.de.trim(), isNotEmpty);
         expect(template.description.fr.trim(), isNotEmpty);
+        expect(template.description.it.trim(), isNotEmpty);
       }
     });
 
@@ -219,9 +222,11 @@ void main() {
           expect(mystery.title.es, isNotEmpty);
           expect(mystery.title.de, isNotEmpty);
           expect(mystery.title.fr, isNotEmpty);
+          expect(mystery.title.it, isNotEmpty);
           expect(mystery.meditationNote.en, isNotEmpty);
           expect(mystery.meditationNote.de, isNotEmpty);
           expect(mystery.meditationNote.fr, isNotEmpty);
+          expect(mystery.meditationNote.it, isNotEmpty);
         }
       }
     });
@@ -273,7 +278,21 @@ void main() {
       expect(text.resolve('fr'), 'Bead');
       expect(text.de, 'Perle');
       expect(LanguageCode.normalize('DE_de'), 'de');
-      expect(LanguageCode.supported, <String>['es', 'en', 'de', 'fr']);
+      expect(LanguageCode.supported, <String>['es', 'en', 'de', 'fr', 'it']);
+    });
+
+    test('resolves Italian with its own wording', () {
+      const text = LocalizedText({
+        'es': 'Cuenta',
+        'en': 'Bead',
+        'de': 'Perle',
+        'fr': 'Grain',
+        'it': 'Grano',
+      });
+      expect(text.resolve('it'), 'Grano');
+      expect(text.resolve('it-IT'), 'Grano');
+      expect(text.it, 'Grano');
+      expect(LanguageCode.normalize('IT_it'), 'it');
     });
 
     test('resolves French with its own wording', () {
