@@ -1,4 +1,4 @@
-/// Integrity tests for the pre-installed bilingual (ES + EN) catalog.
+/// Integrity tests for the pre-installed seed catalog.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -70,13 +70,14 @@ void main() {
           );
         }
 
-        // Every heading is bilingual.
+        // Every heading is complete in every shipped language.
         for (final node in template.nodes) {
           final title = node.sectionTitle;
           if (title == null) continue;
           expect(title.es.trim(), isNotEmpty, reason: '$id ${node.id} es');
           expect(title.en.trim(), isNotEmpty, reason: '$id ${node.id} en');
           expect(title.de.trim(), isNotEmpty, reason: '$id ${node.id} de');
+          expect(title.fr.trim(), isNotEmpty, reason: '$id ${node.id} fr');
         }
 
         // visualRadiusScale follows the node type contract.
@@ -140,14 +141,16 @@ void main() {
       expect(identicalNotes, isEmpty);
     });
 
-    test('every instrument name and description is bilingual', () {
+    test('every instrument name and description is complete in every shipped language', () {
       for (final template in instruments) {
         expect(template.name.es.trim(), isNotEmpty);
         expect(template.name.en.trim(), isNotEmpty);
         expect(template.name.de.trim(), isNotEmpty);
+        expect(template.name.fr.trim(), isNotEmpty);
         expect(template.description.es.trim(), isNotEmpty);
         expect(template.description.en.trim(), isNotEmpty);
         expect(template.description.de.trim(), isNotEmpty);
+        expect(template.description.fr.trim(), isNotEmpty);
       }
     });
 
@@ -215,8 +218,10 @@ void main() {
           expect(mystery!.title.en, isNotEmpty);
           expect(mystery.title.es, isNotEmpty);
           expect(mystery.title.de, isNotEmpty);
+          expect(mystery.title.fr, isNotEmpty);
           expect(mystery.meditationNote.en, isNotEmpty);
           expect(mystery.meditationNote.de, isNotEmpty);
+          expect(mystery.meditationNote.fr, isNotEmpty);
         }
       }
     });
@@ -268,7 +273,20 @@ void main() {
       expect(text.resolve('fr'), 'Bead');
       expect(text.de, 'Perle');
       expect(LanguageCode.normalize('DE_de'), 'de');
-      expect(LanguageCode.supported, <String>['es', 'en', 'de']);
+      expect(LanguageCode.supported, <String>['es', 'en', 'de', 'fr']);
+    });
+
+    test('resolves French with its own wording', () {
+      const text = LocalizedText({
+        'es': 'Cuenta',
+        'en': 'Bead',
+        'de': 'Perle',
+        'fr': 'Grain',
+      });
+      expect(text.resolve('fr'), 'Grain');
+      expect(text.resolve('fr-CA'), 'Grain');
+      expect(text.fr, 'Grain');
+      expect(LanguageCode.normalize('FR_fr'), 'fr');
     });
 
     test('old es/en-only maps keep loading and resolve by fallback', () {

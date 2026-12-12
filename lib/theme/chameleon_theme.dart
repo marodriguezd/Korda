@@ -536,6 +536,7 @@ Locale kordaLocaleFor(String languageCode) =>
     switch (LanguageCode.normalize(languageCode)) {
       LanguageCode.spanish => const Locale('es', 'ES'),
       LanguageCode.german => const Locale('de', 'DE'),
+      LanguageCode.french => const Locale('fr', 'FR'),
       _ => const Locale('en', 'US'),
     };
 
