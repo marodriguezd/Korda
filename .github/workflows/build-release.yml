@@ -107,7 +107,9 @@ jobs:
           retention-days: 90
 
   build-windows:
-    runs-on: windows-latest
+    # windows-2022: the flutter-action setup script needs unzip in bash,
+    # which the windows-2025 image no longer provides.
+    runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - name: Checkout code
@@ -223,7 +225,7 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
       - name: Install dependencies
         run: flutter pub get
