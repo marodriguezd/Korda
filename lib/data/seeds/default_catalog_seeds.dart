@@ -1281,7 +1281,7 @@ List<PrayerContent> _christianPrayers() => <PrayerContent>[
     }),
     meditationNote: LocalizedText({
       'es': 'La oración de cierre devuelve al orante de la contemplación al mundo, pero de pie y con la mano de la Madre en el hombro.',
-      'en': 'The closing prayer returns the pray-er from contemplation to the world, but on their feet and with the Mother hand on their shoulder.',
+      'en': 'The closing prayer returns the pray-er from contemplation to the world, but on their feet and with the Mother\'s hand on their shoulder.',
       'de': 'Das Schlussgebet bringt den Betenden aus der Betrachtung in die Welt zurück, aber auf seinen Füßen und mit der Hand der Mutter auf seiner Schulter.',
       'fr': 'La prière de clôture ramène celui qui prie de la contemplation vers le monde, mais debout, et avec la main de la Mère sur son épaule.',
       'it': 'La preghiera di chiusura riporta chi prega dalla contemplazione al mondo, ma in piedi e con la mano della Madre sulla spalla.',
@@ -1311,7 +1311,7 @@ List<PrayerContent> _christianPrayers() => <PrayerContent>[
     }),
     meditationNote: LocalizedText({
       'es': 'La fórmula más antigua de la liturgia cristiana y el descanso del chotki: aquí no se pide nada concreto, solo se reconoce la propia indigencia.',
-      'en': 'The oldest formula of the Christian liturgy and the resting point of the chotki: nothing specific is asked here, only ones own neediness acknowledged.',
+      'en': 'The oldest formula of the Christian liturgy and the resting point of the chotki: nothing specific is asked here, only one\'s own neediness acknowledged.',
       'de': 'Die älteste Formel der christlichen Liturgie und der Ruhepunkt des Chotki: Hier wird nichts Bestimmtes erbeten, nur die eigene Bedürftigkeit anerkannt.',
       'fr': 'La plus ancienne formule de la liturgie chrétienne et le point de repos du tchotki : ici, on ne demande rien de précis, on reconnaît seulement son propre dénuement.',
       'it': 'La formula più antica della liturgia cristiana e il punto di riposo del chotki: qui non si chiede nulla di specifico, si riconosce soltanto la propria indigenza.',
@@ -1403,7 +1403,7 @@ List<PrayerContent> _rosaryMysteries() => const <PrayerContent>[
     originalScript: 'Visitatio',
     translation: LocalizedText({
       'es': 'María visita a su prima Isabel y, al saludarse, el niño salta en el vientre de Isabel y ambas prorrumpen en bendiciones.',
-      'en': 'Mary visits her cousin Elizabeth, and at their greeting the child leaps in Elizabeths womb and both women break into blessing.',
+      'en': 'Mary visits her cousin Elizabeth, and at their greeting the child leaps in Elizabeth\'s womb and both women break into blessing.',
       'de': 'Maria besucht ihre Verwandte Elisabet, und bei ihrer Begrüßung hüpft das Kind im Leib der Elisabet, und beide Frauen brechen in Segen aus.',
       'fr': 'Marie rend visite à sa cousine Élisabeth et, à leur salutation, l’enfant tressaille dans le sein d’Élisabeth et les deux femmes éclatent en bénédictions.',
       'it': 'Maria visita sua cugina Elisabetta e, al loro saluto, il bambino sussulta nel grembo di Elisabetta ed entrambe prorompono in benedizioni.',
@@ -1845,7 +1845,7 @@ List<PrayerContent> _rosaryMysteries() => const <PrayerContent>[
     originalScript: 'Nuptiae in Cana Galilaeae',
     translation: LocalizedText({
       'es': 'En las bodas de Caná falta el vino, y a petición de su madre Jesús convierte el agua en vino.',
-      'en': 'At the wedding of Cana the wine runs out, and at his mothers request Jesus turns water into wine.',
+      'en': 'At the wedding of Cana the wine runs out, and at his mother\'s request Jesus turns water into wine.',
       'de': 'Bei der Hochzeit zu Kana geht der Wein aus, und auf die Bitte seiner Mutter hin verwandelt Jesus Wasser in Wein.',
       'fr': 'Aux noces de Cana, le vin vient à manquer et, à la demande de sa mère, Jésus change l’eau en vin.',
       'it': 'Alle nozze di Cana il vino viene a mancare e, su richiesta di sua madre, Gesù trasforma l’acqua in vino.',

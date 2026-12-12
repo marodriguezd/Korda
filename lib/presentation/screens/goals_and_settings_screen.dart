@@ -8,8 +8,8 @@
 /// 5. session history and every user-adjustable setting.
 ///
 /// Every label comes from `stringsProvider` / `vocabularyProvider`; the handful
-/// of phrases the vocabulary does not cover are provided bilingually through
-/// [_label] so the screen is complete in both `es` and `en`.
+/// of phrases the vocabulary does not cover are provided through [_label] in
+/// every shipped language, so the screen is complete in all of them.
 library;
 
 import 'package:flutter/material.dart';
@@ -27,7 +27,7 @@ import 'package:korda/theme/localization_strings.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Picks the phrase for [languageCode] from a trilingual literal, through
+/// Picks the phrase for [languageCode] from a multilingual literal, through
 /// the same [LocalizedText] fallback chain as everything else.
 String _label(
   String languageCode,
@@ -778,7 +778,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                   _label(
                     lang,
                     'Deja un objetivo en 0 para no usarlo. Con ambos, la meta '
-                        'sólo se completa al cumplir los dos.',
+                        'solo se completa al cumplir los dos.',
                     'Leave a target at 0 to ignore it. With both set, the goal '
                         'only completes when both are met.',
                     'Lass ein Ziel auf 0, um es zu ignorieren. Sind beide '
@@ -1010,10 +1010,10 @@ class _BackupSection extends ConsumerWidget {
         settings.languageCode,
         'Copia de seguridad',
         'Backup',
-        '备份',
         'Sicherung',
         'Sauvegarde',
         'Backup',
+        '备份',
       ),
       subtitle: _label(
         settings.languageCode,
@@ -1362,7 +1362,7 @@ class _AboutFooter extends ConsumerWidget {
             _label(
               settings.languageCode,
               'Sin conexión, sin cuentas, sin telemetría. Tus cuentas se '
-                  'guardan sólo en este dispositivo.',
+                  'guardan solo en este dispositivo.',
               'Offline, no accounts, no telemetry. Your counts live only on '
                   'this device.',
               'Offline, keine Konten, keine Telemetrie. Deine Zählungen '

@@ -46,7 +46,7 @@ lib/
 ```bash
 flutter pub get
 flutter analyze          # must be 100% clean
-flutter test             # 84 tests
+flutter test             # 107 tests
 flutter run -d linux     # or windows / macos / android
 ```
 
@@ -93,8 +93,9 @@ decrements (floored at zero) for every `stepBack`.
   `file_names` lint, and this project gates on a 100% clean `flutter analyze`.
 * `flutter_localizations` (a Flutter **SDK** dependency, not a third-party
   package) was added. Without its delegates, any non-English `locale` makes every
-  Material widget assert with `No MaterialLocalizations found` — the app is
-  bilingual by design, so this is required, not optional. Korda's own copy is
+  Material widget assert with `No MaterialLocalizations found` — the app
+  ships in six languages (ES/EN/DE/FR/IT/ZH) by design, so this is required,
+  not optional. Korda's own copy is
   still hand-authored in `lib/theme/localization_strings.dart`.
 * No microphone plugin is bundled (it would add a native dependency outside the
   agreed minimal set). `VoiceCadenceDetector` consumes a pluggable
@@ -109,7 +110,7 @@ decrements (floored at zero) for every `stepBack`.
 | Suite | Covers |
 | --- | --- |
 | `sequence_engine_test.dart` | 108-bead mala + turnaround, reversed round, `stepBack` inversion, rosary intro/5 decades/mystery headers, tasbih 33×3 phases, chotki, Stoic rope |
-| `seed_catalog_test.dart` | catalog integrity, every referenced prayer resolves, ES+EN completeness, original scripts |
+| `seed_catalog_test.dart` | catalog integrity, every referenced prayer resolves, completeness in all six shipped languages, original scripts |
 | `json_portability_test.dart` | bundle codec round-trip, malformed-document rejection, export/import, `replaceExisting` |
 | `sqlite_storage_repository_test.dart` | real `sqflite_common_ffi` database: schema, seeding, upserts, cursor resume, history limits, settings, JSON export |
 | `sensory_test.dart` | RIFF/WAVE header validity + durations, VAD state machine determinism |
