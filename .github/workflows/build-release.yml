@@ -107,20 +107,23 @@ jobs:
           retention-days: 90
 
   build-windows:
-    # windows-2022: the flutter-action setup script needs unzip in bash,
-    # which the windows-2025 image no longer provides.
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Manual install: the flutter-action setup script needs `unzip` in
+      # bash, which current Windows runner images no longer provide
+      # (setup.sh fails with exit 127). Expand-Archive is always present.
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: 'stable'
-          cache: true
+        shell: pwsh
+        run: |
+          $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${{ env.FLUTTER_VERSION }}-stable.zip"
+          Invoke-WebRequest -Uri $url -OutFile flutter.zip
+          Expand-Archive -Path flutter.zip -DestinationPath C:\ -Force
+          git config --global --add safe.directory C:/flutter
+          "C:\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Install dependencies
         run: flutter pub get
