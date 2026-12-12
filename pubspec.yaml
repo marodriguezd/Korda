@@ -2,7 +2,7 @@ name: korda
 description: "Korda - offline-first multiplatform spiritual & contemplative bead counter and prayer/mantra engine."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.5
