@@ -34,8 +34,8 @@ lib/
 ├── main.dart                    boot: FFI factory → schema+seed → ProviderScope
 ├── app.dart                     MaterialApp + 3-destination shell
 ├── domain/                      contract layer (models + engine + storage interface)
-├── data/                        SQLite repository, bilingual seed catalog, JSON backup
-├── theme/                       Chameleon themes + ES/EN vocabulary engine
+├── data/                        SQLite repository, trilingual seed catalog, JSON backup
+├── theme/                       Chameleon themes + ES/EN/DE vocabulary engine
 ├── canvas/                      bead physics, procedural bead painter, topology mini-map
 ├── sensory/                     PCM WAV synth, haptics, hardware input, voice-cadence VAD
 └── presentation/                Riverpod graph, screens, shared widgets

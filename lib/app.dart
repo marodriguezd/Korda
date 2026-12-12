@@ -15,6 +15,7 @@ import 'package:korda/theme/chameleon_theme.dart';
 const List<Locale> _supportedLocales = <Locale>[
   Locale('es', 'ES'),
   Locale('en', 'US'),
+  Locale('de', 'DE'),
 ];
 
 /// The root widget. Wrapped in a `ProviderScope` by `main.dart`.

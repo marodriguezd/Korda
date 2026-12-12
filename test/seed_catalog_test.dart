@@ -8,9 +8,12 @@ import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 
-/// Every string a [LocalizedText] carries, ignoring empties deliberately left by
-/// the seeds (mantras without a devanagari form are allowed to be empty).
-Iterable<String> _textsOf(LocalizedText text) => <String>[text.es, text.en];
+/// Every string a [LocalizedText] carries in a shipped language, ignoring
+/// empties deliberately left by the seeds (mantras without a devanagari
+/// form are allowed to be empty).
+Iterable<String> _textsOf(LocalizedText text) => <String>[
+  for (final code in LanguageCode.supported) text[code],
+];
 
 void main() {
   final prayers = buildDefaultPrayerContents();
@@ -73,6 +76,7 @@ void main() {
           if (title == null) continue;
           expect(title.es.trim(), isNotEmpty, reason: '$id ${node.id} es');
           expect(title.en.trim(), isNotEmpty, reason: '$id ${node.id} en');
+          expect(title.de.trim(), isNotEmpty, reason: '$id ${node.id} de');
         }
 
         // visualRadiusScale follows the node type contract.
@@ -140,8 +144,10 @@ void main() {
       for (final template in instruments) {
         expect(template.name.es.trim(), isNotEmpty);
         expect(template.name.en.trim(), isNotEmpty);
+        expect(template.name.de.trim(), isNotEmpty);
         expect(template.description.es.trim(), isNotEmpty);
         expect(template.description.en.trim(), isNotEmpty);
+        expect(template.description.de.trim(), isNotEmpty);
       }
     });
 
@@ -208,7 +214,9 @@ void main() {
           expect(mystery, isNotNull);
           expect(mystery!.title.en, isNotEmpty);
           expect(mystery.title.es, isNotEmpty);
+          expect(mystery.title.de, isNotEmpty);
           expect(mystery.meditationNote.en, isNotEmpty);
+          expect(mystery.meditationNote.de, isNotEmpty);
         }
       }
     });
@@ -229,7 +237,7 @@ void main() {
 
       const profile = TraditionProfile(
         tradition: TraditionType.islamic,
-        name: LocalizedText(es: 'Islámico', en: 'Islamic'),
+        name: LocalizedText({'es': 'Islámico', 'en': 'Islamic'}),
         defaultMaterial: BeadMaterial.motherOfPearl,
       );
       final restored = TraditionProfile.fromMap(profile.toMap());
@@ -241,7 +249,7 @@ void main() {
 
   group('LocalizedText', () {
     test('resolves by locale tag and normalizes unknown locales', () {
-      const text = LocalizedText(es: 'Cuenta', en: 'Bead');
+      const text = LocalizedText({'es': 'Cuenta', 'en': 'Bead'});
       expect(text.resolve('es'), 'Cuenta');
       expect(text.resolve('es_MX'), 'Cuenta');
       expect(text.resolve('es-419'), 'Cuenta');
@@ -251,6 +259,34 @@ void main() {
       expect(text.resolve(''), 'Bead');
       expect(LanguageCode.normalize('ES_es'), 'es');
       expect(LanguageCode.normalize(null), 'en');
+    });
+
+    test('resolves German and falls back for languages not yet shipped', () {
+      const text = LocalizedText({'es': 'Cuenta', 'en': 'Bead', 'de': 'Perle'});
+      expect(text.resolve('de'), 'Perle');
+      expect(text.resolve('de-AT'), 'Perle');
+      expect(text.resolve('fr'), 'Bead');
+      expect(text.de, 'Perle');
+      expect(LanguageCode.normalize('DE_de'), 'de');
+      expect(LanguageCode.supported, <String>['es', 'en', 'de']);
+    });
+
+    test('old es/en-only maps keep loading and resolve by fallback', () {
+      final restored = LocalizedText.fromMap(<dynamic, dynamic>{
+        'es': 'Cuenta',
+        'en': 'Bead',
+      });
+      expect(restored.resolve('de'), 'Bead');
+      expect(restored.resolve('es'), 'Cuenta');
+      final roundTrip = LocalizedText.fromMap(
+        const LocalizedText({'es': 'Cuenta', 'en': 'Bead', 'de': 'Perle'})
+            .toMap(),
+      );
+      expect(roundTrip.de, 'Perle');
+      expect(
+        roundTrip,
+        const LocalizedText({'es': 'Cuenta', 'en': 'Bead', 'de': 'Perle'}),
+      );
     });
   });
 }
