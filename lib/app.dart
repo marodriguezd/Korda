@@ -18,6 +18,7 @@ const List<Locale> _supportedLocales = <Locale>[
   Locale('de', 'DE'),
   Locale('fr', 'FR'),
   Locale('it', 'IT'),
+  Locale('zh', 'CN'),
 ];
 
 /// The root widget. Wrapped in a `ProviderScope` by `main.dart`.
