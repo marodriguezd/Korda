@@ -49,7 +49,7 @@ const Map<String, Map<TraditionType, _VocabRow>> _kVocabulary =
         ),
         TraditionType.christian: _VocabRow(
           traditionName: 'Cristiana',
-          instrumentName: 'Rosario / Cuerda',
+          instrumentName: 'Rosario / Chotki',
           unitName: 'Oración / Jaculatoria',
           sectionHeaderName: 'Misterio',
           goalName: 'Novena / Promesa',
@@ -80,7 +80,7 @@ const Map<String, Map<TraditionType, _VocabRow>> _kVocabulary =
         TraditionType.jewish: _VocabRow(
           traditionName: 'Judaica',
           instrumentName: 'Cordón de Cómputo / Tzitzit',
-          unitName: 'Tehilim / Pasuk',
+          unitName: 'Tehillim / Pasuk',
           sectionHeaderName: 'Kavaná / Nivel',
           goalName: 'Tikkun / Seder Diario',
           terminalNodeName: 'Nudo Shamash',
@@ -372,7 +372,7 @@ class TraditionVocabulary {
   /// *Hindú / Budista*, *Cristiana*, *Islámica*, *Estoica / Secular*.
   String get traditionName => _row().traditionName;
 
-  /// *Japa Mala*, *Rosario / Cuerda*, *Tasbih / Misbaha*, *Cuerda de Enfoque*.
+  /// *Japa Mala*, *Rosario / Chotki*, *Tasbih / Misbaha*, *Cuerda de Enfoque*.
   String get instrumentName => _row().instrumentName;
 
   /// *Mantra / Sutra*, *Oración / Jaculatoria*, *Dhikr / Dua*, *Máxima*.
@@ -474,7 +474,7 @@ class AppStrings {
 
   String get catalogSubtitle => _t(
     'Instrumentos tradicionales listos para practicar',
-    'Traditional instruments ready to practice',
+    'Traditional instruments ready for practice',
     'Traditionelle Instrumente, bereit zur Praxis',
     'Instruments traditionnels prêts pour la pratique',
     'Strumenti tradizionali pronti per la pratica',
