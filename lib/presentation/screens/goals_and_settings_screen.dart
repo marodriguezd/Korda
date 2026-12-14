@@ -1,12 +1,5 @@
 /// Goals (Sadhana / Novena / Wird / Hábito) + settings + JSON backup/restore.
 ///
-/// Owns five sections:
-/// 1. the *resume session* banner (exact bead index restored from SQLite),
-/// 2. the multi-day / total-count goal tracker,
-/// 3. the create-goal form,
-/// 4. one-click JSON export / import (file + clipboard),
-/// 5. session history and every user-adjustable setting.
-///
 /// Every label comes from `stringsProvider` / `vocabularyProvider`; the handful
 /// of phrases the vocabulary does not cover are provided through [_label] in
 /// every shipped language, so the screen is complete in all of them.

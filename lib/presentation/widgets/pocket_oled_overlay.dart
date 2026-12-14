@@ -51,7 +51,6 @@ class _PocketOledOverlayState extends State<PocketOledOverlay> {
   /// while still reading as absolute black.
   static const double _scrimOpacity = 0.98;
 
-  /// Opacity of the retained counter text.
   static const double _textOpacity = 0.15;
 
   @override

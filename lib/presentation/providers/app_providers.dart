@@ -170,7 +170,6 @@ class SettingsState {
   final bool audioEnabled;
   final bool hapticsEnabled;
 
-  // Text-layer toggles for the reader.
   final bool originalScriptVisible;
   final bool transliterationVisible;
   final bool translationVisible;

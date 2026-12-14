@@ -10,8 +10,9 @@ import 'package:korda/presentation/screens/goals_and_settings_screen.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 
-/// The locales Korda ships copy for. The app itself is hand-localized through
-/// [AppStrings], so no `flutter_localizations` delegate is needed.
+/// The locales Korda ships copy for. App copy is hand-localized through
+/// [AppStrings]; the `flutter_localizations` delegates below localize the
+/// framework's own widgets.
 const List<Locale> _supportedLocales = <Locale>[
   Locale('es', 'ES'),
   Locale('en', 'US'),

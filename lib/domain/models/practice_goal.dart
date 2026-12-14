@@ -1,5 +1,4 @@
 /// Long-form commitments: Sadhana, Novena, Wird, Stoic habit.
-/// Part of the frozen Phase 0 contract layer.
 library;
 
 import 'package:korda/domain/models/tradition_profile.dart';
