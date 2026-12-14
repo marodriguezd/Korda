@@ -1,6 +1,4 @@
 /// A single prayer / mantra / reflection text shown to the practitioner.
-///
-/// Part of the frozen Phase 0 contract layer.
 library;
 
 import 'package:korda/domain/models/tradition_profile.dart';

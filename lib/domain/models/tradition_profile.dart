@@ -1,8 +1,7 @@
 /// Tradition, material, topology and localization primitives for Korda.
 ///
-/// This file is part of the frozen Phase 0 contract layer: every other layer
-/// (data, theme, canvas, sensory, presentation) depends on these types and
-/// must not redefine them.
+/// Every other layer (data, theme, canvas, sensory, presentation) depends
+/// on these types and must not redefine them.
 library;
 
 /// The five contemplative traditions supported by Korda.

@@ -1,7 +1,7 @@
 /// A single position on an instrument's cord.
 ///
-/// Part of the frozen Phase 0 contract layer. `SequenceEngine` traverses these
-/// nodes by [index]; `BeadNode.index` must always equal its list position.
+/// `SequenceEngine` traverses these nodes by [index]; `BeadNode.index` must
+/// always equal its list position.
 library;
 
 import 'package:korda/domain/models/tradition_profile.dart';

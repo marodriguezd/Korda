@@ -29,7 +29,6 @@ abstract class StorageRepository {
   /// catalog on first launch. Safe to call more than once.
   Future<void> initialize();
 
-  /// Closes the database and releases platform resources.
   Future<void> dispose();
 
   // --- Instruments -----------------------------------------------------------

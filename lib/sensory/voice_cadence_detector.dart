@@ -264,7 +264,7 @@ class VoiceCadenceDetector {
   }
 
   /// Swaps in new thresholds and restarts the current run so the new settings
-  /// take effect immediately (this is what the calibration sliders call).
+  /// take effect immediately.
   void updateConfig(VoiceCadenceConfig next) {
     config = next;
     _aboveSince = null;

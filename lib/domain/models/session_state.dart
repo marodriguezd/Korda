@@ -1,5 +1,4 @@
 /// In-flight practice session + immutable completion log.
-/// Part of the frozen Phase 0 contract layer.
 library;
 
 /// The persistable state of one bead-counting session.

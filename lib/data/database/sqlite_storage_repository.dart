@@ -501,8 +501,8 @@ class SqliteStorageRepository implements StorageRepository {
   /// Upserts the single active session row.
   ///
   /// Called on **every** bead transition, so this is one statement against a
-  /// one-row table on a cached connection: no transaction, no query, and no
-  /// `await` before the write. Budget is well under 5 ms.
+  /// one-row table on a cached connection: no transaction, no query.
+  /// Budget is well under 5 ms.
   @override
   Future<void> saveSessionState(SessionState state) async {
     await _ready.insert(tableSessionState, <String, Object?>{

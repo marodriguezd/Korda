@@ -1,14 +1,15 @@
-/// The bilingual (ES + EN) pre-installed Korda catalog.
+/// The pre-installed Korda catalog, in the six shipped languages.
 ///
 /// Everything here is handwritten Dart — no codegen, no external assets, no
 /// network. The catalog is the product's soul: real Devanagari, Arabic, IAST,
-/// Latin and Classical Greek sources with accurate Spanish and English
-/// renderings, plus a contemplative note for every entry.
+/// Latin and Classical Greek sources with accurate renderings in every
+/// shipped language, plus a contemplative note for every entry.
 ///
 /// Cross-checked invariants (asserted by `test/seed_catalog_test.dart`):
 /// * every `InstrumentTemplate.nodes[i].index == i`
 /// * every `BeadNode.prayerContentId` exists in `buildDefaultPrayerContents()`
-/// * every `LocalizedText` carries a non-empty `es` **and** `en` string
+/// * every `LocalizedText` carries a non-empty string in every shipped
+///   language
 library;
 
 import 'package:korda/domain/models/bead_node.dart';

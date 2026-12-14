@@ -42,19 +42,15 @@ enum SequenceEventType {
   /// Nothing moved (empty instrument, or already at a terminal).
   noChange,
 
-  /// Moved forward onto a new node.
   beadAdvanced,
 
-  /// Moved backward onto the previous node.
   beadRetreated,
 
-  /// A full round / pass was completed.
   roundCompleted,
 
   /// The cord was flipped at the head bead (mala practice).
   guruTurnaround,
 
-  /// A linear instrument reached its closing node.
   instrumentCompleted,
 }
 

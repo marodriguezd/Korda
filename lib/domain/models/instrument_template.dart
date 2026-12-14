@@ -1,5 +1,5 @@
 /// An instrument: an ordered sequence of [BeadNode]s plus its presentation
-/// metadata. Part of the frozen Phase 0 contract layer.
+/// metadata.
 library;
 
 import 'package:korda/domain/models/bead_node.dart';

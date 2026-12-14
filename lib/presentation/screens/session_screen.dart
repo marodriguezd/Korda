@@ -28,7 +28,6 @@ import 'package:korda/sensory/voice_cadence_detector.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 
-/// Breakpoint below which the layout stacks vertically.
 const double _kSplitBreakpoint = 900;
 
 /// The full-screen bead counting surface.

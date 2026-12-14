@@ -1,10 +1,8 @@
 /// Korda — offline-first contemplative bead counter.
 ///
-/// Boot order matters:
-/// 1. bind the Flutter engine,
-/// 2. register the SQLite FFI factory on desktop *before* any query,
-/// 3. open + seed the database,
-/// 4. hand the initialised repository to the provider graph.
+/// Boot order matters: the SQLite FFI factory must be registered on desktop
+/// *before* any query, and the repository is opened and seeded before it is
+/// handed to the provider graph.
 library;
 
 import 'package:flutter/material.dart';
