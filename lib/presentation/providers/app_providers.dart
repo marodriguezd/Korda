@@ -756,11 +756,17 @@ final voiceCadenceConfigProvider = Provider<VoiceCadenceConfig>((ref) {
 /// same transition path as a finger tap.
 final voiceCadenceDetectorProvider = Provider<VoiceCadenceDetector>((ref) {
   final detector = VoiceCadenceDetector(
-    config: ref.watch(voiceCadenceConfigProvider),
+    config: ref.read(voiceCadenceConfigProvider),
   );
   detector.onBeadAdvance = () {
     unawaited(ref.read(sessionProvider.notifier).advance());
   };
+  // The detector is created once and never recreated: a sensitivity change
+  // is pushed into the live instance, so a session in progress can never be
+  // left holding a disposed detector while the provider hands out a new one.
+  ref.listen(voiceCadenceConfigProvider, (_, next) {
+    detector.updateConfig(next);
+  });
   ref.onDispose(detector.dispose);
   return detector;
 });

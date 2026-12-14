@@ -157,6 +157,10 @@ class VoiceCadenceDetector {
 
   StreamSubscription<double>? _sourceSubscription;
 
+  /// Generation counter for attach/detach: a bind that resumes after a newer
+  /// attach or detach landed knows it has been superseded and backs out.
+  int _attachEpoch = 0;
+
   VadPhase _phase = VadPhase.idle;
   bool _listening = false;
   int? _aboveSince;
@@ -246,7 +250,8 @@ class VoiceCadenceDetector {
   }
 
   /// Swaps in new thresholds and restarts the current run so the new settings
-  /// take effect immediately.
+  /// take effect immediately. `voiceCadenceDetectorProvider` calls this when
+  /// the sensitivity setting changes; the instance itself is never recreated.
   void updateConfig(VoiceCadenceConfig next) {
     config = next;
     _aboveSince = null;
@@ -264,6 +269,7 @@ class VoiceCadenceDetector {
 
   /// Cancels the attached sample source.
   Future<void> detachSource() async {
+    _attachEpoch++;
     await _sourceSubscription?.cancel();
     _sourceSubscription = null;
   }
@@ -277,7 +283,13 @@ class VoiceCadenceDetector {
   }
 
   Future<void> _bind(DbSampleSource source) async {
-    await detachSource();
+    final epoch = ++_attachEpoch;
+    await _sourceSubscription?.cancel();
+    _sourceSubscription = null;
+    // A newer attach/detach landed while the old subscription was being
+    // cancelled: this bind is superseded, so it must not subscribe — the
+    // stream it would install could never be cancelled again.
+    if (epoch != _attachEpoch) return;
     _sourceSubscription = source().listen(feed);
     if (!_listening) start();
   }

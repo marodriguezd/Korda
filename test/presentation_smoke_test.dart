@@ -84,6 +84,21 @@ void main() {
     storageRepositoryProvider.overrideWithValue(repository),
   ];
 
+  group('voice cadence wiring', () {
+    test('a sensitivity change retunes the same live detector', () async {
+      final container = ProviderContainer(overrides: overrides());
+      addTearDown(container.dispose);
+
+      final detector = container.read(voiceCadenceDetectorProvider);
+      final thresholdBefore = detector.config.dbThreshold;
+
+      await container.read(settingsProvider.notifier).setVadSensitivity(0.95);
+
+      expect(container.read(voiceCadenceDetectorProvider), same(detector));
+      expect(detector.config.dbThreshold, isNot(thresholdBefore));
+    });
+  });
+
   group('HomeShell', () {
     testWidgets('boots, browses the catalog and switches tradition', (
       tester,

@@ -5,6 +5,7 @@
 /// or a microphone.
 library;
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -314,5 +315,104 @@ void main() {
       expect(restored.minSpeechMs, base.minSpeechMs);
       expect(restored.pauseGapMs, base.pauseGapMs);
     });
+
+    test('updateConfig retunes a live detector in place', () {
+      var clock = 0;
+      final advances = <int>[];
+      final detector = VoiceCadenceDetector(
+        config: const VoiceCadenceConfig(
+          dbThreshold: -20,
+          minSpeechMs: 100,
+          pauseGapMs: 100,
+          hangoverMs: 0,
+        ),
+        clock: () => clock,
+        onBeadAdvance: () => advances.add(clock),
+      )..start();
+
+      void feed(double db, int times) {
+        for (var i = 0; i < times; i++) {
+          detector.feed(db);
+          clock += 20;
+        }
+      }
+
+      // -30 dB never crosses the -20 dB threshold: a phrase + gap, no count.
+      feed(-30, 10);
+      feed(-60, 10);
+      expect(advances, isEmpty);
+
+      // The same live instance, retuned: now -30 dB is speech.
+      detector.updateConfig(
+        const VoiceCadenceConfig(
+          dbThreshold: -50,
+          minSpeechMs: 100,
+          pauseGapMs: 100,
+          hangoverMs: 0,
+        ),
+      );
+      feed(-30, 10);
+      feed(-60, 10);
+      expect(advances, hasLength(1));
+      detector.dispose();
+    });
+
+    test(
+      'a second attachSource supersedes the first, leaving no orphan',
+      () async {
+        var tick = 0;
+        final advances = <int>[];
+        final detector = VoiceCadenceDetector(
+          config: const VoiceCadenceConfig(
+            dbThreshold: -50,
+            minSpeechMs: 100,
+            pauseGapMs: 100,
+            hangoverMs: 0,
+          ),
+          // Every clock read advances time, so stream-delivered samples still
+          // move through the state machine deterministically.
+          clock: () => tick += 20,
+          onBeadAdvance: () => advances.add(tick),
+        );
+        // The controllers are deliberately never closed: a
+        // single-subscription controller with buffered events and no
+        // listener never completes its close() future. They are ephemeral
+        // test objects.
+        final first = StreamController<double>();
+        final second = StreamController<double>();
+
+        Future<void> flush() async {
+          for (var i = 0; i < 5; i++) {
+            await Future<void>.delayed(Duration.zero);
+          }
+        }
+
+        detector.attachSource(() => first.stream);
+        detector.attachSource(() => second.stream);
+        await flush();
+        expect(detector.hasSource, isTrue);
+
+        void phrase(StreamController<double> source) {
+          for (var i = 0; i < 10; i++) {
+            source.add(-30);
+          }
+          for (var i = 0; i < 10; i++) {
+            source.add(-60);
+          }
+        }
+
+        // The superseded source must not feed the detector at all.
+        phrase(first);
+        await flush();
+        expect(advances, isEmpty);
+        expect(detector.phase, VadPhase.idle);
+
+        // The live source drives exactly one advance per phrase + gap.
+        phrase(second);
+        await flush();
+        expect(advances, hasLength(1));
+        detector.dispose();
+      },
+    );
   });
 }
