@@ -294,7 +294,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
       body: HardwareInputWrapper(
         onAdvance: () => unawaited(_advance()),
         onRetreat: () => unawaited(_stepBack()),
-        onMuteToggle: (muted) => setState(() => _muted = muted),
+        onMuteToggle: () => unawaited(_toggleMute()),
         onBlackoutToggle: _togglePocket,
         onAutoPacerToggle: () => unawaited(
           ref

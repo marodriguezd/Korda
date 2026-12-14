@@ -924,6 +924,7 @@ class _BackupSection extends ConsumerWidget {
 
   void _refreshAll(WidgetRef ref) {
     ref.invalidate(catalogProvider);
+    ref.invalidate(prayerCatalogProvider);
     ref.invalidate(goalsProvider);
     ref.invalidate(historyProvider);
   }
