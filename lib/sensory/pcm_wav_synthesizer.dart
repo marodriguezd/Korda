@@ -96,14 +96,6 @@ class PcmWavSynthesizer {
     return _uint32(wav, 40) ~/ bytesPerFrame;
   }
 
-  /// Clip duration in milliseconds, derived from the header.
-  static int durationMsOf(Uint8List wav) {
-    if (wav.length < wavHeaderBytes) return 0;
-    final rate = _uint32(wav, 24);
-    if (rate == 0) return 0;
-    return (sampleCountOf(wav) * 1000) ~/ rate;
-  }
-
   // ---------------------------------------------------------------------------
   // One-shot voices
   // ---------------------------------------------------------------------------

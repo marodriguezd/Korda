@@ -20,7 +20,6 @@ class TextLayerReader extends ConsumerWidget {
     super.key,
     this.content,
     this.sectionTitle,
-    this.showToggles = true,
     this.compact = false,
   });
 
@@ -29,9 +28,6 @@ class TextLayerReader extends ConsumerWidget {
 
   /// e.g. *Misterio 3 · Dolorosos*, *Fase 2 · Alhamdulillah*, *Bhava*.
   final LocalizedText? sectionTitle;
-
-  /// Hides the chip row for the collapsed mobile card.
-  final bool showToggles;
 
   /// Tightens spacing for the mobile/compact layout.
   final bool compact;
@@ -199,21 +195,19 @@ class TextLayerReader extends ConsumerWidget {
       );
     }
 
-    if (showToggles) {
-      children.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: _LayerChips(
-            settings: settings,
-            strings: strings,
-            onToggle: (layer) =>
-                ref.read(settingsProvider.notifier).toggleLayer(layer),
-            onFontScale: (value) =>
-                ref.read(settingsProvider.notifier).setFontScale(value),
-          ),
+    children.add(
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: _LayerChips(
+          settings: settings,
+          strings: strings,
+          onToggle: (layer) =>
+              ref.read(settingsProvider.notifier).toggleLayer(layer),
+          onFontScale: (value) =>
+              ref.read(settingsProvider.notifier).setFontScale(value),
         ),
-      );
-    }
+      ),
+    );
 
     return _Frame(compact: compact, children: children);
   }

@@ -183,8 +183,6 @@ class LocalizedText {
     });
   }
 
-  factory LocalizedText.fromJson(Map<dynamic, dynamic>? json) =>
-      LocalizedText.fromMap(json);
   const LocalizedText(this.values) : _shared = null;
 
   /// Every language identical — useful for proper nouns, mantras and Latin.
@@ -242,23 +240,6 @@ class LocalizedText {
   bool get isEmpty => _effective.values.every((value) => value.isEmpty);
   bool get isNotEmpty => !isEmpty;
 
-  LocalizedText copyWith({
-    String? es,
-    String? en,
-    String? de,
-    String? fr,
-    String? it,
-    String? zh,
-  }) => LocalizedText(<String, String>{
-    ..._effective,
-    LanguageCode.spanish: ?es,
-    LanguageCode.english: ?en,
-    LanguageCode.german: ?de,
-    LanguageCode.french: ?fr,
-    LanguageCode.italian: ?it,
-    LanguageCode.chinese: ?zh,
-  });
-
   /// Returns a copy with [languageCode]'s rendering replaced.
   LocalizedText withValue(String languageCode, String value) =>
       LocalizedText(<String, String>{
@@ -289,41 +270,4 @@ class LocalizedText {
   int get hashCode => Object.hashAll(
     LanguageCode.targetSet.map((code) => _effective[code] ?? ''),
   );
-}
-
-/// Describes one tradition: how it is named, what it counts and how it looks.
-class TraditionProfile {
-  factory TraditionProfile.fromMap(Map<dynamic, dynamic> map) =>
-      TraditionProfile(
-        tradition: TraditionType.fromId(map['tradition']),
-        name: LocalizedText.fromMap(map['name'] as Map<dynamic, dynamic>?),
-        defaultMaterial: BeadMaterial.fromId(map['defaultMaterial']),
-        supportsReverseOnLoop: map['supportsReverseOnLoop'] == true,
-      );
-
-  factory TraditionProfile.fromJson(Map<dynamic, dynamic> json) =>
-      TraditionProfile.fromMap(json);
-  const TraditionProfile({
-    required this.tradition,
-    required this.name,
-    required this.defaultMaterial,
-    this.supportsReverseOnLoop = false,
-  });
-
-  final TraditionType tradition;
-  final LocalizedText name;
-  final BeadMaterial defaultMaterial;
-
-  /// True when the tradition's canonical practice turns the cord around at the
-  /// head bead instead of crossing it (japa mala).
-  final bool supportsReverseOnLoop;
-
-  Map<String, dynamic> toMap() => <String, dynamic>{
-    'tradition': tradition.id,
-    'name': name.toMap(),
-    'defaultMaterial': defaultMaterial.id,
-    'supportsReverseOnLoop': supportsReverseOnLoop,
-  };
-
-  Map<String, dynamic> toJson() => toMap();
 }

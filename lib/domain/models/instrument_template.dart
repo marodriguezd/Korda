@@ -34,8 +34,6 @@ class InstrumentTemplate {
     ).reindexed();
   }
 
-  factory InstrumentTemplate.fromJson(Map<dynamic, dynamic> json) =>
-      InstrumentTemplate.fromMap(json);
   const InstrumentTemplate({
     required this.id,
     required this.name,
@@ -105,15 +103,6 @@ class InstrumentTemplate {
   BeadNode? nodeAt(int index) {
     if (index < 0 || index >= nodes.length) return null;
     return nodes[index];
-  }
-
-  /// Indices of all nodes matching [type].
-  List<int> indicesOfType(BeadNodeType type) {
-    final result = <int>[];
-    for (final node in nodes) {
-      if (node.nodeType == type) result.add(node.index);
-    }
-    return result;
   }
 
   /// Returns an empty list when the instrument is internally consistent,

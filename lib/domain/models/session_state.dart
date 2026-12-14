@@ -22,8 +22,6 @@ class SessionState {
     );
   }
 
-  factory SessionState.fromJson(Map<dynamic, dynamic> json) =>
-      SessionState.fromMap(json);
   SessionState({
     required this.instrumentId,
     this.currentNodeIndex = 0,
@@ -129,8 +127,6 @@ class CompletionLog {
     );
   }
 
-  factory CompletionLog.fromJson(Map<dynamic, dynamic> json) =>
-      CompletionLog.fromMap(json);
   const CompletionLog({
     required this.id,
     required this.instrumentId,

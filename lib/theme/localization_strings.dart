@@ -393,16 +393,6 @@ class TraditionVocabulary {
 
   /// *Ronda* / *Round*.
   String get roundName => _row().roundName;
-
-  /// `sesión de japa` style label used by the session header.
-  String get practiceLabel => switch (LanguageCode.normalize(languageCode)) {
-    LanguageCode.spanish => 'Sesión de $instrumentName',
-    LanguageCode.german => '$instrumentName-Sitzung',
-    LanguageCode.french => 'Séance de $instrumentName',
-    LanguageCode.italian => 'Sessione di $instrumentName',
-    LanguageCode.chinese => '$instrumentName练习',
-    _ => '$instrumentName session',
-  };
 }
 
 /// All fixed UI copy in every shipped language, plus tradition vocabulary

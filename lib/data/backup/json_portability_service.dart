@@ -39,8 +39,6 @@ class KordaBackupBundle {
     );
   }
 
-  factory KordaBackupBundle.fromJson(String raw) =>
-      KordaBackupBundle.fromMap(JsonPortabilityService.decodeRoot(raw));
   const KordaBackupBundle({
     required this.schemaVersion,
     required this.exportedAt,
@@ -172,11 +170,7 @@ class JsonPortabilityService {
   /// Bump only for breaking changes; older documents stay importable.
   static const int schemaVersion = 1;
 
-  static const String fileExtension = 'korda.json';
-
   static const String defaultFileName = 'korda-backup.korda.json';
-
-  static const String mimeDescription = 'Korda JSON backup';
 
   final StorageRepository repository;
 

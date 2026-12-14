@@ -79,8 +79,6 @@ class BeadNode {
     );
   }
 
-  factory BeadNode.fromJson(Map<dynamic, dynamic> json) =>
-      BeadNode.fromMap(json);
   const BeadNode({
     required this.index,
     required this.id,
@@ -117,8 +115,6 @@ class BeadNode {
   /// Which section/decade/phase this node belongs to (0-based).
   final int subSectionIndex;
 
-  bool get isHead => nodeType == BeadNodeType.headTerminal;
-  bool get isDivider => nodeType == BeadNodeType.majorDivider;
   bool get isCountable => nodeType.isCountable;
 
   BeadNode copyWith({

@@ -19,8 +19,6 @@ class PracticeGoal {
     note: LocalizedText.fromMap(map['note'] as Map<dynamic, dynamic>?),
   );
 
-  factory PracticeGoal.fromJson(Map<dynamic, dynamic> json) =>
-      PracticeGoal.fromMap(json);
   const PracticeGoal({
     required this.id,
     required this.title,
@@ -83,16 +81,6 @@ class PracticeGoal {
     return beadTargetMet &&
         dayTargetMet &&
         (targetTotalBeads > 0 || targetDays > 0);
-  }
-
-  int get remainingBeads {
-    final left = targetTotalBeads - accumulatedBeads;
-    return left < 0 ? 0 : left;
-  }
-
-  int get remainingDays {
-    final left = targetDays - completedDays;
-    return left < 0 ? 0 : left;
   }
 
   bool get isCountBased => targetTotalBeads > 0;
