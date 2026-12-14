@@ -769,6 +769,7 @@ class _CustomInstrumentBuilderState
       await ref
           .read(storageRepositoryProvider)
           .savePrayerContents(draft.prayers);
+      ref.invalidate(prayerCatalogProvider);
       await ref.read(catalogProvider.notifier).save(draft.template);
       messenger?.showSnackBar(
         SnackBar(

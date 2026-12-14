@@ -9,7 +9,7 @@
 /// |----------------------------------------------|-------------------------|
 /// | `Space`, `ArrowDown`, `PageDown`, `Enter`     | `onAdvance`             |
 /// | `Backspace`, `ArrowUp`, `PageUp`              | `onRetreat`             |
-/// | `M`                                           | `onMuteToggle(!muted)`  |
+/// | `M`                                           | `onMuteToggle`          |
 /// | `B`                                           | `onBlackoutToggle`      |
 /// | `T`                                           | `onAutoPacerToggle`     |
 /// | Mouse wheel / trackpad scroll down            | `onAdvance` (debounced) |
@@ -54,8 +54,9 @@ class HardwareInputWrapper extends StatefulWidget {
   /// One bead back.
   final VoidCallback onRetreat;
 
-  /// Receives the **new** muted value every time `M` is pressed.
-  final ValueChanged<bool>? onMuteToggle;
+  /// `M` — toggles mute. The wrapper keeps no mute state of its own; the
+  /// owner (and its audio service) is the single source of truth.
+  final VoidCallback? onMuteToggle;
 
   /// `B` — toggles the pocket / OLED blackout overlay.
   final VoidCallback? onBlackoutToggle;
@@ -112,7 +113,6 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
 
   int _lastWheelMs = -10000;
   double _dragDeltaY = 0;
-  bool _muted = false;
 
   @override
   void dispose() {
@@ -136,8 +136,7 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyM) {
-      _muted = !_muted;
-      widget.onMuteToggle?.call(_muted);
+      widget.onMuteToggle?.call();
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyB) {
