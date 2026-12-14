@@ -13,6 +13,7 @@ import 'package:korda/data/backup/json_portability_service.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 import 'package:korda/domain/models/bead_node.dart';
+import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/session_state.dart';
@@ -491,6 +492,210 @@ void main() {
     test('dispose is safe to call twice', () async {
       await repository.dispose();
       await repository.dispose();
+    });
+  });
+
+  group('startup data cluster (audit 2026-12-14)', () {
+    Future<SqliteStorageRepository> boot(
+      String path, {
+      List<InstrumentTemplate>? seedInstruments,
+      List<PrayerContent>? seedContents,
+    }) async {
+      final repo = SqliteStorageRepository(
+        databasePath: path,
+        seedInstruments: seedInstruments,
+        seedPrayerContents: seedContents,
+      );
+      await repo.initialize();
+      addTearDown(repo.dispose);
+      return repo;
+    }
+
+    test('a failed initialize is not cached: the next call retries', () async {
+      final dir = Directory.systemTemp.createTempSync('korda_retry_test');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      // A regular file where the database's parent directory must be:
+      // opening the database fails deterministically.
+      final blocker = File(p.join(dir.path, 'blocker'))..createSync();
+      final path = p.join(blocker.path, 'korda.db');
+      final repo = SqliteStorageRepository(databasePath: path);
+      addTearDown(repo.dispose);
+
+      await expectLater(repo.initialize(), throwsA(anything));
+
+      blocker.deleteSync();
+      Directory(blocker.path).createSync();
+      await repo.initialize();
+      final instruments = await repo.loadInstruments();
+      expect(instruments, hasLength(kSeedInstrumentIds.length));
+    });
+
+    test('user edits to a seed text survive a reboot', () async {
+      final dir = Directory.systemTemp.createTempSync('korda_edit_test');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      final path = p.join(dir.path, 'korda.db');
+      final seed = buildDefaultPrayerContents().firstWhere(
+        (c) => c.id == 'gayatri_mantra',
+      );
+      final edited = PrayerContent(
+        id: seed.id,
+        title: seed.title.withValue('es', 'Título propio de Miguel'),
+        originalScript: seed.originalScript,
+        transliteration: seed.transliteration,
+        translation: seed.translation,
+        meditationNote: seed.meditationNote,
+        originalScriptLanguage: seed.originalScriptLanguage,
+      );
+
+      final first = await boot(path);
+      await first.savePrayerContents(<PrayerContent>[edited]);
+      await first.dispose();
+
+      final second = await boot(path);
+      final stored = (await second.loadPrayerCatalog())['gayatri_mantra']!;
+      expect(stored.title.es, 'Título propio de Miguel');
+    });
+
+    test('a newly shipped language fills in without touching edits', () async {
+      final dir = Directory.systemTemp.createTempSync('korda_fill_test');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      final path = p.join(dir.path, 'korda.db');
+      const v1 = PrayerContent(
+        id: 'fill_probe',
+        title: LocalizedText(<String, String>{'es': 'Uno', 'en': 'One'}),
+      );
+      const v2 = PrayerContent(
+        id: 'fill_probe',
+        title: LocalizedText(<String, String>{
+          'es': 'Uno',
+          'en': 'One',
+          'de': 'Eins',
+        }),
+      );
+
+      final first = await boot(path, seedContents: const <PrayerContent>[v1]);
+      await first.savePrayerContents(<PrayerContent>[
+        PrayerContent(
+          id: 'fill_probe',
+          title: v1.title.withValue('es', 'Uno editado'),
+        ),
+      ]);
+      await first.dispose();
+
+      final second = await boot(path, seedContents: const <PrayerContent>[v2]);
+      final stored = (await second.loadPrayerCatalog())['fill_probe']!;
+      expect(stored.title.de, 'Eins');
+      expect(stored.title.es, 'Uno editado');
+    });
+
+    test('a stale Rosary is re-pointed at the current mystery set', () async {
+      final dir = Directory.systemTemp.createTempSync('korda_rosary_test');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      final path = p.join(dir.path, 'korda.db');
+      final today = mysterySetForWeekday(DateTime.now().weekday);
+      final stale = RosaryMysterySet.values.firstWhere((s) => s != today);
+      final staleSeeds = <InstrumentTemplate>[
+        for (final t in buildDefaultInstrumentTemplates())
+          if (t.id == kRosaryInstrumentId)
+            buildRosary(mysterySet: stale)
+          else
+            t,
+      ];
+
+      final first = await boot(path, seedInstruments: staleSeeds);
+      final installed = await first.loadInstrument(kRosaryInstrumentId);
+      expect(
+        installed!.nodes
+            .where((n) => n.nodeType == BeadNodeType.meditationHeader)
+            .map((n) => n.prayerContentId),
+        contains('mystery_${stale.id}_1'),
+      );
+      await first.dispose();
+
+      final second = await boot(path);
+      final refreshed = await second.loadInstrument(kRosaryInstrumentId);
+      final todays = buildDefaultRosary();
+      expect(
+        refreshed!.nodes
+            .where((n) => n.nodeType == BeadNodeType.meditationHeader)
+            .map((n) => n.prayerContentId),
+        orderedEquals(
+          todays.nodes
+              .where((n) => n.nodeType == BeadNodeType.meditationHeader)
+              .map((n) => n.prayerContentId),
+        ),
+      );
+    });
+
+    test('a user-customized mystery node is left alone', () async {
+      final dir = Directory.systemTemp.createTempSync('korda_rosary2_test');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      final path = p.join(dir.path, 'korda.db');
+      final today = mysterySetForWeekday(DateTime.now().weekday);
+      final stale = RosaryMysterySet.values.firstWhere((s) => s != today);
+      final staleSeeds = <InstrumentTemplate>[
+        for (final t in buildDefaultInstrumentTemplates())
+          if (t.id == kRosaryInstrumentId)
+            buildRosary(mysterySet: stale)
+          else
+            t,
+      ];
+
+      final first = await boot(path, seedInstruments: staleSeeds);
+      final rosary = await first.loadInstrument(kRosaryInstrumentId);
+      final customized = InstrumentTemplate(
+        id: rosary!.id,
+        name: rosary.name,
+        tradition: rosary.tradition,
+        material: rosary.material,
+        topology: rosary.topology,
+        description: rosary.description,
+        nodes: <BeadNode>[
+          for (final node in rosary.nodes)
+            if (node.nodeType == BeadNodeType.meditationHeader &&
+                node.subSectionIndex == 1)
+              BeadNode(
+                index: node.index,
+                id: node.id,
+                nodeType: node.nodeType,
+                prayerContentId: 'ave_maria',
+                sectionTitle: node.sectionTitle,
+                beadNumberInSubSection: node.beadNumberInSubSection,
+                visualRadiusScale: node.visualRadiusScale,
+                subSectionIndex: node.subSectionIndex,
+              )
+            else
+              node,
+        ],
+      );
+      await first.saveInstrument(customized);
+      await first.dispose();
+
+      final second = await boot(path);
+      final stored = await second.loadInstrument(kRosaryInstrumentId);
+      final mysteries = stored!.nodes
+          .where((n) => n.nodeType == BeadNodeType.meditationHeader)
+          .toList();
+      // The customized decade keeps the user's prayer…
+      expect(
+        mysteries.firstWhere((n) => n.subSectionIndex == 1).prayerContentId,
+        'ave_maria',
+      );
+      // …while the untouched canonical decades move to today's set.
+      expect(
+        mysteries.firstWhere((n) => n.subSectionIndex == 2).prayerContentId,
+        'mystery_${today.id}_2',
+      );
     });
   });
 }
