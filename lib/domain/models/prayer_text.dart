@@ -49,8 +49,6 @@ class PrayerContent {
     originalScriptLanguage: ScriptSystem.fromId(map['originalScriptLanguage']),
   );
 
-  factory PrayerContent.fromJson(Map<dynamic, dynamic> json) =>
-      PrayerContent.fromMap(json);
   const PrayerContent({
     required this.id,
     required this.title,
@@ -85,27 +83,6 @@ class PrayerContent {
   bool get hasTransliteration => transliteration.trim().isNotEmpty;
   bool get hasTranslation => translation.isNotEmpty;
   bool get hasMeditationNote => meditationNote.isNotEmpty;
-
-  PrayerContent copyWith({
-    String? id,
-    LocalizedText? title,
-    String? originalScript,
-    String? transliteration,
-    LocalizedText? translation,
-    LocalizedText? meditationNote,
-    ScriptSystem? originalScriptLanguage,
-  }) {
-    return PrayerContent(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      originalScript: originalScript ?? this.originalScript,
-      transliteration: transliteration ?? this.transliteration,
-      translation: translation ?? this.translation,
-      meditationNote: meditationNote ?? this.meditationNote,
-      originalScriptLanguage:
-          originalScriptLanguage ?? this.originalScriptLanguage,
-    );
-  }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'id': id,

@@ -68,29 +68,6 @@ extension RosaryMysterySetX on RosaryMysterySet {
         });
     }
   }
-
-  /// The traditional Latin name of the set.
-  LocalizedText get latinLabel {
-    switch (this) {
-      case RosaryMysterySet.joyful:
-        return const LocalizedText.same('Mysteria Gaudiosa');
-      case RosaryMysterySet.sorrowful:
-        return const LocalizedText.same('Mysteria Dolorosa');
-      case RosaryMysterySet.glorious:
-        return const LocalizedText.same('Mysteria Gloriosa');
-      case RosaryMysterySet.luminous:
-        return const LocalizedText.same('Mysteria Luminosa');
-    }
-  }
-
-  static RosaryMysterySet fromId(Object? id) {
-    final raw = id?.toString();
-    if (raw == null || raw.isEmpty) return RosaryMysterySet.joyful;
-    for (final value in RosaryMysterySet.values) {
-      if (value.name == raw) return value;
-    }
-    return RosaryMysterySet.joyful;
-  }
 }
 
 /// Weekday → mystery set, following the post-2002 universal calendar:

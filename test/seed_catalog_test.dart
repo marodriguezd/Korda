@@ -237,8 +237,8 @@ void main() {
     });
   });
 
-  group('TraditionProfile', () {
-    test('maps every tradition and survives a JSON round-trip', () {
+  group('tradition enums', () {
+    test('fromId maps every id and falls back on nonsense', () {
       for (final tradition in TraditionType.values) {
         expect(TraditionType.fromId(tradition.id), tradition);
       }
@@ -249,16 +249,6 @@ void main() {
         InstrumentTopology.branchedRosary,
       );
       expect(ScriptSystem.fromId('arabic'), ScriptSystem.arabic);
-
-      const profile = TraditionProfile(
-        tradition: TraditionType.islamic,
-        name: LocalizedText({'es': 'Islámico', 'en': 'Islamic'}),
-        defaultMaterial: BeadMaterial.motherOfPearl,
-      );
-      final restored = TraditionProfile.fromMap(profile.toMap());
-      expect(restored.tradition, profile.tradition);
-      expect(restored.name.es, profile.name.es);
-      expect(restored.defaultMaterial, profile.defaultMaterial);
     });
   });
 

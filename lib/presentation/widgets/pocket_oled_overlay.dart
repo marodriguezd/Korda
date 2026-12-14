@@ -21,7 +21,6 @@ class PocketOledOverlay extends StatefulWidget {
     required this.headline,
     required this.onExit,
     required this.child,
-    this.glowColor = const Color(0xFFFFFFFF),
   });
 
   /// When false the overlay is invisible and [child] behaves normally.
@@ -38,9 +37,6 @@ class PocketOledOverlay extends StatefulWidget {
 
   /// The normal session view underneath.
   final Widget child;
-
-  /// Dim accent used for the counter; keep it close to white for OLED sanity.
-  final Color glowColor;
 
   @override
   State<PocketOledOverlay> createState() => _PocketOledOverlayState();

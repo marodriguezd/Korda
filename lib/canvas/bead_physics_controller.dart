@@ -67,7 +67,6 @@ class BeadPhysicsController extends ChangeNotifier {
   double _settleTarget = 0;
   double _arrivalFrom = 0;
   Curve _settleCurve = Curves.easeOutCubic;
-  bool _dragging = false;
   bool _decisionTaken = false;
   bool _disposed = false;
 
@@ -75,18 +74,8 @@ class BeadPhysicsController extends ChangeNotifier {
   /// (positive) or the previous bead (negative).
   double get pull => _pull;
 
-  bool get isDragging => _dragging;
-
-  bool get isAnimating =>
-      _settle.isAnimating || _arrival.isAnimating || _flip.isAnimating;
-
-  /// `0 .. 1` progress of the settle-to-rest animation.
-  double get snapProgress => _settle.value;
-
   /// `0 .. 1` progress of the 180° Sumeru turnaround. Back to `0` when idle.
   double get flipTurns => _flip.value;
-
-  bool get isFlipping => _flip.isAnimating;
 
   /// True when the platform asks for reduced motion.
   bool get reduceMotion => reduceMotionQuery?.call() ?? false;
@@ -102,14 +91,12 @@ class BeadPhysicsController extends ChangeNotifier {
     if (_disposed) return;
     _settle.stop();
     _arrival.stop();
-    _dragging = true;
     _decisionTaken = false;
     notifyListeners();
   }
 
   void update(DragUpdateDetails details) {
     if (_disposed) return;
-    _dragging = true;
     final delta = maxPullPixels <= 0 ? 0.0 : details.delta.dy / maxPullPixels;
     _pull = (_pull + delta).clamp(-1.0, 1.0).toDouble();
     notifyListeners();
@@ -118,7 +105,6 @@ class BeadPhysicsController extends ChangeNotifier {
   /// Settles the cord back to rest and reports what the gesture decided.
   DragDisposition end(DragEndDetails details) {
     if (_disposed) return DragDisposition.none;
-    _dragging = false;
     var decision = DragDisposition.none;
     if (!_decisionTaken && _pull.abs() >= snapThreshold) {
       decision = _pull > 0 ? DragDisposition.advance : DragDisposition.retreat;
@@ -131,7 +117,6 @@ class BeadPhysicsController extends ChangeNotifier {
   /// Abandons the gesture without reporting an outcome.
   void cancel() {
     if (_disposed) return;
-    _dragging = false;
     _settleTo(0);
   }
 

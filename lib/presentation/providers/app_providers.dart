@@ -417,16 +417,6 @@ class CatalogNotifier extends AsyncNotifier<List<InstrumentTemplate>> {
   /// The cached catalog, or an empty list while loading.
   List<InstrumentTemplate> get current => state.valueOrNull ?? const [];
 
-  InstrumentTemplate? byId(String id) {
-    for (final template in current) {
-      if (template.id == id) return template;
-    }
-    return null;
-  }
-
-  List<InstrumentTemplate> forTradition(TraditionType tradition) =>
-      current.where((t) => t.tradition == tradition).toList(growable: false);
-
   Future<void> save(InstrumentTemplate template) async {
     await ref.read(storageRepositoryProvider).saveInstrument(template);
     ref.invalidateSelf();
@@ -449,16 +439,6 @@ final catalogProvider =
 final prayerCatalogProvider = FutureProvider<Map<String, PrayerContent>>(
   (ref) => ref.watch(storageRepositoryProvider).loadPrayerCatalog(),
 );
-
-/// Convenience lookup for the currently displayed node's text.
-final prayerContentProvider = Provider.family<PrayerContent?, String>((
-  ref,
-  prayerContentId,
-) {
-  final catalog = ref.watch(prayerCatalogProvider).valueOrNull;
-  if (catalog == null) return null;
-  return catalog[prayerContentId];
-});
 
 // -----------------------------------------------------------------------------
 // Session
@@ -625,12 +605,6 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
     ref.invalidate(historyProvider);
   }
 
-  /// Forgets the session without logging it.
-  Future<void> discard() async {
-    await ref.read(storageRepositoryProvider).clearSessionState();
-    state = null;
-  }
-
   // --- Reactions -------------------------------------------------------------
 
   Future<void> _playFeedback(SequenceTransition transition) async {
@@ -726,10 +700,6 @@ class GoalsNotifier extends AsyncNotifier<List<PracticeGoal>> {
     }
     return null;
   }
-
-  /// Only the goals that are still open.
-  List<PracticeGoal> get active =>
-      current.where((g) => !g.isComplete).toList(growable: false);
 
   Future<void> save(PracticeGoal goal) async {
     await ref.read(storageRepositoryProvider).saveGoal(goal);

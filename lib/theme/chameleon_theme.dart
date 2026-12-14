@@ -733,27 +733,6 @@ Color _readableOn(Color color) {
   return luminance > 0.45 ? const Color(0xFF121212) : const Color(0xFFF7F7F7);
 }
 
-/// Convenience statics so the presentation layer can call
-/// `ChameleonTheme.localeFor(...)` / `ChameleonTheme.build(...)`.
-abstract final class ChameleonTheme {
-  static Locale localeFor(String languageCode) => kordaLocaleFor(languageCode);
-
-  static ThemeData build({
-    required TraditionType tradition,
-    required String languageCode,
-    Brightness brightness = Brightness.dark,
-  }) => buildKordaTheme(
-    tradition: tradition,
-    languageCode: languageCode,
-    brightness: brightness,
-  );
-
-  static ChameleonProfile profileFor(
-    TraditionType tradition,
-    Brightness brightness,
-  ) => chameleonProfileFor(tradition, brightness);
-}
-
 /// `context.chameleon` / `context.activeTradition` / `context.isDarkMode`.
 extension ChameleonThemeX on BuildContext {
   /// The active tradition palette, falling back to the japa-mala palette when

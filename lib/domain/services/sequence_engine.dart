@@ -129,10 +129,6 @@ class SequenceTransition {
   final LoopCompletedEvent? loopCompletedEvent;
   final GuruTurnaroundEvent? guruTurnaroundEvent;
 
-  bool get didMove =>
-      events.contains(SequenceEventType.beadAdvanced) ||
-      events.contains(SequenceEventType.beadRetreated);
-
   bool get didAdvance => events.contains(SequenceEventType.beadAdvanced);
   bool get didRetreat => events.contains(SequenceEventType.beadRetreated);
   bool get isRoundBoundary => events.contains(SequenceEventType.roundCompleted);

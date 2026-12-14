@@ -49,8 +49,6 @@ class VoiceCadenceConfig {
     );
   }
 
-  factory VoiceCadenceConfig.fromJson(Map<dynamic, dynamic> json) =>
-      VoiceCadenceConfig.fromMap(json);
   const VoiceCadenceConfig({
     this.dbThreshold = -38.0,
     this.minSpeechMs = 320,
@@ -161,7 +159,6 @@ class VoiceCadenceDetector {
 
   VadPhase _phase = VadPhase.idle;
   bool _listening = false;
-  double _currentDb = silenceFloorDb;
   int? _aboveSince;
   int? _belowSince;
   int _hangoverUntil = 0;
@@ -173,14 +170,8 @@ class VoiceCadenceDetector {
   /// True between [start] and [stop].
   bool get isListening => _listening;
 
-  /// Most recent RMS dB value, already normalized.
-  double get currentDb => _currentDb;
-
   /// How many bead advances this detector has fired since the last [reset].
   int get detectionsThisSession => _detectionsThisSession;
-
-  /// Broadcast stream of phase changes, for waveform / meter UIs.
-  Stream<VadPhase> get phaseStream => _phaseController.stream;
 
   /// True when a pluggable sample source is currently attached.
   bool get hasSource => _sourceSubscription != null;
@@ -207,7 +198,6 @@ class VoiceCadenceDetector {
   void reset() {
     stop();
     _detectionsThisSession = 0;
-    _currentDb = silenceFloorDb;
   }
 
   /// Feeds one RMS decibel sample through the state machine.
@@ -216,7 +206,6 @@ class VoiceCadenceDetector {
   /// test can drive a whole recitation with a scripted clock.
   void feed(double db) {
     final sample = _normalize(db);
-    _currentDb = sample;
     if (!_listening) return;
 
     final now = _nowMs();
@@ -254,13 +243,6 @@ class VoiceCadenceDetector {
     _aboveSince = null;
     _belowSince = null;
     _setPhase(VadPhase.idle);
-  }
-
-  /// Feeds a finite buffer of samples (used by the simulator and by tests).
-  void feedBuffer(List<double> dbSamples) {
-    for (final sample in dbSamples) {
-      feed(sample);
-    }
   }
 
   /// Swaps in new thresholds and restarts the current run so the new settings
@@ -387,7 +369,7 @@ class CadenceSimulator {
     }
   }
 
-  /// Exactly [cycles] phrase + breath cycles as a finite list, for `feedBuffer`.
+  /// Exactly [cycles] phrase + breath cycles as a finite list, for tests.
   List<double> burst({int cycles = 3}) {
     final random = Random(seed);
     final samples = <double>[];
