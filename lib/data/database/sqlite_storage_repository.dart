@@ -77,7 +77,14 @@ class SqliteStorageRepository implements StorageRepository {
   Future<void> initialize() async {
     if (_db != null) return;
     _opening ??= _openAndSeed();
-    _db = await _opening;
+    try {
+      _db = await _opening;
+    } on Object {
+      // Do not cache a failed open for the life of the process: the next
+      // call retries instead of re-awaiting the same failed future.
+      _opening = null;
+      rethrow;
+    }
   }
 
   @override
@@ -289,53 +296,205 @@ class SqliteStorageRepository implements StorageRepository {
       await _writeInstrument(db, template);
     }
 
+    await _refreshDynamicSeedRosary(db, instruments);
     await _refreshSeedI18n(db, contents, instruments);
   }
 
-  /// Seed content is canonical and app-owned: when a new language ships,
-  /// existing installs pick it up by refreshing the seed rows' i18n maps
-  /// from the bundled catalog on every boot. User-created rows (different
-  /// ids) are never touched.
+  /// The Rosary seed is built for the weekday — its five meditation
+  /// headers announce the day's mystery set — so a row installed on
+  /// Monday would otherwise stay Monday's forever, while the catalog
+  /// screen rebuilds the Rosary fresh for today: two sources of truth
+  /// for the same instrument, and a restored session would resume on
+  /// the installation day's mysteries. Re-point the canonical mystery
+  /// nodes at today's set; the node structure is identical for every
+  /// set, so a saved session cursor stays valid. A node whose prayer id
+  /// is not one of the canonical mystery ids was customized by the
+  /// user and is left exactly as it is.
+  Future<void> _refreshDynamicSeedRosary(
+    sqflite.Database db,
+    List<InstrumentTemplate> instruments,
+  ) async {
+    InstrumentTemplate? fresh;
+    for (final template in instruments) {
+      if (template.id == kRosaryInstrumentId) fresh = template;
+    }
+    if (fresh == null) return;
+    final freshMysteries = <int, BeadNode>{
+      for (final node in fresh.nodes)
+        if (node.nodeType == BeadNodeType.meditationHeader) node.index: node,
+    };
+    if (freshMysteries.isEmpty) return;
+    final canonicalMysteryIds = <String>{
+      for (final set in RosaryMysterySet.values)
+        for (var decade = 1; decade <= 5; decade++) 'mystery_${set.id}_$decade',
+    };
+    final rows = await db.query(
+      tableBeadNodes,
+      columns: const <String>['node_index', 'prayer_content_id'],
+      where: 'instrument_id = ?',
+      whereArgs: <Object?>[kRosaryInstrumentId],
+    );
+    final batch = db.batch();
+    var writes = 0;
+    for (final row in rows) {
+      final index = (row['node_index'] as num?)?.toInt();
+      final target = index == null ? null : freshMysteries[index];
+      if (target == null) continue;
+      final storedPrayer = row['prayer_content_id']?.toString() ?? '';
+      if (storedPrayer == target.prayerContentId) continue;
+      if (!canonicalMysteryIds.contains(storedPrayer)) continue;
+      final values = _nodeToRow(kRosaryInstrumentId, target);
+      batch.update(
+        tableBeadNodes,
+        <String, Object?>{
+          'prayer_content_id': values['prayer_content_id'],
+          'section_title_es': values['section_title_es'],
+          'section_title_en': values['section_title_en'],
+          'section_title_i18n': values['section_title_i18n'],
+        },
+        where: 'instrument_id = ? AND node_index = ?',
+        whereArgs: <Object?>[kRosaryInstrumentId, index],
+      );
+      writes++;
+    }
+    if (writes > 0) {
+      await batch.commit(noResult: true);
+    }
+  }
+
+  /// Seed rows are app-owned, but their texts become user data once
+  /// installed: a backup import can carry the user's own edits to a seed
+  /// text, and overwriting the i18n maps on the next boot would silently
+  /// revert them. The refresh therefore only FILLS languages the stored
+  /// map does not carry yet — that is how a newly shipped language
+  /// reaches existing installs — and never replaces a stored rendering.
+  /// Changed rows are written in a single batch; a boot with nothing
+  /// new writes nothing (the previous implementation issued an UPDATE
+  /// per row per boot, over a thousand statements).
   Future<void> _refreshSeedI18n(
     sqflite.Database db,
     List<PrayerContent> contents,
     List<InstrumentTemplate> instruments,
   ) async {
+    final batch = db.batch();
+    var writes = 0;
+
+    final contentRows = await db.query(tablePrayerContents);
+    final contentById = <String, Map<String, Object?>>{
+      for (final row in contentRows) row['id']?.toString() ?? '': row,
+    };
     for (final content in contents) {
-      await db.update(
-        tablePrayerContents,
-        <String, Object?>{
-          'title_i18n': jsonEncode(content.title.toMap()),
-          'translation_i18n': jsonEncode(content.translation.toMap()),
-          'meditation_note_i18n': jsonEncode(content.meditationNote.toMap()),
-        },
-        where: 'id = ?',
-        whereArgs: <Object?>[content.id],
+      final row = contentById[content.id];
+      if (row == null) continue;
+      final update = <String, Object?>{};
+      final title = _filledI18nJson(row['title_i18n'], content.title);
+      if (title != null) update['title_i18n'] = title;
+      final translation = _filledI18nJson(
+        row['translation_i18n'],
+        content.translation,
       );
+      if (translation != null) update['translation_i18n'] = translation;
+      final note = _filledI18nJson(
+        row['meditation_note_i18n'],
+        content.meditationNote,
+      );
+      if (note != null) update['meditation_note_i18n'] = note;
+      if (update.isNotEmpty) {
+        writes++;
+        batch.update(
+          tablePrayerContents,
+          update,
+          where: 'id = ?',
+          whereArgs: <Object?>[content.id],
+        );
+      }
     }
+
+    final instrumentRows = await db.query(tableInstruments);
+    final instrumentById = <String, Map<String, Object?>>{
+      for (final row in instrumentRows) row['id']?.toString() ?? '': row,
+    };
     for (final template in instruments) {
-      await db.update(
-        tableInstruments,
-        <String, Object?>{
-          'name_i18n': jsonEncode(template.name.toMap()),
-          'description_i18n': jsonEncode(template.description.toMap()),
-        },
-        where: 'id = ?',
-        whereArgs: <Object?>[template.id],
+      final row = instrumentById[template.id];
+      if (row == null) continue;
+      final update = <String, Object?>{};
+      final name = _filledI18nJson(row['name_i18n'], template.name);
+      if (name != null) update['name_i18n'] = name;
+      final description = _filledI18nJson(
+        row['description_i18n'],
+        template.description,
       );
+      if (description != null) update['description_i18n'] = description;
+      if (update.isNotEmpty) {
+        writes++;
+        batch.update(
+          tableInstruments,
+          update,
+          where: 'id = ?',
+          whereArgs: <Object?>[template.id],
+        );
+      }
+    }
+
+    final nodeRows = await db.query(
+      tableBeadNodes,
+      columns: const <String>[
+        'instrument_id',
+        'node_index',
+        'section_title_i18n',
+      ],
+    );
+    final nodeByKey = <String, Map<String, Object?>>{
+      for (final row in nodeRows)
+        '${row['instrument_id']}|${row['node_index']}': row,
+    };
+    for (final template in instruments) {
       for (final node in template.nodes) {
-        await db.update(
+        final sectionTitle = node.sectionTitle;
+        if (sectionTitle == null) continue;
+        final row = nodeByKey['${template.id}|${node.index}'];
+        if (row == null) continue;
+        final filled = _filledI18nJson(row['section_title_i18n'], sectionTitle);
+        if (filled == null) continue;
+        writes++;
+        batch.update(
           tableBeadNodes,
-          <String, Object?>{
-            'section_title_i18n': node.sectionTitle == null
-                ? null
-                : jsonEncode(node.sectionTitle!.toMap()),
-          },
+          <String, Object?>{'section_title_i18n': filled},
           where: 'instrument_id = ? AND node_index = ?',
           whereArgs: <Object?>[template.id, node.index],
         );
       }
     }
+
+    if (writes > 0) {
+      await batch.commit(noResult: true);
+    }
+  }
+
+  /// Returns the stored i18n JSON with any language [bundled] carries
+  /// that the stored map lacks (or holds empty) filled in, or `null`
+  /// when nothing is missing. Stored renderings are never replaced.
+  static String? _filledI18nJson(Object? storedRaw, LocalizedText bundled) {
+    final stored = <String, dynamic>{};
+    if (storedRaw is String && storedRaw.isNotEmpty && storedRaw != '{}') {
+      try {
+        final decoded = jsonDecode(storedRaw);
+        if (decoded is Map) {
+          stored.addAll(Map<String, dynamic>.from(decoded));
+        }
+      } on Object {
+        // Corrupt JSON: treat as empty; the fill rewrites the column.
+      }
+    }
+    var changed = false;
+    for (final entry in bundled.toMap().entries) {
+      final current = stored[entry.key]?.toString() ?? '';
+      if (current.isEmpty && entry.value.toString().isNotEmpty) {
+        stored[entry.key] = entry.value;
+        changed = true;
+      }
+    }
+    return changed ? jsonEncode(stored) : null;
   }
 
   // --- Instruments -----------------------------------------------------------

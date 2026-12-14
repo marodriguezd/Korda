@@ -93,11 +93,15 @@ RosaryMysterySet mysterySetForWeekday(int weekday) {
   }
 }
 
+/// Id of the one seed whose build depends on the current date: the
+/// Rosary's mystery set rotates by weekday (see [buildDefaultRosary]).
+const String kRosaryInstrumentId = 'rosary_catholic';
+
 /// Stable ids of every shipped instrument, in catalog display order.
 const List<String> kSeedInstrumentIds = <String>[
   'mala_gayatri_108',
   'mala_om_mani_108',
-  'rosary_catholic',
+  kRosaryInstrumentId,
   'chotki_jesus_prayer_100',
   'tasbih_99_fatimah',
   'tasbih_33_loop',
