@@ -18,6 +18,10 @@ dhikr 阶段；斯多葛专注绳循环四个各含五段反思的区块。
 每个都附有自己的 `.sha256`。桌面版二进制未签名，因此 Windows SmartScreen 和
 macOS Gatekeeper 会在首次启动时发出警告。迄今发布的所有版本都标记为预发布版。
 
+## 截图
+
+![计数会话（桌面）](docs/screenshots/desktop-session-counting.png)
+
 ## 从源码构建
 
 需要 Flutter SDK（CI 固定 Flutter 3.47.7；pubspec 要求 Dart ^3.13.5）。

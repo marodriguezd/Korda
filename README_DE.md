@@ -22,6 +22,10 @@ Linux-x64-tar.gz, jedes mit seiner eigenen `.sha256`. Die Desktop-Binärdateien
 sind unsigniert, daher warnen Windows SmartScreen und macOS Gatekeeper beim
 ersten Start. Alle bisherigen Releases sind als Pre-release markiert.
 
+## Screenshots
+
+![Zählsitzung (Desktop)](docs/screenshots/desktop-session-counting.png)
+
 ## Aus dem Quellcode bauen
 
 Erfordert das Flutter-SDK (die CI pinnt Flutter 3.47.7; das Pubspec verlangt

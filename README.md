@@ -21,6 +21,10 @@ tar.gz, each with its own `.sha256`. The desktop binaries are unsigned, so
 Windows SmartScreen and macOS Gatekeeper will warn on first launch. Every
 release so far is marked as a pre-release.
 
+## Screenshots
+
+![Counting session (desktop)](docs/screenshots/desktop-session-counting.png)
+
 ## Build from source
 
 Requires the Flutter SDK (CI pins Flutter 3.47.7; the pubspec requires
