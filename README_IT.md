@@ -21,6 +21,10 @@ Linux x64, ciascuno con il suo `.sha256`. I binari desktop non sono firmati,
 quindi Windows SmartScreen e macOS Gatekeeper avviseranno al primo avvio.
 Tutte le release pubblicate finora sono marcate come pre-release.
 
+## Schermate
+
+![Sessione di conteggio (desktop)](docs/screenshots/desktop-session-counting.png)
+
 ## Compilare dai sorgenti
 
 Richiede l’SDK di Flutter (la CI fissa Flutter 3.47.7; il pubspec richiede
