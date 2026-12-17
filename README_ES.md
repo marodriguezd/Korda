@@ -22,6 +22,10 @@ están firmados, así que Windows SmartScreen y macOS Gatekeeper avisarán en el
 primer arranque. Todas las releases publicadas hasta ahora están marcadas como
 pre-release.
 
+## Capturas de pantalla
+
+![Sesión de conteo (escritorio)](docs/screenshots/desktop-session-counting.png)
+
 ## Compilar desde el código
 
 Requiere el SDK de Flutter (la CI fija Flutter 3.47.7; el pubspec exige
