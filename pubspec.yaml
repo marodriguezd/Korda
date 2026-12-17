@@ -2,7 +2,7 @@ name: korda
 description: "Korda - offline-first multiplatform spiritual & contemplative bead counter and prayer/mantra engine."
 publish_to: 'none'
 
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.13.5
@@ -40,5 +40,28 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
 
+  # Build-time only: generates the platform icon sets from tool/icon/.
+  flutter_launcher_icons: ^0.14.4
+
 flutter:
   uses-material-design: true
+
+# App icon — design A, the amber mala on warm charcoal (#1C1917).
+# Masters (SVG + PNG) live in tool/icon/: the app itself bundles no
+# assets by design, these are build-time inputs only. After editing a
+# master, re-render its PNG (see tool/icon/generate_icon.py) and run:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "tool/icon/icon.png"
+  adaptive_icon_background: "#1C1917"
+  adaptive_icon_foreground: "tool/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "tool/icon/icon_monochrome.png"
+  macos:
+    generate: true
+    image_path: "tool/icon/icon.png"
+  windows:
+    generate: true
+    image_path: "tool/icon/icon.png"
+    icon_size: 48
