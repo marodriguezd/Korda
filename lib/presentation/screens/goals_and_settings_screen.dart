@@ -1183,18 +1183,27 @@ class _SettingsSection extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.translate),
                   title: Text(strings.language),
-                  trailing: SegmentedButton<String>(
-                    segments: <ButtonSegment<String>>[
+                ),
+                // The six language names do not fit a ListTile trailing
+                // slot: the SegmentedButton that used to sit there was
+                // squeezed until the title wrapped letter by letter and
+                // the labels broke mid-word ('Españ-ol', 'Deuts-ch') on
+                // phone widths. Chips size to their content and wrap to
+                // a second row instead — the same Wrap idiom the backup
+                // actions in this screen already use.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
                       for (final code in AppStrings.supportedLanguages)
-                        ButtonSegment<String>(
-                          value: code,
+                        ChoiceChip(
                           label: Text(AppStrings.languageLabel(code)),
+                          selected: settings.languageCode == code,
+                          onSelected: (_) => notifier.setLanguage(code),
                         ),
                     ],
-                    selected: <String>{settings.languageCode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (Set<String> selection) =>
-                        notifier.setLanguage(selection.first),
                   ),
                 ),
                 SwitchListTile(
