@@ -360,6 +360,54 @@ void main() {
       },
     );
 
+    testWidgets('language choices stay on one line at phone width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final container = ProviderContainer(overrides: overrides());
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        _host(container, const Scaffold(body: GoalsAndSettingsScreen())),
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.scrollUntilVisible(
+        find.text(AppStrings.languageLabel('de')),
+        300,
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+
+      // Regression pin for the v1.0.1 device-session observation: the
+      // selector used to be a SegmentedButton squeezed into a ListTile
+      // trailing slot, which wrapped the 'Idioma' title letter by
+      // letter and broke labels mid-word ('Españ-ol', 'Deuts-ch').
+      // Every language name must render as a single line, and the
+      // section title must keep a real text width.
+      for (final code in AppStrings.supportedLanguages) {
+        final label = AppStrings.languageLabel(code);
+        final size = tester.getSize(find.text(label));
+        expect(
+          size.height,
+          lessThan(30),
+          reason: '$label wrapped onto more than one line',
+        );
+      }
+      final titleSize = tester.getSize(
+        find.text(const AppStrings('es').language),
+      );
+      expect(titleSize.width, greaterThan(60));
+
+      // And the chips still switch the language.
+      await tester.tap(find.text(AppStrings.languageLabel('de')));
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(container.read(settingsProvider).languageCode, 'de');
+
+      await _unmount(tester);
+    });
+
     // A plain `test`, not `testWidgets`: goal crediting is fire-and-forget off
     // the bead transition, and FakeAsync would never let those real futures run.
     test('crediting a goal advances its accumulator and persists it', () async {
