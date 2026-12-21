@@ -31,20 +31,22 @@ const int previewBeadAdvances = 6;
 
 /// Builds a provider container over a seeded in-memory repository.
 ///
-/// With [sessionActive], a Gayatri session is started and advanced
-/// [previewBeadAdvances] beads before the container is handed over, so the
-/// session screen renders mid-practice instead of at its start state.
-/// With [sessionCompleted], the session is advanced all the way to
-/// completion instead, so the completion banner renders. With [tradition],
-/// the app's tradition is switched away from the hindu-buddhist default —
-/// the catalog renders materially differently per tradition (the Christian
-/// catalog carries the Rosary mystery panel, for instance).
+/// With [sessionActive], a session is started on [instrumentId] and
+/// advanced [previewBeadAdvances] beads before the container is handed
+/// over, so the session screen renders mid-practice instead of at its
+/// start state. With [sessionCompleted], the session is advanced all the
+/// way to completion instead, so the completion banner renders. With
+/// [tradition], the app's tradition is switched away from the
+/// hindu-buddhist default — the catalog renders materially differently
+/// per tradition (the Christian catalog carries the Rosary mystery
+/// panel, for instance).
 ///
 /// The caller owns the returned container and must dispose it.
 Future<ProviderContainer> seedPreviewContainer({
   bool sessionActive = false,
   bool sessionCompleted = false,
   TraditionType? tradition,
+  String instrumentId = previewInstrumentId,
 }) async {
   final repository = InMemoryStorageRepository();
   await repository.initialize();
@@ -64,7 +66,7 @@ Future<ProviderContainer> seedPreviewContainer({
     // Going through the notifier's advance() instead would fire the
     // sensory layer (procedural audio has no platform plugin in the
     // preview/golden environment) for a state the engine computes alone.
-    final mala = findSeedInstrument(previewInstrumentId)!;
+    final mala = findSeedInstrument(instrumentId)!;
     final engine = container.read(sequenceEngineProvider);
     var state = engine.startSession(mala);
     // The Gayatri mala completes at 108 advances; the cap only guards

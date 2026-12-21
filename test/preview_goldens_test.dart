@@ -35,6 +35,7 @@ void main() {
     bool sessionActive = false,
     bool sessionCompleted = false,
     TraditionType? tradition,
+    String instrumentId = previewInstrumentId,
   }) async {
     tester.view.physicalSize = phonePreviewSize;
     tester.view.devicePixelRatio = 1.0;
@@ -44,6 +45,7 @@ void main() {
       sessionActive: sessionActive,
       sessionCompleted: sessionCompleted,
       tradition: tradition,
+      instrumentId: instrumentId,
     );
     addTearDown(container.dispose);
 
@@ -81,11 +83,21 @@ void main() {
     );
   });
 
+  // The two active-session goldens seed the Catholic rosary, not the
+  // Gayatri mala the previewer shows: the Gayatri's Devanagari prayer
+  // block rasterises differently between the local and CI Flutter
+  // engines (a fixed 12.20% / 10.91% pixel diff on exactly these two
+  // renders, identical across runs, while every Latin-script render
+  // matches), which would make the pins churn with the toolchain
+  // instead of with the design. The rosary exercises the same screen,
+  // the same prayer block and the same bead canvas in Latin script.
   testWidgets('golden: session in progress', (tester) async {
     await captureGolden(
       tester,
       app: screenApp(const SessionScreen()),
       sessionActive: true,
+      tradition: TraditionType.christian,
+      instrumentId: 'rosary_catholic',
       golden: 'session_in_progress.png',
     );
   });
@@ -103,6 +115,8 @@ void main() {
       tester,
       app: screenApp(const SessionScreen()),
       sessionCompleted: true,
+      tradition: TraditionType.christian,
+      instrumentId: 'rosary_catholic',
       golden: 'session_completed.png',
     );
   });
