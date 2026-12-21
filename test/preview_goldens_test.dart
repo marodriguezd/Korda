@@ -47,10 +47,17 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    await tester.pumpWidget(app(container));
-    // Fixed pumps, never pumpAndSettle: the session screen carries ambient
-    // animation, and the golden must capture a named moment, not "whenever
-    // things quiet down".
+    // TickerMode off: the session screen runs continuous animations (the
+    // current bead's pulse, the bead physics) whose phase at capture time
+    // depends on sub-frame bootstrap timing and so differs between
+    // machines — the first CI run of this suite diffed 12% on exactly
+    // those two goldens while the five static ones matched. Freezing the
+    // tickers pins the render deterministically everywhere. The previews
+    // in the Widget Previewer keep their motion; goldens pin layout and
+    // paint, not animation phase.
+    await tester.pumpWidget(TickerMode(enabled: false, child: app(container)));
+    // Fixed pumps, never pumpAndSettle: the golden must capture a named
+    // moment, not "whenever things quiet down".
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
