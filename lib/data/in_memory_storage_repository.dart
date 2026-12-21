@@ -1,9 +1,11 @@
-/// A complete in-memory [StorageRepository] for tests.
+/// A complete in-memory [StorageRepository], shared by the tests and the
+/// widget previews (`lib/previews/`).
 ///
 /// Mirrors the SQLite implementation's observable contract — including the
 /// documented `limit <= 0` means "no limit" rule for [loadCompletionLogs] —
-/// without touching a database file, so the provider graph, the JSON codec and
-/// the widgets can all be exercised off-device.
+/// without touching a database file, so the provider graph, the JSON codec,
+/// the widgets and the preview catalogue can all be exercised off-device
+/// with the shipped seed catalog.
 library;
 
 import 'package:korda/data/seeds/default_catalog_seeds.dart';

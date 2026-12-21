@@ -1,0 +1,127 @@
+/// Golden pins for the widget-preview catalogue.
+///
+/// These tests render the exact widgets the `@Preview` catalogue in
+/// `lib/previews/korda_previews.dart` shows — seeded through the same
+/// harness (`lib/previews/preview_harness.dart`) — and pin them as PNGs
+/// under `test/goldens/`. Coverage matches the catalogue: the app shell,
+/// every screen, and every state that changes what a screen renders. A
+/// visual change to a main screen, intended or not, has to walk past this
+/// file: regenerate deliberately with
+/// `flutter test --update-goldens test/preview_goldens_test.dart` and
+/// review the diff like code.
+///
+/// The point of the pair (previews + goldens) is the fleet standard of
+/// 21 Dec 2026: interface prototypes are real renders of the code.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:korda/app.dart';
+import 'package:korda/domain/models/tradition_profile.dart';
+import 'package:korda/presentation/screens/catalog_and_builder_screen.dart';
+import 'package:korda/presentation/screens/goals_and_settings_screen.dart';
+import 'package:korda/presentation/screens/session_screen.dart';
+import 'package:korda/previews/korda_previews.dart';
+import 'package:korda/previews/preview_harness.dart';
+
+void main() {
+  /// Seeds a container and pumps [app] over it at the catalogue's size,
+  /// then captures [golden] from the pumped tree.
+  Future<void> captureGolden(
+    WidgetTester tester, {
+    required Widget Function(ProviderContainer container) app,
+    required String golden,
+    bool sessionActive = false,
+    bool sessionCompleted = false,
+    TraditionType? tradition,
+  }) async {
+    tester.view.physicalSize = phonePreviewSize;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final container = await seedPreviewContainer(
+      sessionActive: sessionActive,
+      sessionCompleted: sessionCompleted,
+      tradition: tradition,
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(app(container));
+    // Fixed pumps, never pumpAndSettle: the session screen carries ambient
+    // animation, and the golden must capture a named moment, not "whenever
+    // things quiet down".
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$golden'),
+    );
+  }
+
+  Widget Function(ProviderContainer) screenApp(Widget screen) =>
+      (container) => KordaPreviewApp(container: container, screen: screen);
+
+  testWidgets('golden: app shell', (tester) async {
+    await captureGolden(
+      tester,
+      app: (container) => UncontrolledProviderScope(
+        container: container,
+        child: const KordaApp(),
+      ),
+      golden: 'app_shell.png',
+    );
+  });
+
+  testWidgets('golden: session in progress', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const SessionScreen()),
+      sessionActive: true,
+      golden: 'session_in_progress.png',
+    );
+  });
+
+  testWidgets('golden: session at rest', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const SessionScreen()),
+      golden: 'session_at_rest.png',
+    );
+  });
+
+  testWidgets('golden: session completed', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const SessionScreen()),
+      sessionCompleted: true,
+      golden: 'session_completed.png',
+    );
+  });
+
+  testWidgets('golden: catalog & builder', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const CatalogAndBuilderScreen()),
+      golden: 'catalog_and_builder.png',
+    );
+  });
+
+  testWidgets('golden: catalog & builder, Christian tradition', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const CatalogAndBuilderScreen()),
+      tradition: TraditionType.christian,
+      golden: 'catalog_christian.png',
+    );
+  });
+
+  testWidgets('golden: goals & settings', (tester) async {
+    await captureGolden(
+      tester,
+      app: screenApp(const GoalsAndSettingsScreen()),
+      golden: 'goals_and_settings.png',
+    );
+  });
+}

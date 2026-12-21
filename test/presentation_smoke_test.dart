@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/app.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
+import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
@@ -27,8 +28,6 @@ import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 import 'package:path/path.dart' as p;
-
-import 'support/in_memory_storage_repository.dart';
 
 /// A minimal host that still provides the Material localization delegates the
 /// real app installs, so a Spanish `locale` never asserts.

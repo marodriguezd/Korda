@@ -500,10 +500,18 @@ class _MetaChip extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 12, color: tint),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontSize: 11),
+          // Flexible, or a long label (the Spanish reverse-on-loop string
+          // is 38 characters) overflows the chip whenever the incoming
+          // width is bounded — large text scales, narrow windows, the
+          // golden tests' wide test font. Ellipsise instead.
+          Flexible(
+            child: Text(
+              label,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(fontSize: 11),
+            ),
           ),
         ],
       ),
