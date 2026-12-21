@@ -25,6 +25,14 @@ El set bajo `skills/` (en la raíz del repo) es parte del proyecto, no un extra 
 
 El set se actualiza revendiendo desde upstream y subiendo la revisión en `skills/PROVENANCE.md`; nunca se edita una skill vendida en sitio. Las adaptaciones locales viven en este fichero o en una skill propia con otro nombre. `skills/**` está excluido del analizador en `analysis_options.yaml`: el set es documentación de trabajo, no código del paquete.
 
+## Previews y goldens
+
+Los prototipos de interfaz son renders reales del código (estándar de flota, 21 dic 2026), nunca imágenes generadas. La infraestructura es la del SDK — `@Preview` de `package:flutter/widget_previews.dart`, sin dependencias nuevas — y el catálogo vive en `lib/previews/`:
+
+- `flutter widget-preview start` sirve el catálogo: el shell real y las tres pantallas en los estados que cambian su render (sesión en reposo, en curso y completada; catálogo en la tradición por defecto y en la cristiana), a 412×915, la talla lógica del A059. Todo renderiza con el tema Camaleón y el catálogo de semillas real, sobre `InMemoryStorageRepository` (en `lib/data/`, compartido con los tests): sin base de datos, sin dispositivo y sin compilar la app.
+- `test/preview_goldens_test.dart` fija esos mismos renders como PNG en `test/goldens/`, sembrando por el mismo harness (`lib/previews/preview_harness.dart`): preview y golden no pueden divergir. Regenerar solo a propósito: `flutter test --update-goldens test/preview_goldens_test.dart`, y revisar el diff de imágenes como código.
+- Pantalla o estado nuevo = entrada nueva en el catálogo y su golden en el mismo cambio. Los diálogos de confirmación no son pantallas y no se catalogan.
+
 ## Solo disciplina (no mecanizable)
 
 - Fusionar una PR y pasar una pre-release a Latest: solo con el OK expreso de Miguel, tras probarla en persona.
