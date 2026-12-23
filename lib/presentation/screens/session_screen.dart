@@ -22,6 +22,7 @@ import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/widgets/pocket_oled_overlay.dart';
+import 'package:korda/presentation/widgets/status_pill.dart';
 import 'package:korda/presentation/widgets/text_layer_reader.dart';
 import 'package:korda/sensory/hardware_input_wrapper.dart';
 import 'package:korda/sensory/voice_cadence_detector.dart';
@@ -512,19 +513,19 @@ class _StatusStrip extends StatelessWidget {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          _Pill(
+          StatusPill(
             icon: state.isReversedDirection
                 ? Icons.swap_vert_circle_outlined
                 : Icons.loop,
             label: strings.roundLabel(state.currentRound),
           ),
-          _Pill(
+          StatusPill(
             icon: Icons.circle_outlined,
             label: strings.beadOfLabel(elapsed, roundLength),
             emphasis: true,
           ),
-          _Pill(icon: Icons.timer_outlined, label: clock),
-          _Pill(
+          StatusPill(icon: Icons.timer_outlined, label: clock),
+          StatusPill(
             icon: Icons.check_circle_outline,
             label: strings.goalProgressLabel(
               state.totalBeadsInSession,
@@ -532,50 +533,7 @@ class _StatusStrip extends StatelessWidget {
             ),
           ),
           if (state.isReversedDirection)
-            const _Pill(icon: Icons.replay, label: '↺'),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, this.emphasis = false});
-
-  final IconData icon;
-  final String label;
-  final bool emphasis;
-
-  @override
-  Widget build(BuildContext context) {
-    final profile = context.chameleon;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: emphasis
-            ? profile.primary.withValues(alpha: 0.16)
-            : profile.surfaceVariant.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: emphasis ? profile.primary : profile.divider,
-          width: 0.7,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            icon,
-            size: 14,
-            color: emphasis ? profile.primary : profile.onSurfaceMuted,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: emphasis ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
+            const StatusPill(icon: Icons.replay, label: '↺'),
         ],
       ),
     );
@@ -647,7 +605,7 @@ class _ControlBar extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 if (settings.voiceCadenceEnabled)
-                  _Pill(icon: Icons.graphic_eq, label: phase.name),
+                  StatusPill(icon: Icons.graphic_eq, label: phase.name),
               ],
             ),
             const SizedBox(height: 6),
