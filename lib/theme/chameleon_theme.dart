@@ -707,6 +707,23 @@ ThemeData buildKordaTheme({
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(shape: clickableShape),
     ),
+    // Shell chrome pinned to the house palette (finesse pass D5): without
+    // these, the app bar and the navigation bar take ColorScheme.fromSeed
+    // tones (surfaceContainer) that sit next to the palette instead of in
+    // it, and drift differently per tradition.
+    appBarTheme: AppBarThemeData(
+      backgroundColor: profile.background,
+      foregroundColor: profile.onSurface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: profile.surface,
+      indicatorColor: profile.primary.withValues(alpha: 0.22),
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+    ),
     sliderTheme: SliderThemeData(
       activeTrackColor: profile.primary,
       inactiveTrackColor: profile.surfaceVariant,
