@@ -57,6 +57,9 @@ void main() {
     // tickers pins the render deterministically everywhere. The previews
     // in the Widget Previewer keep their motion; goldens pin layout and
     // paint, not animation phase.
+    // The seed date is pinned for the same reason (see previewSeedDate):
+    // the Rosary seed rotates its mysteries by weekday, so an unpinned
+    // seed would make the pins depend on the weekday they run.
     await tester.pumpWidget(TickerMode(enabled: false, child: app(container)));
     // Fixed pumps, never pumpAndSettle: the golden must capture a named
     // moment, not "whenever things quiet down".

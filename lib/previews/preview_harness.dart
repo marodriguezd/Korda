@@ -29,6 +29,20 @@ const String previewInstrumentId = 'mala_gayatri_108';
 /// be doing something.
 const int previewBeadAdvances = 6;
 
+/// The fixed date the preview seed catalog is built for.
+///
+/// The shipped Rosary seed rotates its mystery set by weekday
+/// (`buildDefaultRosary()` defaults to today), so an unpinned seed makes
+/// every render that shows the Rosary — the catalog, its mystery panel,
+/// the rosary session — depend on the weekday the render runs. The
+/// golden pins generated on Monday 21 Dec 2026 (joyful mysteries) failed
+/// CI on Wednesday (glorious) with ~4-5 % diffs on exactly those
+/// renders. [seedPreviewContainer] therefore overwrites the Rosary with
+/// the build for this fixed Wednesday (glorious mysteries), and the
+/// pins are weekday-independent from then on. The production seed keeps
+/// rotating; only the preview/golden seed is pinned.
+final DateTime previewSeedDate = DateTime(2026, 12, 23);
+
 /// Builds a provider container over a seeded in-memory repository.
 ///
 /// With [sessionActive], a session is started on [instrumentId] and
@@ -51,6 +65,8 @@ Future<ProviderContainer> seedPreviewContainer({
   final repository = InMemoryStorageRepository();
   await repository.initialize();
   await repository.seedCatalog();
+  // Pin the one date-dependent seed (see [previewSeedDate]).
+  await repository.saveInstrument(buildDefaultRosary(previewSeedDate));
   final container = ProviderContainer(
     overrides: <Override>[
       storageRepositoryProvider.overrideWithValue(repository),
@@ -66,7 +82,10 @@ Future<ProviderContainer> seedPreviewContainer({
     // Going through the notifier's advance() instead would fire the
     // sensory layer (procedural audio has no platform plugin in the
     // preview/golden environment) for a state the engine computes alone.
-    final mala = findSeedInstrument(instrumentId)!;
+    // Read the template back from the repository (not the seed cache),
+    // so a session on the Rosary runs on the date-pinned build above.
+    final templates = await repository.loadInstruments();
+    final mala = templates.firstWhere((t) => t.id == instrumentId);
     final engine = container.read(sequenceEngineProvider);
     var state = engine.startSession(mala);
     // The Gayatri mala completes at 108 advances; the cap only guards
