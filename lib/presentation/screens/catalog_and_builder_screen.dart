@@ -17,6 +17,7 @@ import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
+import 'package:korda/presentation/widgets/status_pill.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 
@@ -440,12 +441,12 @@ class _InstrumentCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: <Widget>[
-                  _MetaChip(
+                  StatusPill(
                     icon: Icons.circle,
                     label: _materialLabel(template.material),
-                    color: palette.base,
+                    iconColor: palette.base,
                   ),
-                  _MetaChip(
+                  StatusPill(
                     icon: template.isCircularLoop
                         ? Icons.loop
                         : Icons.account_tree_outlined,
@@ -453,67 +454,26 @@ class _InstrumentCard extends StatelessWidget {
                         ? strings.topologyCircular
                         : strings.topologyBranched,
                   ),
-                  _MetaChip(
+                  StatusPill(
                     icon: Icons.tag,
                     label: '${template.nodeCount} ${vocabulary.countingUnit}',
                   ),
                   if (template.reverseOnLoop)
-                    _MetaChip(
+                    StatusPill(
                       icon: Icons.swap_vert,
                       label: strings.reverseOnLoop,
                     ),
                   if (template.isCustom)
-                    _MetaChip(
+                    StatusPill(
                       icon: Icons.build_outlined,
                       label: strings.custom,
-                      color: profile.gold,
+                      iconColor: profile.gold,
                     ),
                 ],
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.label, this.color});
-
-  final IconData icon;
-  final String label;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final tint = color ?? context.chameleon.onSurfaceMuted;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: context.chameleon.surfaceVariant.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.chameleon.divider, width: 0.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 12, color: tint),
-          const SizedBox(width: 5),
-          // Flexible, or a long label (the Spanish reverse-on-loop string
-          // is 38 characters) overflows the chip whenever the incoming
-          // width is bounded — large text scales, narrow windows, the
-          // golden tests' wide test font. Ellipsise instead.
-          Flexible(
-            child: Text(
-              label,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(fontSize: 11),
-            ),
-          ),
-        ],
       ),
     );
   }
