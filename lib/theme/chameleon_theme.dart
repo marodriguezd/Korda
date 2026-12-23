@@ -712,7 +712,11 @@ ThemeData buildKordaTheme({
     // tones (surfaceContainer) that sit next to the palette instead of in
     // it, and drift differently per tradition.
     appBarTheme: AppBarThemeData(
-      backgroundColor: profile.background,
+      // Pinned to the tone the bar already rendered with (the scheme's
+      // surface, #2C1A12 on the anchor profile): D5 pins the palette, it
+      // does not redesign the bar. An earlier draft used the page
+      // background here and the session goldens caught the shift.
+      backgroundColor: profile.surface,
       foregroundColor: profile.onSurface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
