@@ -650,6 +650,14 @@ ThemeData buildKordaTheme({
         ),
       );
 
+  // The fleet shape law, Korda edition (finesse pass, 23 Dec 2026):
+  // clickables are squircles, capsules are reserved for unique visual
+  // elements. Buttons (48 dp) get a 14 dp superellipse; chips (~32 dp)
+  // get 12 dp — both well under the capsule threshold of half the height.
+  const clickableShape = RoundedSuperellipseBorder(
+    borderRadius: BorderRadius.all(Radius.circular(14)),
+  );
+
   return base.copyWith(
     textTheme: textTheme,
     scaffoldBackgroundColor: profile.background,
@@ -686,7 +694,18 @@ ThemeData buildKordaTheme({
         letterSpacing: 0.2,
         color: _readableOn(profile.primary),
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: const RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(shape: clickableShape),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(shape: clickableShape),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(shape: clickableShape),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: profile.primary,
