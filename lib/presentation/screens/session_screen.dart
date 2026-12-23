@@ -444,7 +444,6 @@ class _TrackPanel extends StatelessWidget {
           const SizedBox(height: 6),
           LinearProgressIndicator(
             value: roundProgress,
-            minHeight: 3,
             backgroundColor: profile.surfaceVariant,
             color: profile.glow,
           ),

@@ -760,9 +760,6 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                   child: FilledButton.icon(
                     icon: const Icon(Icons.check, size: 18),
                     label: Text(strings.createGoal),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: profile.primary,
-                    ),
                     onPressed: () => _create(catalog),
                   ),
                 ),
@@ -1069,9 +1066,6 @@ class _BackupSection extends ConsumerWidget {
                   FilledButton.icon(
                     icon: const Icon(Icons.restore, size: 18),
                     label: Text(strings.importBackup),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: profile.primary,
-                    ),
                     onPressed: () => _importFromFile(context, ref),
                   ),
                 ],
