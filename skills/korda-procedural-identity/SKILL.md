@@ -41,6 +41,29 @@ Rules when touching it:
    `material-expressive-skill` and this identity disagree, this
    identity wins.
 
+## Surfaces: the matte law
+
+Korda's surfaces are **matte**: flat alpha, zero blur. There is no
+`BackdropFilter` anywhere in the app and there must not be one —
+frosted glass belongs to the fleet's Verdigrís identity, not to this
+one (finesse audit, 23 Dec 2026; ratified by Miguel the same day).
+
+Translucency exists in exactly three places, always as a flat
+`withValues(alpha:)` tint over the house palette:
+
+1. The session control deck — `surface` at 0.6 over the bead canvas,
+   the only surface with moving content beneath it.
+2. Status pills — `surfaceVariant` at 0.5 (primary at 0.16 when
+   emphasised).
+3. The completion banner — `gold` at 0.15.
+
+The pocket-mode OLED overlay is not a fourth case: its near-opaque
+black scrim is a functional blackout, not a surface treatment.
+
+A new surface is opaque by default. A new flat-alpha tint needs the
+same justification these three have, and a blur filter is a design
+error here — it would import another identity's signature.
+
 ## Procedural beads
 
 `lib/canvas/` draws the instrument: `ForegroundBeadPainter` renders
