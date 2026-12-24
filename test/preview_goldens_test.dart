@@ -14,7 +14,6 @@
 /// 21 Dec 2026: interface prototypes are real renders of the code.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/app.dart';
@@ -24,6 +23,7 @@ import 'package:korda/presentation/screens/goals_and_settings_screen.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/previews/korda_previews.dart';
 import 'package:korda/previews/preview_harness.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   /// Seeds a container and pumps [app] over it at the catalogue's size,

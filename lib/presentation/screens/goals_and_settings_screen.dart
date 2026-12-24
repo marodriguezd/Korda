@@ -5,7 +5,6 @@
 /// every shipped language, so the screen is complete in all of them.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/data/backup/json_portability_service.dart';
@@ -17,6 +16,7 @@ import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 

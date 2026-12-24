@@ -11,7 +11,6 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/canvas/bead_physics_controller.dart';
 import 'package:korda/canvas/foreground_bead_painter.dart';
@@ -28,6 +27,7 @@ import 'package:korda/sensory/hardware_input_wrapper.dart';
 import 'package:korda/sensory/voice_cadence_detector.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _kSplitBreakpoint = 900;
 

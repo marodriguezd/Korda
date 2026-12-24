@@ -8,8 +8,8 @@
 /// single implementation instead, at radius 10.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:korda/theme/chameleon_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small, non-interactive lozenge: icon + label on a recessed fill.
 ///

@@ -11,14 +11,13 @@
 /// entry points, so a golden can never drift from the preview it pins.
 library;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/app.dart';
 import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The instrument the active-session preview and golden practise with: the
 /// Gayatri mala, the same seed the smoke tests use.

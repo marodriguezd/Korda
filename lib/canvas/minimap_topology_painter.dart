@@ -8,12 +8,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:korda/canvas/foreground_bead_painter.dart';
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
+import 'package:material_ui/material_ui.dart';
 
 const SequenceEngine _engine = SequenceEngine();
 

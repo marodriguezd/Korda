@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
   # Flutter SDK localizations for the Material/Cupertino chrome. Korda's own
   # copy is hand-authored in `lib/theme/localization_strings.dart`; this is what

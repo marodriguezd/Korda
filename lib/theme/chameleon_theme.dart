@@ -5,8 +5,8 @@
 /// colour is a literal, so `Korda` stays 100% offline and asset-free.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The full visual identity of one tradition in one brightness.
 ///

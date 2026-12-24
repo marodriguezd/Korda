@@ -5,11 +5,11 @@
 /// handed to the provider graph.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/app.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

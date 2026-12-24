@@ -12,10 +12,10 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Flat render palette for the cord. The presentation layer maps the active
 /// `ChameleonProfile` onto this so `lib/canvas/` never imports `lib/theme/`.
