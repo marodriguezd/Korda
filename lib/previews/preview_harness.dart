@@ -40,7 +40,12 @@ const int previewBeadAdvances = 6;
 /// renders. [seedPreviewContainer] therefore overwrites the Rosary with
 /// the build for this fixed Wednesday (glorious mysteries), and the
 /// pins are weekday-independent from then on. The production seed keeps
-/// rotating; only the preview/golden seed is pinned.
+/// rotating; only the preview/golden seed is pinned. The same date also
+/// pins the UI clock (`currentDateProvider`): the catalog screen swaps
+/// the Rosary to today's set at render time and its panel highlights
+/// it — a second, render-time leak of the weekday that the seed pin
+/// alone did not close (the Christian catalog golden failed on a
+/// Thursday with the selector's highlight moved, 2.99 %).
 final DateTime previewSeedDate = DateTime(2026, 12, 23);
 
 /// Builds a provider container over a seeded in-memory repository.
@@ -70,6 +75,9 @@ Future<ProviderContainer> seedPreviewContainer({
   final container = ProviderContainer(
     overrides: <Override>[
       storageRepositoryProvider.overrideWithValue(repository),
+      // Pin "today" as well: the catalog screen reads the clock through
+      // this provider, and its Rosary panel highlights today's set.
+      currentDateProvider.overrideWithValue(previewSeedDate),
     ],
   );
   if (tradition != null) {

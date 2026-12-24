@@ -41,7 +41,12 @@ class _CatalogAndBuilderScreenState
 
   /// The mystery set currently displayed for the Rosary.
   RosaryMysterySet get _effectiveMystery =>
-      _mysteryOverride ?? mysterySetForWeekday(DateTime.now().weekday);
+      _mysteryOverride ??
+      mysterySetForWeekday(ref.read(currentDateProvider).weekday);
+
+  /// Today's mystery set, from the pinned-able clock.
+  RosaryMysterySet get _todayMystery =>
+      mysterySetForWeekday(ref.read(currentDateProvider).weekday);
 
   Future<void> _startSession(InstrumentTemplate template) async {
     final goalId = ref.read(activeGoalProvider)?.id;
@@ -94,6 +99,7 @@ class _CatalogAndBuilderScreenState
         if (settings.tradition == TraditionType.christian)
           _RosaryMysteryPanel(
             selected: _effectiveMystery,
+            today: _todayMystery,
             languageCode: languageCode,
             onChanged: (set) => setState(() => _mysteryOverride = set),
           ),
@@ -256,11 +262,16 @@ class _TraditionSwitcher extends StatelessWidget {
 class _RosaryMysteryPanel extends StatelessWidget {
   const _RosaryMysteryPanel({
     required this.selected,
+    required this.today,
     required this.languageCode,
     required this.onChanged,
   });
 
   final RosaryMysterySet selected;
+
+  /// Today's set, highlighted in the panel; supplied by the screen from
+  /// `currentDateProvider` so previews can pin it.
+  final RosaryMysterySet today;
   final String languageCode;
   final ValueChanged<RosaryMysterySet> onChanged;
 
@@ -277,7 +288,6 @@ class _RosaryMysteryPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings(languageCode);
     final profile = context.chameleon;
-    final today = mysterySetForWeekday(DateTime.now().weekday);
 
     return Card(
       margin: EdgeInsets.zero,
