@@ -1,17 +1,16 @@
 /// The Korda application shell: theme, locale and the three destinations.
 library;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/catalog_and_builder_screen.dart';
 import 'package:korda/presentation/screens/goals_and_settings_screen.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/theme/chameleon_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The locales Korda ships copy for. App copy is hand-localized through
-/// [AppStrings]; the `flutter_localizations` delegates below localize the
+/// [AppStrings]; the `material_ui` delegates below localize the
 /// framework's own widgets.
 const List<Locale> _supportedLocales = <Locale>[
   Locale('es', 'ES'),

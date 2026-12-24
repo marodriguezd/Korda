@@ -14,7 +14,6 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/canvas/foreground_bead_painter.dart';
 import 'package:korda/data/backup/json_portability_service.dart';
@@ -30,6 +29,7 @@ import 'package:korda/sensory/sensory_feedback_service.dart';
 import 'package:korda/sensory/voice_cadence_detector.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 
 // -----------------------------------------------------------------------------
 // Service providers

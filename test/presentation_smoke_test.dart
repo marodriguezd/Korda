@@ -11,8 +11,6 @@ library;
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/app.dart';
@@ -27,6 +25,7 @@ import 'package:korda/presentation/screens/goals_and_settings_screen.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 /// A minimal host that still provides the Material localization delegates the

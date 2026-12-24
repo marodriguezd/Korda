@@ -7,12 +7,12 @@
 /// [settingsProvider] so they persist across sessions.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The layered text reader used by the session screen.
 class TextLayerReader extends ConsumerWidget {

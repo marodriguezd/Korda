@@ -7,7 +7,6 @@
 /// re-themes reactively.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:korda/canvas/foreground_bead_painter.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
@@ -20,6 +19,7 @@ import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/presentation/widgets/status_pill.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The seeded instrument that the weekday selector re-instantiates.
 const String _kRosaryInstrumentId = 'rosary_catholic';

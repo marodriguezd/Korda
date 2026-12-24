@@ -10,7 +10,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wraps [child] and, when [enabled], blacks the screen out for eyes-free use.
 class PocketOledOverlay extends StatefulWidget {

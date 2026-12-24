@@ -6,7 +6,7 @@
 /// [DragDisposition] returned by [BeadPhysicsController.end].
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a finished drag gesture decided the practitioner did.
 enum DragDisposition {
