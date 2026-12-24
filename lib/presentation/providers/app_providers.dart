@@ -49,6 +49,13 @@ final sequenceEngineProvider = Provider<SequenceEngine>(
   (ref) => const SequenceEngine(),
 );
 
+/// "Today" as the UI sees it. A provider, not a direct `DateTime.now()`
+/// call, so previews and golden tests can pin the date (see
+/// `previewSeedDate`): the catalog's Rosary selector defaults to today's
+/// mystery set, and an unpinned clock makes that render depend on the
+/// weekday it happens to run.
+final currentDateProvider = Provider<DateTime>((ref) => DateTime.now());
+
 /// Procedural audio + haptics. Pre-renders its clip bank on first use.
 ///
 /// The player pool is created exactly once: the audio/haptics switches are
