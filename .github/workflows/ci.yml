@@ -35,3 +35,14 @@ jobs:
         run: flutter pub get
       - name: Gauntlet (format + analyze + test)
         run: ./tool/gauntlet.sh
+      # The gauntlet writes timestamped phase lines to gauntlet.log; keep
+      # them on every run, pass or fail, so a red or slow run shows where
+      # it stopped. The phases stay inside the single gauntlet step: the
+      # command executed does not change.
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-log
+          path: gauntlet.log
+          if-no-files-found: ignore
