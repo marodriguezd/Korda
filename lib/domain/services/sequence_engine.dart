@@ -56,55 +56,22 @@ enum SequenceEventType {
 
 /// Emitted whenever a round of a circular instrument closes.
 class LoopCompletedEvent {
-  const LoopCompletedEvent({
-    required this.instrumentId,
-    required this.completedRound,
-    required this.beadsInRound,
-    required this.willReverse,
-  });
+  const LoopCompletedEvent({required this.instrumentId});
 
   final String instrumentId;
 
-  /// The 1-based round that just finished.
-  final int completedRound;
-
-  /// Number of counting beads covered by that round.
-  final int beadsInRound;
-
-  /// True when the engine is about to flip traversal direction.
-  final bool willReverse;
-
   @override
-  String toString() =>
-      'LoopCompletedEvent($instrumentId, round $completedRound, $beadsInRound beads, '
-      'willReverse: $willReverse)';
+  String toString() => 'LoopCompletedEvent($instrumentId)';
 }
 
 /// Emitted on the *Sumeru turnaround* — the 180° flip at the head bead.
 class GuruTurnaroundEvent {
-  const GuruTurnaroundEvent({
-    required this.instrumentId,
-    required this.round,
-    required this.fromNodeIndex,
-    required this.toNodeIndex,
-    required this.nowReversed,
-  });
+  const GuruTurnaroundEvent({required this.instrumentId});
 
   final String instrumentId;
 
-  /// The new (1-based) round that has just begun.
-  final int round;
-
-  final int fromNodeIndex;
-  final int toNodeIndex;
-
-  /// Direction after the flip.
-  final bool nowReversed;
-
   @override
-  String toString() =>
-      'GuruTurnaroundEvent($instrumentId, round $round, '
-      '$fromNodeIndex -> $toNodeIndex, reversed: $nowReversed)';
+  String toString() => 'GuruTurnaroundEvent($instrumentId)';
 }
 
 /// The result of one transition: the new state plus everything the UI, the
@@ -237,37 +204,6 @@ class SequenceEngine {
     );
   }
 
-  /// Infers the event list by diffing two states. Pure and clock-free — handy
-  /// for replaying a restored session from disk.
-  SequenceTransition describe(
-    InstrumentTemplate template,
-    SessionState from,
-    SessionState to,
-  ) {
-    final events = <SequenceEventType>[];
-    if (to.currentRound > from.currentRound) {
-      events.add(SequenceEventType.roundCompleted);
-    }
-    if (to.isReversedDirection != from.isReversedDirection) {
-      events.add(SequenceEventType.guruTurnaround);
-    }
-    if (to.currentNodeIndex > from.currentNodeIndex) {
-      events.add(SequenceEventType.beadAdvanced);
-    } else if (to.currentNodeIndex < from.currentNodeIndex) {
-      events.add(SequenceEventType.beadRetreated);
-    }
-    if (to.isCompleted && !from.isCompleted) {
-      events.add(SequenceEventType.instrumentCompleted);
-    }
-    if (events.isEmpty) events.add(SequenceEventType.noChange);
-    return SequenceTransition(
-      previousState: from,
-      state: to,
-      events: events,
-      node: template.nodeAt(to.currentNodeIndex),
-    );
-  }
-
   // ---------------------------------------------------------------------------
   // Geometry helpers (used by the mini-map and progress read-outs)
   // ---------------------------------------------------------------------------
@@ -380,12 +316,7 @@ class SequenceEngine {
 
       // At the last counting bead: the round closes here.
       final round = current.currentRound + 1;
-      final loopEvent = LoopCompletedEvent(
-        instrumentId: template.id,
-        completedRound: current.currentRound,
-        beadsInRound: roundLength(template),
-        willReverse: template.reverseOnLoop,
-      );
+      final loopEvent = LoopCompletedEvent(instrumentId: template.id);
 
       if (template.reverseOnLoop) {
         final target = (last - 1) < first ? first : last - 1;
@@ -406,13 +337,7 @@ class SequenceEngine {
           ],
           at,
           loopEvent: loopEvent,
-          guruEvent: GuruTurnaroundEvent(
-            instrumentId: template.id,
-            round: round,
-            fromNodeIndex: nodeIndex,
-            toNodeIndex: target,
-            nowReversed: true,
-          ),
+          guruEvent: GuruTurnaroundEvent(instrumentId: template.id),
         );
       }
 
@@ -451,12 +376,7 @@ class SequenceEngine {
     }
 
     final round = current.currentRound + 1;
-    final loopEvent = LoopCompletedEvent(
-      instrumentId: template.id,
-      completedRound: current.currentRound,
-      beadsInRound: roundLength(template),
-      willReverse: template.reverseOnLoop,
-    );
+    final loopEvent = LoopCompletedEvent(instrumentId: template.id);
     final target = (first + 1) > last ? last : first + 1;
     return _moved(
       template,
@@ -475,13 +395,7 @@ class SequenceEngine {
       ],
       at,
       loopEvent: loopEvent,
-      guruEvent: GuruTurnaroundEvent(
-        instrumentId: template.id,
-        round: round,
-        fromNodeIndex: nodeIndex,
-        toNodeIndex: target,
-        nowReversed: false,
-      ),
+      guruEvent: GuruTurnaroundEvent(instrumentId: template.id),
     );
   }
 
@@ -569,13 +483,7 @@ class SequenceEngine {
             SequenceEventType.guruTurnaround,
           ],
           at,
-          guruEvent: GuruTurnaroundEvent(
-            instrumentId: template.id,
-            round: current.currentRound,
-            fromNodeIndex: nodeIndex,
-            toNodeIndex: first,
-            nowReversed: true,
-          ),
+          guruEvent: GuruTurnaroundEvent(instrumentId: template.id),
         );
       }
       if (nodeIndex <= 0) return _noChange(current, template, at);
@@ -609,13 +517,7 @@ class SequenceEngine {
           SequenceEventType.guruTurnaround,
         ],
         at,
-        guruEvent: GuruTurnaroundEvent(
-          instrumentId: template.id,
-          round: current.currentRound,
-          fromNodeIndex: nodeIndex,
-          toNodeIndex: last,
-          nowReversed: false,
-        ),
+        guruEvent: GuruTurnaroundEvent(instrumentId: template.id),
       );
     }
     if (nodeIndex >= last) return _noChange(current, template, at);

@@ -114,9 +114,6 @@ const List<String> kSeedInstrumentIds = <String>[
 // Public catalog API
 // -----------------------------------------------------------------------------
 
-Map<String, PrayerContent>? _prayerIndex;
-Map<String, InstrumentTemplate>? _instrumentIndex;
-
 /// Every seeded prayer / mantra / reflection, keyed by id.
 List<PrayerContent> buildDefaultPrayerContents() => <PrayerContent>[
   ..._hinduBuddhistPrayers(),
@@ -139,22 +136,6 @@ List<InstrumentTemplate> buildDefaultInstrumentTemplates() =>
       _middot13(),
       _shirHaMaalot15(),
     ];
-
-/// Looks up a seeded instrument by id, or `null`.
-InstrumentTemplate? findSeedInstrument(String id) => _instrumentCache()[id];
-
-/// Looks up a seeded prayer content by id, or `null`.
-PrayerContent? findSeedPrayerContent(String id) => _prayerCache()[id];
-
-Map<String, InstrumentTemplate> _instrumentCache() =>
-    _instrumentIndex ??= <String, InstrumentTemplate>{
-      for (final t in buildDefaultInstrumentTemplates()) t.id: t,
-    };
-
-Map<String, PrayerContent> _prayerCache() =>
-    _prayerIndex ??= <String, PrayerContent>{
-      for (final p in buildDefaultPrayerContents()) p.id: p,
-    };
 
 // -----------------------------------------------------------------------------
 // Node helper

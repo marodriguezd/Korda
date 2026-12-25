@@ -17,6 +17,7 @@ import 'package:korda/app.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
 import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
+
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
@@ -27,6 +28,8 @@ import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+
+import 'support/seed_lookup.dart';
 
 /// A minimal host that still provides the Material localization delegates the
 /// real app installs, so a Spanish `locale` never asserts.
@@ -266,7 +269,7 @@ void main() {
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
 
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       await container.read(sessionProvider.notifier).start(template: mala);
       expect(container.read(sessionProvider)!.state.currentNodeIndex, 0);
 
@@ -306,7 +309,7 @@ void main() {
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
 
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       final notifier = container.read(sessionProvider.notifier);
       await notifier.start(template: mala);
       await notifier.advance();
@@ -415,7 +418,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       await container
           .read(sessionProvider.notifier)
           .start(template: mala, goalId: 'goal_test');

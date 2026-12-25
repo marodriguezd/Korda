@@ -3,10 +3,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
+
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
+
+import 'support/seed_lookup.dart';
 
 /// Every string a [LocalizedText] carries in a shipped language, ignoring
 /// empties deliberately left by the seeds (mantras without a devanagari
@@ -27,7 +30,7 @@ void main() {
       expect(kSeedInstrumentIds, hasLength(9));
       expect(instruments.map((t) => t.id).toList(), kSeedInstrumentIds);
       for (final id in kSeedInstrumentIds) {
-        expect(findSeedInstrument(id), isNotNull, reason: 'missing $id');
+        expect(seedInstrumentById(id), isNotNull, reason: 'missing $id');
       }
     });
 
@@ -49,7 +52,7 @@ void main() {
   group('Instrument invariants', () {
     for (final id in kSeedInstrumentIds) {
       test('$id is structurally valid', () {
-        final template = findSeedInstrument(id)!;
+        final template = seedInstrumentById(id)!;
 
         // nodes[i].index == i, and no problems reported.
         expect(template.validate(), isEmpty);

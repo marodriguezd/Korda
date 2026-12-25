@@ -36,9 +36,6 @@ abstract class StorageRepository {
   /// Every persisted instrument (seeded + custom), ordered by tradition then name.
   Future<List<InstrumentTemplate>> loadInstruments();
 
-  /// A single instrument, or `null` when unknown.
-  Future<InstrumentTemplate?> loadInstrument(String id);
-
   /// Upserts [template]. Custom instruments keep `isCustom == true`.
   Future<void> saveInstrument(InstrumentTemplate template);
 

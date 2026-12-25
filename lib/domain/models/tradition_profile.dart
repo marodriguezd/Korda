@@ -240,13 +240,6 @@ class LocalizedText {
   bool get isEmpty => _effective.values.every((value) => value.isEmpty);
   bool get isNotEmpty => !isEmpty;
 
-  /// Returns a copy with [languageCode]'s rendering replaced.
-  LocalizedText withValue(String languageCode, String value) =>
-      LocalizedText(<String, String>{
-        ..._effective,
-        LanguageCode.normalize(languageCode): value,
-      });
-
   Map<String, dynamic> toMap() => <String, dynamic>{..._effective};
 
   @override

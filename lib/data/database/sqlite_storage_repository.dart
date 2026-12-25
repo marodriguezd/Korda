@@ -538,25 +538,6 @@ class SqliteStorageRepository implements StorageRepository {
   }
 
   @override
-  Future<InstrumentTemplate?> loadInstrument(String id) async {
-    final db = _ready;
-    final rows = await db.query(
-      _tableInstruments,
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final nodeRows = await db.query(
-      _tableBeadNodes,
-      where: 'instrument_id = ?',
-      whereArgs: <Object?>[id],
-      orderBy: 'node_index ASC',
-    );
-    return _instrumentFromRow(rows.first, nodeRows);
-  }
-
-  @override
   Future<void> saveInstrument(InstrumentTemplate template) async {
     final problems = template.validate();
     if (problems.isNotEmpty) {

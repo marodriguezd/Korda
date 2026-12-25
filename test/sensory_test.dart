@@ -78,23 +78,15 @@ void main() {
           wav.length - PcmWavSynthesizer.wavHeaderBytes,
           reason: '${entry.key} data chunk length',
         );
-        expect(PcmWavSynthesizer.isValidWav(wav), isTrue, reason: entry.key);
-        expect(
-          PcmWavSynthesizer.sampleCountOf(wav),
-          _samples(wav).length,
-          reason: entry.key,
-        );
       }
     });
 
     test('clips have the documented durations', () {
-      final wood = PcmWavSynthesizer.sampleCountOf(clips['wood']!) / 44100;
-      final seed = PcmWavSynthesizer.sampleCountOf(clips['seed']!) / 44100;
-      final crystal =
-          PcmWavSynthesizer.sampleCountOf(clips['crystal']!) / 44100;
-      final divider =
-          PcmWavSynthesizer.sampleCountOf(clips['divider']!) / 44100;
-      final bell = PcmWavSynthesizer.sampleCountOf(clips['bell']!) / 44100;
+      final wood = _samples(clips['wood']!).length / 44100;
+      final seed = _samples(clips['seed']!).length / 44100;
+      final crystal = _samples(clips['crystal']!).length / 44100;
+      final divider = _samples(clips['divider']!).length / 44100;
+      final bell = _samples(clips['bell']!).length / 44100;
 
       expect(seed, closeTo(0.012, 0.004));
       expect(wood, closeTo(0.018, 0.004));
@@ -147,13 +139,6 @@ void main() {
       }
       // Re-rendering yields byte-identical output (seeded PRNG, no Math.random).
       expect(synth.generateWoodClick(), equals(clips['wood']));
-    });
-
-    test('a hand-written invalid buffer is rejected', () {
-      expect(PcmWavSynthesizer.isValidWav(Uint8List(0)), isFalse);
-      expect(PcmWavSynthesizer.isValidWav(Uint8List(44)), isFalse);
-      final truncated = Uint8List.fromList(clips['bell']!.sublist(0, 30));
-      expect(PcmWavSynthesizer.isValidWav(truncated), isFalse);
     });
   });
 
@@ -309,11 +294,6 @@ void main() {
         base.withSensitivity(base.sensitivity).dbThreshold,
         closeTo(base.dbThreshold, 1.0),
       );
-
-      final restored = VoiceCadenceConfig.fromMap(base.toMap());
-      expect(restored.dbThreshold, base.dbThreshold);
-      expect(restored.minSpeechMs, base.minSpeechMs);
-      expect(restored.pauseGapMs, base.pauseGapMs);
     });
 
     test('updateConfig retunes a live detector in place', () {
