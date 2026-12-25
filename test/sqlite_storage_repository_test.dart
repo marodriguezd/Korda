@@ -22,6 +22,16 @@ import 'package:korda/domain/services/sequence_engine.dart';
 import 'package:korda/domain/services/storage_repository.dart';
 import 'package:path/path.dart' as p;
 
+/// Creates a temporary directory named with [prefix] and registers its
+/// recursive deletion for the end of the current test.
+Directory _tempDir(String prefix) {
+  final dir = Directory.systemTemp.createTempSync(prefix);
+  addTearDown(() {
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  });
+  return dir;
+}
+
 void main() {
   const engine = SequenceEngine();
   final t0 = DateTime(2026, 4, 2, 9, 30);
@@ -30,7 +40,7 @@ void main() {
   late SqliteStorageRepository repository;
 
   setUp(() async {
-    tempDir = Directory.systemTemp.createTempSync('korda_sqlite_test');
+    tempDir = _tempDir('korda_sqlite_test');
     repository = SqliteStorageRepository(
       databasePath: p.join(tempDir.path, 'korda.db'),
     );
@@ -39,9 +49,6 @@ void main() {
 
   tearDown(() async {
     await repository.dispose();
-    if (tempDir.existsSync()) {
-      tempDir.deleteSync(recursive: true);
-    }
   });
 
   group('schema + seeding', () {
@@ -401,12 +408,7 @@ void main() {
         expect(json, contains('"schemaVersion"'));
 
         // Restore into a completely separate database file.
-        final otherDir = Directory.systemTemp.createTempSync(
-          'korda_sqlite_dst',
-        );
-        addTearDown(() {
-          if (otherDir.existsSync()) otherDir.deleteSync(recursive: true);
-        });
+        final otherDir = _tempDir('korda_sqlite_dst');
         final target = SqliteStorageRepository(
           databasePath: p.join(otherDir.path, 'korda.db'),
         );
@@ -472,12 +474,7 @@ void main() {
 
   group('lifecycle', () {
     test('throws a clear StateError when used before initialize()', () async {
-      final freshDir = Directory.systemTemp.createTempSync(
-        'korda_sqlite_uninit',
-      );
-      addTearDown(() {
-        if (freshDir.existsSync()) freshDir.deleteSync(recursive: true);
-      });
+      final freshDir = _tempDir('korda_sqlite_uninit');
       final uninitialised = SqliteStorageRepository(
         databasePath: p.join(freshDir.path, 'korda.db'),
       );
@@ -512,10 +509,7 @@ void main() {
     }
 
     test('a failed initialize is not cached: the next call retries', () async {
-      final dir = Directory.systemTemp.createTempSync('korda_retry_test');
-      addTearDown(() {
-        if (dir.existsSync()) dir.deleteSync(recursive: true);
-      });
+      final dir = _tempDir('korda_retry_test');
       // A regular file where the database's parent directory must be:
       // opening the database fails deterministically.
       final blocker = File(p.join(dir.path, 'blocker'))..createSync();
@@ -533,10 +527,7 @@ void main() {
     });
 
     test('user edits to a seed text survive a reboot', () async {
-      final dir = Directory.systemTemp.createTempSync('korda_edit_test');
-      addTearDown(() {
-        if (dir.existsSync()) dir.deleteSync(recursive: true);
-      });
+      final dir = _tempDir('korda_edit_test');
       final path = p.join(dir.path, 'korda.db');
       final seed = buildDefaultPrayerContents().firstWhere(
         (c) => c.id == 'gayatri_mantra',
@@ -561,10 +552,7 @@ void main() {
     });
 
     test('a newly shipped language fills in without touching edits', () async {
-      final dir = Directory.systemTemp.createTempSync('korda_fill_test');
-      addTearDown(() {
-        if (dir.existsSync()) dir.deleteSync(recursive: true);
-      });
+      final dir = _tempDir('korda_fill_test');
       final path = p.join(dir.path, 'korda.db');
       const v1 = PrayerContent(
         id: 'fill_probe',
@@ -595,10 +583,7 @@ void main() {
     });
 
     test('a stale Rosary is re-pointed at the current mystery set', () async {
-      final dir = Directory.systemTemp.createTempSync('korda_rosary_test');
-      addTearDown(() {
-        if (dir.existsSync()) dir.deleteSync(recursive: true);
-      });
+      final dir = _tempDir('korda_rosary_test');
       final path = p.join(dir.path, 'korda.db');
       final today = mysterySetForWeekday(DateTime.now().weekday);
       final stale = RosaryMysterySet.values.firstWhere((s) => s != today);
@@ -636,10 +621,7 @@ void main() {
     });
 
     test('a user-customized mystery node is left alone', () async {
-      final dir = Directory.systemTemp.createTempSync('korda_rosary2_test');
-      addTearDown(() {
-        if (dir.existsSync()) dir.deleteSync(recursive: true);
-      });
+      final dir = _tempDir('korda_rosary2_test');
       final path = p.join(dir.path, 'korda.db');
       final today = mysterySetForWeekday(DateTime.now().weekday);
       final stale = RosaryMysterySet.values.firstWhere((s) => s != today);
