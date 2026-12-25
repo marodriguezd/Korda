@@ -45,6 +45,14 @@ Widget _host(ProviderContainer container, Widget home) =>
       ),
     );
 
+/// Sizes the test view to [size] at a 1.0 pixel ratio for the current test
+/// and resets the view on teardown.
+void _setView(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
 /// Records goal traffic so the credit path can be observed directly.
 class CountingStorageRepository extends InMemoryStorageRepository {
   int loadGoalCalls = 0;
@@ -101,9 +109,7 @@ void main() {
     testWidgets('boots, browses the catalog and switches tradition', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+      _setView(tester, const Size(1400, 1000));
 
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
@@ -163,9 +169,7 @@ void main() {
     });
 
     testWidgets('all three destinations build', (tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+      _setView(tester, const Size(1400, 1000));
 
       await tester.pumpWidget(
         ProviderScope(overrides: overrides(), child: const KordaApp()),
@@ -257,9 +261,7 @@ void main() {
     testWidgets('advancing a bead updates the cursor and persists it', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+      _setView(tester, const Size(1400, 1000));
 
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
@@ -299,9 +301,7 @@ void main() {
     testWidgets('step back undoes an advance and updates the stored cursor', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+      _setView(tester, const Size(1400, 1000));
 
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
@@ -331,9 +331,7 @@ void main() {
     testWidgets(
       'renders the settings section and honours the language switch',
       (tester) async {
-        tester.view.physicalSize = const Size(1200, 1400);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
+        _setView(tester, const Size(1200, 1400));
 
         final container = ProviderContainer(overrides: overrides());
         addTearDown(container.dispose);
@@ -361,9 +359,7 @@ void main() {
     testWidgets('language choices stay on one line at phone width', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+      _setView(tester, const Size(390, 844));
 
       final container = ProviderContainer(overrides: overrides());
       addTearDown(container.dispose);
