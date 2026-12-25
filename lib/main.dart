@@ -15,7 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Linux/Windows/macOS need the bundled sqlite3 via sqflite_common_ffi;
-  // Android/iOS use the platform sqflite factory. Idempotent either way.
+  // Android uses the platform sqflite factory. Idempotent either way.
   SqliteStorageRepository.registerFfiFactory();
 
   final repository = SqliteStorageRepository();

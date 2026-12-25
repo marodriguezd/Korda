@@ -135,14 +135,7 @@ class KordaPreviewApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: theme,
             locale: locale,
-            supportedLocales: const <Locale>[
-              Locale('es', 'ES'),
-              Locale('en', 'US'),
-              Locale('de', 'DE'),
-              Locale('fr', 'FR'),
-              Locale('it', 'IT'),
-              Locale('zh', 'CN'),
-            ],
+            supportedLocales: kordaSupportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Scaffold(body: screen),
           );

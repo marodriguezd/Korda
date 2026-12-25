@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// The locales Korda ships copy for. App copy is hand-localized through
 /// [AppStrings]; the `material_ui` delegates below localize the
 /// framework's own widgets.
-const List<Locale> _supportedLocales = <Locale>[
+const List<Locale> kordaSupportedLocales = <Locale>[
   Locale('es', 'ES'),
   Locale('en', 'US'),
   Locale('de', 'DE'),
@@ -36,7 +36,7 @@ class KordaApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: theme,
       locale: locale,
-      supportedLocales: _supportedLocales,
+      supportedLocales: kordaSupportedLocales,
       // Without these delegates a non-English `locale` makes every Material
       // widget assert: `No MaterialLocalizations found`.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
