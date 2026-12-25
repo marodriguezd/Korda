@@ -26,34 +26,29 @@ enum DragDisposition {
 /// what an [DragDisposition.advance] means and then calls [playArrival] or
 /// [playTurnaround] so the visuals match what actually happened.
 class BeadPhysicsController extends ChangeNotifier {
-  BeadPhysicsController({
-    required TickerProvider vsync,
-    this.snapThreshold = 0.30,
-    this.maxPullPixels = 140,
-    Duration snapDuration = const Duration(milliseconds: 220),
-    Duration arrivalDuration = const Duration(milliseconds: 260),
-    Duration flipDuration = const Duration(milliseconds: 700),
-    this.reduceMotionQuery,
-  }) : snapDuration = snapDuration,
-       arrivalDuration = arrivalDuration,
-       flipDuration = flipDuration,
-       _settle = AnimationController(vsync: vsync, duration: snapDuration),
-       _arrival = AnimationController(vsync: vsync, duration: arrivalDuration),
-       _flip = AnimationController(vsync: vsync, duration: flipDuration) {
+  BeadPhysicsController({required TickerProvider vsync, this.reduceMotionQuery})
+    : _settle = AnimationController(
+        vsync: vsync,
+        duration: const Duration(milliseconds: 220),
+      ),
+      _arrival = AnimationController(
+        vsync: vsync,
+        duration: const Duration(milliseconds: 260),
+      ),
+      _flip = AnimationController(
+        vsync: vsync,
+        duration: const Duration(milliseconds: 700),
+      ) {
     _settle.addListener(_onSettleTick);
     _arrival.addListener(_onArrivalTick);
     _flip.addListener(notifyListeners);
   }
 
   /// Fraction of a full bead the pull must cross to count as a decision.
-  final double snapThreshold;
+  final double snapThreshold = 0.30;
 
   /// Drag distance (in logical pixels) that maps to a full bead of pull.
-  final double maxPullPixels;
-
-  final Duration snapDuration;
-  final Duration arrivalDuration;
-  final Duration flipDuration;
+  final double maxPullPixels = 140;
 
   /// Injected so the host can honour the platform "reduce motion" setting.
   final bool Function()? reduceMotionQuery;
@@ -78,7 +73,7 @@ class BeadPhysicsController extends ChangeNotifier {
   double get flipTurns => _flip.value;
 
   /// True when the platform asks for reduced motion.
-  bool get reduceMotion => reduceMotionQuery?.call() ?? false;
+  bool get _reduceMotion => reduceMotionQuery?.call() ?? false;
 
   /// The [Listenable] a `CustomPainter` should be constructed with.
   Listenable get repaint => this;
@@ -128,7 +123,7 @@ class BeadPhysicsController extends ChangeNotifier {
   Future<void> playArrival() async {
     if (_disposed) return;
     _settle.stop();
-    if (reduceMotion) {
+    if (_reduceMotion) {
       _pull = 0;
       notifyListeners();
       return;
@@ -145,7 +140,7 @@ class BeadPhysicsController extends ChangeNotifier {
   Future<void> playTurnaround() async {
     if (_disposed) return;
     _flip.value = 0;
-    if (reduceMotion) {
+    if (_reduceMotion) {
       notifyListeners();
       return;
     }

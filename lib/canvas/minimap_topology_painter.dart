@@ -17,6 +17,9 @@ import 'package:material_ui/material_ui.dart';
 
 const SequenceEngine _engine = SequenceEngine();
 
+/// Base stroke width of the topology lines, in logical pixels.
+const double _strokeWidth = 1.2;
+
 /// Compact topology map for the session header / desktop side rail.
 class MinimapTopologyPainter extends CustomPainter {
   MinimapTopologyPainter({
@@ -25,7 +28,6 @@ class MinimapTopologyPainter extends CustomPainter {
     required this.palette,
     this.pulse = 0.0,
     this.reversedDirection = false,
-    this.strokeWidth = 1.2,
   });
 
   final InstrumentTemplate template;
@@ -37,8 +39,6 @@ class MinimapTopologyPainter extends CustomPainter {
 
   /// True when the cord has been flipped by a Sumeru turnaround.
   final bool reversedDirection;
-
-  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -63,7 +63,6 @@ class MinimapTopologyPainter extends CustomPainter {
       old.session.isReversedDirection != session.isReversedDirection ||
       old.reversedDirection != reversedDirection ||
       old.pulse != pulse ||
-      old.strokeWidth != strokeWidth ||
       old.palette != palette;
 
   // ---------------------------------------------------------------------------
@@ -88,7 +87,7 @@ class MinimapTopologyPainter extends CustomPainter {
       rect,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.5, strokeWidth * 0.6)
+        ..strokeWidth = math.max(0.5, _strokeWidth * 0.6)
         ..color = _fade(palette.cord, 0.55),
     );
 
@@ -102,7 +101,7 @@ class MinimapTopologyPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.8, strokeWidth * 1.5)
+          ..strokeWidth = math.max(0.8, _strokeWidth * 1.5)
           ..strokeCap = StrokeCap.round
           ..color = _fade(palette.glow, 0.70),
       );
@@ -156,7 +155,7 @@ class MinimapTopologyPainter extends CustomPainter {
           r + baseDot * 0.6,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(0.5, strokeWidth)
+            ..strokeWidth = math.max(0.5, _strokeWidth)
             ..color = _fade(palette.glow, 0.90),
         );
       }
@@ -169,7 +168,7 @@ class MinimapTopologyPainter extends CustomPainter {
           r + baseDot * 0.9,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(0.5, strokeWidth)
+            ..strokeWidth = math.max(0.5, _strokeWidth)
             ..color = _fade(palette.gold, 0.65),
         );
       }
@@ -189,7 +188,7 @@ class MinimapTopologyPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.8, strokeWidth * 1.2)
+          ..strokeWidth = math.max(0.8, _strokeWidth * 1.2)
           ..strokeCap = StrokeCap.round
           ..color = _fade(palette.glow, 0.80),
       );
@@ -234,7 +233,7 @@ class MinimapTopologyPainter extends CustomPainter {
 
     final cordPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.5, strokeWidth * 0.6)
+      ..strokeWidth = math.max(0.5, _strokeWidth * 0.6)
       ..color = _fade(palette.cord, 0.55);
 
     if (loopCount > 0) {
@@ -257,7 +256,7 @@ class MinimapTopologyPainter extends CustomPainter {
       medallion + baseDot * 0.8,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.5, strokeWidth)
+        ..strokeWidth = math.max(0.5, _strokeWidth)
         ..color = _fade(palette.gold, 0.55),
     );
 
@@ -317,7 +316,7 @@ class MinimapTopologyPainter extends CustomPainter {
           r + baseDot * 0.7,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(0.5, strokeWidth)
+            ..strokeWidth = math.max(0.5, _strokeWidth)
             ..color = _fade(palette.glow, 0.90),
         );
       }
@@ -342,7 +341,7 @@ class MinimapTopologyPainter extends CustomPainter {
     final arm = math.max(2.0, baseDot * 2.6);
     final crossPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.8, strokeWidth * 1.3)
+      ..strokeWidth = math.max(0.8, _strokeWidth * 1.3)
       ..strokeCap = StrokeCap.round
       ..color = _fade(palette.gold, 0.95);
     canvas.drawLine(
@@ -362,14 +361,14 @@ class MinimapTopologyPainter extends CustomPainter {
   void _paintPlaceholder(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final r =
-        math.min(size.width, size.height) / 2 - math.max(2.0, strokeWidth);
+        math.min(size.width, size.height) / 2 - math.max(2.0, _strokeWidth);
     if (r <= 0) return;
     canvas.drawCircle(
       center,
       r,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = _strokeWidth
         ..color = _fade(palette.cord, 0.40),
     );
   }
