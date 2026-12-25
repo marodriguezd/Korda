@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/data/backup/json_portability_service.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
+
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/practice_goal.dart';
@@ -21,6 +22,19 @@ import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
 import 'package:korda/domain/services/storage_repository.dart';
 import 'package:path/path.dart' as p;
+
+import 'support/seed_lookup.dart';
+
+/// Test-side single-instrument lookup over [StorageRepository.loadInstruments].
+Future<InstrumentTemplate?> _instrumentById(
+  StorageRepository repository,
+  String id,
+) async {
+  for (final template in await repository.loadInstruments()) {
+    if (template.id == id) return template;
+  }
+  return null;
+}
 
 /// Creates a temporary directory named with [prefix] and registers its
 /// recursive deletion for the end of the current test.
@@ -123,7 +137,7 @@ void main() {
     );
 
     test('upserts a custom instrument and its nodes', () async {
-      final base = findSeedInstrument('stoic_focus_rope_20')!;
+      final base = seedInstrumentById('stoic_focus_rope_20')!;
       final custom = base.copyWith(
         id: 'custom_rope_abc',
         isCustom: true,
@@ -131,7 +145,7 @@ void main() {
       );
       await repository.saveInstrument(custom);
 
-      final loaded = await repository.loadInstrument('custom_rope_abc');
+      final loaded = await _instrumentById(repository, 'custom_rope_abc');
       expect(loaded, isNotNull);
       expect(loaded!.isCustom, isTrue);
       expect(loaded.name.en, 'My rope');
@@ -142,7 +156,7 @@ void main() {
         name: const LocalizedText({'es': 'Mi cuerda 2', 'en': 'My rope 2'}),
       );
       await repository.saveInstrument(renamed);
-      final again = await repository.loadInstrument('custom_rope_abc');
+      final again = await _instrumentById(repository, 'custom_rope_abc');
       expect(again!.name.en, 'My rope 2');
       expect(again.nodeCount, base.nodeCount);
     });
@@ -151,24 +165,27 @@ void main() {
       'refuses to delete a seeded instrument but drops a custom one',
       () async {
         await repository.deleteInstrument('mala_gayatri_108');
-        expect(await repository.loadInstrument('mala_gayatri_108'), isNotNull);
+        expect(
+          await _instrumentById(repository, 'mala_gayatri_108'),
+          isNotNull,
+        );
 
-        final custom = findSeedInstrument('tasbih_33_loop')!
+        final custom = seedInstrumentById('tasbih_33_loop')!
             .copyWith(id: 'custom_tasbih_x', isCustom: true);
         await repository.saveInstrument(custom);
-        expect(await repository.loadInstrument('custom_tasbih_x'), isNotNull);
+        expect(await _instrumentById(repository, 'custom_tasbih_x'), isNotNull);
 
         await repository.deleteInstrument('custom_tasbih_x');
-        expect(await repository.loadInstrument('custom_tasbih_x'), isNull);
+        expect(await _instrumentById(repository, 'custom_tasbih_x'), isNull);
       },
     );
 
     test('rejects a structurally invalid template', () async {
-      final broken = findSeedInstrument('tasbih_33_loop')!.copyWith(
+      final broken = seedInstrumentById('tasbih_33_loop')!.copyWith(
         id: 'custom_broken',
         isCustom: true,
         // Node indices no longer match their positions.
-        nodes: findSeedInstrument('tasbih_33_loop')!.nodes
+        nodes: seedInstrumentById('tasbih_33_loop')!.nodes
             .map((n) => n.copyWith(index: 999))
             .toList(),
       );
@@ -181,7 +198,7 @@ void main() {
 
   group('session persistence', () {
     test('stores and restores the exact cursor (Resume)', () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       var session = engine.startSession(mala, goalId: 'goal_x', now: t0);
       for (var i = 0; i < 42; i++) {
         session = engine.advance(mala, session);
@@ -215,7 +232,7 @@ void main() {
     test(
       'overwrites the single session row rather than accumulating',
       () async {
-        final mala = findSeedInstrument('mala_gayatri_108')!;
+        final mala = seedInstrumentById('mala_gayatri_108')!;
         var session = engine.startSession(mala, now: t0);
         await repository.saveSessionState(session);
 
@@ -232,7 +249,7 @@ void main() {
     test(
       'persists a reversed-direction mala session across the turnaround',
       () async {
-        final mala = findSeedInstrument('mala_gayatri_108')!;
+        final mala = seedInstrumentById('mala_gayatri_108')!;
         var session = engine.startSession(mala, now: t0);
         for (var i = 0; i < 109; i++) {
           session = engine.advance(mala, session);
@@ -374,7 +391,7 @@ void main() {
     test(
       'export → import restores instruments, goals, history and session',
       () async {
-        final mala = findSeedInstrument('mala_gayatri_108')!;
+        final mala = seedInstrumentById('mala_gayatri_108')!;
         var session = engine.startSession(mala, goalId: 'goal_e', now: t0);
         for (var i = 0; i < 7; i++) {
           session = engine.advance(mala, session);
@@ -423,7 +440,7 @@ void main() {
         expect(report.historyEntries, 1);
         expect(report.sessionRestored, isTrue);
 
-        final restoredMala = await target.loadInstrument('mala_gayatri_108');
+        final restoredMala = await _instrumentById(target, 'mala_gayatri_108');
         expect(restoredMala, isNotNull);
         expect(restoredMala!.nodeCount, 109);
         expect((await target.loadGoals()).single.accumulatedBeads, 7);
@@ -443,7 +460,7 @@ void main() {
     // budget directly (rather than a made-up speedup claim), and re-reads the
     // cursor afterwards to prove the fast path is still correct.
     test('session upsert stays inside the <5 ms per-transition budget', () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       var session = engine.startSession(mala, now: t0);
 
       const transitions = 500;
@@ -534,7 +551,9 @@ void main() {
       );
       final edited = PrayerContent(
         id: seed.id,
-        title: seed.title.withValue('es', 'Título propio de Miguel'),
+        title: LocalizedText.fromMap(
+          seed.title.toMap()..['es'] = 'Título propio de Miguel',
+        ),
         originalScript: seed.originalScript,
         transliteration: seed.transliteration,
         translation: seed.translation,
@@ -568,10 +587,13 @@ void main() {
       );
 
       final first = await boot(path, seedContents: const <PrayerContent>[v1]);
-      await first.savePrayerContents(<PrayerContent>[
+      await first.savePrayerContents(const <PrayerContent>[
         PrayerContent(
           id: 'fill_probe',
-          title: v1.title.withValue('es', 'Uno editado'),
+          title: LocalizedText(<String, String>{
+            'es': 'Uno editado',
+            'en': 'One',
+          }),
         ),
       ]);
       await first.dispose();
@@ -596,7 +618,7 @@ void main() {
       ];
 
       final first = await boot(path, seedInstruments: staleSeeds);
-      final installed = await first.loadInstrument(kRosaryInstrumentId);
+      final installed = await _instrumentById(first, kRosaryInstrumentId);
       expect(
         installed!.nodes
             .where((n) => n.nodeType == BeadNodeType.meditationHeader)
@@ -606,7 +628,7 @@ void main() {
       await first.dispose();
 
       final second = await boot(path);
-      final refreshed = await second.loadInstrument(kRosaryInstrumentId);
+      final refreshed = await _instrumentById(second, kRosaryInstrumentId);
       final todays = buildDefaultRosary();
       expect(
         refreshed!.nodes
@@ -634,7 +656,7 @@ void main() {
       ];
 
       final first = await boot(path, seedInstruments: staleSeeds);
-      final rosary = await first.loadInstrument(kRosaryInstrumentId);
+      final rosary = await _instrumentById(first, kRosaryInstrumentId);
       final customized = InstrumentTemplate(
         id: rosary!.id,
         name: rosary.name,
@@ -664,7 +686,7 @@ void main() {
       await first.dispose();
 
       final second = await boot(path);
-      final stored = await second.loadInstrument(kRosaryInstrumentId);
+      final stored = await _instrumentById(second, kRosaryInstrumentId);
       final mysteries = stored!.nodes
           .where((n) => n.nodeType == BeadNodeType.meditationHeader)
           .toList();

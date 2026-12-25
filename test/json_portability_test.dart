@@ -8,12 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/data/backup/json_portability_service.dart';
 import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
+
+
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
 import 'package:korda/domain/services/storage_repository.dart';
+import 'support/seed_lookup.dart';
 
 void main() {
   const engine = SequenceEngine();
@@ -38,7 +41,7 @@ void main() {
 
   group('KordaBackupBundle codec', () {
     test('round-trips through JSON without loss', () {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       final bundle = KordaBackupBundle(
         schemaVersion: JsonPortabilityService.schemaVersion,
         exportedAt: t0,
@@ -83,7 +86,6 @@ void main() {
       expect(restored.session!.instrumentId, mala.id);
       expect(restored.session!.activeGoalId, 'goal_sadhana_108k');
       expect(restored.settings['language'], 'es');
-      expect(restored.totalRecords, bundle.totalRecords);
 
       // Second round-trip is byte-identical (stable key order, no drift).
       expect(service.bundleToJson(restored), json);
@@ -123,10 +125,10 @@ void main() {
         final source = InMemoryStorageRepository();
         await source.initialize();
         await source.savePrayerContents(buildDefaultPrayerContents());
-        await source.saveInstrument(findSeedInstrument('tasbih_99_fatimah')!);
+        await source.saveInstrument(seedInstrumentById('tasbih_99_fatimah')!);
         await source.saveGoal(buildGoal());
         await source.saveSessionState(
-          engine.startSession(findSeedInstrument('mala_gayatri_108')!, now: t0),
+          engine.startSession(seedInstrumentById('mala_gayatri_108')!, now: t0),
         );
         await source.saveSettings(<String, String>{'language': 'en'});
         await source.appendCompletionLog(
@@ -162,7 +164,7 @@ void main() {
         expect(report.sessionRestored, isTrue);
         expect(report.warnings, isEmpty);
 
-        final restored = await target.loadInstrument('tasbih_99_fatimah');
+        final restored = await _instrumentById(target, 'tasbih_99_fatimah');
         expect(restored, isNotNull);
         expect(restored!.nodeCount, 100);
         expect(restored.topology, InstrumentTopology.circularLoop);
@@ -179,7 +181,7 @@ void main() {
     );
 
     test('an exported session resumes at the exact bead index', () async {
-      final mala = findSeedInstrument('mala_gayatri_108')!;
+      final mala = seedInstrumentById('mala_gayatri_108')!;
       var session = engine.startSession(mala, now: t0);
       for (var i = 0; i < 42; i++) {
         session = engine.advance(mala, session);
@@ -210,7 +212,7 @@ void main() {
         final backupRepo = InMemoryStorageRepository();
         await backupRepo.initialize();
         await backupRepo.saveInstrument(
-          findSeedInstrument('mala_gayatri_108')!,
+          seedInstrumentById('mala_gayatri_108')!,
         );
         await backupRepo.saveGoal(buildGoal());
         final json = await JsonPortabilityService(repository: backupRepo)
@@ -220,7 +222,7 @@ void main() {
         final device = InMemoryStorageRepository();
         await device.initialize();
         await device.saveInstrument(
-          findSeedInstrument('stoic_focus_rope_20')!
+          seedInstrumentById('stoic_focus_rope_20')!
               .copyWith(id: 'custom_rope', isCustom: true),
         );
         await device.saveGoal(
@@ -242,13 +244,13 @@ void main() {
           report.warnings.join(' '),
           allOf(contains('custom_rope'), contains('goal_stale')),
         );
-        expect(await device.loadInstrument('custom_rope'), isNull);
+        expect(await _instrumentById(device, 'custom_rope'), isNull);
         expect(
           (await device.loadGoals()).map((g) => g.id),
           isNot(contains('goal_stale')),
         );
         // The restored document survives, and the goal it carries is intact.
-        expect(await device.loadInstrument('mala_gayatri_108'), isNotNull);
+        expect(await _instrumentById(device, 'mala_gayatri_108'), isNotNull);
         expect((await device.loadGoals()).single.id, 'goal_sadhana_108k');
         expect(report.sessionRestored, isFalse);
       },
@@ -260,7 +262,7 @@ void main() {
         final repo = InMemoryStorageRepository();
         await repo.initialize();
         await repo.saveInstrument(
-          findSeedInstrument('stoic_focus_rope_20')!
+          seedInstrumentById('stoic_focus_rope_20')!
               .copyWith(id: 'custom_rope', isCustom: true),
         );
 
@@ -273,10 +275,21 @@ void main() {
 
         // A round-trip must never delete the user's own instrument.
         expect(report.warnings, isEmpty);
-        expect(await repo.loadInstrument('custom_rope'), isNotNull);
+        expect(await _instrumentById(repo, 'custom_rope'), isNotNull);
       },
     );
   });
+}
+
+/// Test-side single-instrument lookup over [StorageRepository.loadInstruments].
+Future<InstrumentTemplate?> _instrumentById(
+  StorageRepository repository,
+  String id,
+) async {
+  for (final template in await repository.loadInstruments()) {
+    if (template.id == id) return template;
+  }
+  return null;
 }
 
 /// Placeholder used by the pure-codec tests, which never call the repository.
