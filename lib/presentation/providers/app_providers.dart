@@ -421,9 +421,6 @@ class CatalogNotifier extends AsyncNotifier<List<InstrumentTemplate>> {
   Future<List<InstrumentTemplate>> build() =>
       ref.watch(storageRepositoryProvider).loadInstruments();
 
-  /// The cached catalog, or an empty list while loading.
-  List<InstrumentTemplate> get current => state.valueOrNull ?? const [];
-
   Future<void> save(InstrumentTemplate template) async {
     await ref.read(storageRepositoryProvider).saveInstrument(template);
     ref.invalidateSelf();
@@ -458,19 +455,12 @@ class SessionSnapshot {
   final InstrumentTemplate template;
   final SessionState state;
 
-  /// The node the practitioner is seated on.
-  BeadNode? get node => template.nodeAt(state.currentNodeIndex);
-
   /// Id of the [PrayerContent] to display right now.
-  String get prayerContentId => node?.prayerContentId ?? '';
+  String get prayerContentId =>
+      template.nodeAt(state.currentNodeIndex)?.prayerContentId ?? '';
 
-  SessionSnapshot copyWith({
-    InstrumentTemplate? template,
-    SessionState? state,
-  }) => SessionSnapshot(
-    template: template ?? this.template,
-    state: state ?? this.state,
-  );
+  SessionSnapshot copyWith({SessionState? state}) =>
+      SessionSnapshot(template: template, state: state ?? this.state);
 }
 
 /// Owns every bead transition: engine step → persist → sensory feedback →
@@ -561,19 +551,6 @@ class SessionNotifier extends Notifier<SessionSnapshot?> {
     _enqueueCredit(transition);
     unawaited(_playFeedback(transition));
     return transition;
-  }
-
-  /// Mini-map navigation: jump the cursor without counting a bead.
-  Future<void> jumpTo(int nodeIndex) async {
-    final snapshot = state;
-    if (snapshot == null) return;
-    final transition = ref
-        .read(sequenceEngineProvider)
-        .jumpTo(snapshot.template, snapshot.state, nodeIndex);
-    state = snapshot.copyWith(state: transition.state);
-    await ref
-        .read(storageRepositoryProvider)
-        .saveSessionState(transition.state);
   }
 
   /// Refreshes `elapsedSeconds`; called once per second by the session timer.

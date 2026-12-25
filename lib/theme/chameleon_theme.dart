@@ -88,23 +88,6 @@ class ChameleonProfile extends ThemeExtension<ChameleonProfile> {
   /// Low-frequency page gradient, painted behind the bead track.
   final List<Color> backgroundGradient;
 
-  bool get isHindu => tradition == TraditionType.hinduBuddhist;
-  bool get isChristian => tradition == TraditionType.christian;
-  bool get isIslamic => tradition == TraditionType.islamic;
-  bool get isStoic => tradition == TraditionType.secularStoic;
-  bool get isJewish => tradition == TraditionType.jewish;
-
-  /// Colour of the "current bead" reticle / progress arc.
-  Color get tracingAccent => isDark ? glow : primary;
-
-  /// Specular colours sampled by the procedural bead painter, dark to bright.
-  List<Color> get beadSheen => <Color>[
-    beadShadow,
-    beadBase,
-    beadHighlight,
-    glow,
-  ];
-
   @override
   ChameleonProfile copyWith({
     TraditionType? tradition,
@@ -773,7 +756,7 @@ Color _readableOn(Color color) {
   return luminance > 0.45 ? const Color(0xFF121212) : const Color(0xFFF7F7F7);
 }
 
-/// `context.chameleon` / `context.activeTradition` / `context.isDarkMode`.
+/// `context.chameleon`.
 extension ChameleonThemeX on BuildContext {
   /// The active tradition palette, falling back to the japa-mala palette when
   /// no Korda theme is installed above this widget (plain widget tests).
@@ -782,8 +765,4 @@ extension ChameleonThemeX on BuildContext {
     return theme.extension<ChameleonProfile>() ??
         chameleonProfileFor(TraditionType.hinduBuddhist, theme.brightness);
   }
-
-  TraditionType get activeTradition => chameleon.tradition;
-
-  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 }

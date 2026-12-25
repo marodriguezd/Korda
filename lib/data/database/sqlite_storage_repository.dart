@@ -1,7 +1,7 @@
 /// SQLite persistence for Korda.
 ///
 /// Uses `sqflite_common_ffi` on Linux/Windows/macOS and the platform `sqflite`
-/// factory on Android/iOS. Raw SQL only — no `drift`, no code generation, no
+/// factory on Android. Raw SQL only — no `drift`, no code generation, no
 /// network. The whole database lives in a single file on the user's device.
 ///
 /// The table layout mirrors the frozen `lib/domain/` models one-to-one; see the
@@ -34,19 +34,19 @@ class SqliteStorageRepository implements StorageRepository {
 
   // --- Tables ----------------------------------------------------------------
 
-  static const String tableInstruments = 'instruments';
-  static const String tableBeadNodes = 'bead_nodes';
-  static const String tablePrayerContents = 'prayer_contents';
-  static const String tableSessionState = 'session_state';
-  static const String tableGoals = 'goals';
-  static const String tableCompletionLogs = 'completion_logs';
-  static const String tableSettings = 'settings';
+  static const String _tableInstruments = 'instruments';
+  static const String _tableBeadNodes = 'bead_nodes';
+  static const String _tablePrayerContents = 'prayer_contents';
+  static const String _tableSessionState = 'session_state';
+  static const String _tableGoals = 'goals';
+  static const String _tableCompletionLogs = 'completion_logs';
+  static const String _tableSettings = 'settings';
 
-  static const String databaseFileName = 'korda.db';
+  static const String _databaseFileName = 'korda.db';
 
   /// v2: localized text gains `<field>_i18n` JSON-map columns next to the
   /// legacy `<field>_es`/`<field>_en` pairs (kept for downgrade safety).
-  static const int schemaVersion = 2;
+  static const int _schemaVersion = 2;
 
   static const String _subDir = 'korda';
 
@@ -109,7 +109,7 @@ class SqliteStorageRepository implements StorageRepository {
     final db = await factory.openDatabase(
       path,
       options: sqflite.OpenDatabaseOptions(
-        version: schemaVersion,
+        version: _schemaVersion,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
           try {
@@ -147,15 +147,15 @@ class SqliteStorageRepository implements StorageRepository {
       if (!dir.existsSync()) {
         dir.createSync(recursive: true);
       }
-      return p.join(dir.path, databaseFileName);
+      return p.join(dir.path, _databaseFileName);
     }
     final base = await sqflite.getDatabasesPath();
-    return p.join(base, databaseFileName);
+    return p.join(base, _databaseFileName);
   }
 
   Future<void> _createSchema(sqflite.Database db) async {
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableInstruments (
+      CREATE TABLE IF NOT EXISTS $_tableInstruments (
         id TEXT PRIMARY KEY,
         name_es TEXT NOT NULL DEFAULT '',
         name_en TEXT NOT NULL DEFAULT '',
@@ -173,7 +173,7 @@ class SqliteStorageRepository implements StorageRepository {
     ''');
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableBeadNodes (
+      CREATE TABLE IF NOT EXISTS $_tableBeadNodes (
         instrument_id TEXT NOT NULL,
         node_index INTEGER NOT NULL,
         node_id TEXT NOT NULL,
@@ -186,13 +186,13 @@ class SqliteStorageRepository implements StorageRepository {
         visual_radius_scale REAL NOT NULL DEFAULT 1.0,
         sub_section_index INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (instrument_id, node_index),
-        FOREIGN KEY (instrument_id) REFERENCES $tableInstruments (id)
+        FOREIGN KEY (instrument_id) REFERENCES $_tableInstruments (id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tablePrayerContents (
+      CREATE TABLE IF NOT EXISTS $_tablePrayerContents (
         id TEXT PRIMARY KEY,
         title_es TEXT NOT NULL DEFAULT '',
         title_en TEXT NOT NULL DEFAULT '',
@@ -210,14 +210,14 @@ class SqliteStorageRepository implements StorageRepository {
     ''');
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableSessionState (
+      CREATE TABLE IF NOT EXISTS $_tableSessionState (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         payload TEXT NOT NULL
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableGoals (
+      CREATE TABLE IF NOT EXISTS $_tableGoals (
         id TEXT PRIMARY KEY,
         title_es TEXT NOT NULL DEFAULT '',
         title_en TEXT NOT NULL DEFAULT '',
@@ -237,7 +237,7 @@ class SqliteStorageRepository implements StorageRepository {
     ''');
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableCompletionLogs (
+      CREATE TABLE IF NOT EXISTS $_tableCompletionLogs (
         id TEXT PRIMARY KEY,
         instrument_id TEXT NOT NULL,
         goal_id TEXT,
@@ -249,11 +249,11 @@ class SqliteStorageRepository implements StorageRepository {
     ''');
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_completion_logs_ended_at '
-      'ON $tableCompletionLogs (ended_at DESC)',
+      'ON $_tableCompletionLogs (ended_at DESC)',
     );
 
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS $tableSettings (
+      CREATE TABLE IF NOT EXISTS $_tableSettings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
       )
@@ -266,7 +266,7 @@ class SqliteStorageRepository implements StorageRepository {
     final contents = _seedPrayerContents ?? buildDefaultPrayerContents();
     final existingContentIds = <String>{
       for (final row in await db.query(
-        tablePrayerContents,
+        _tablePrayerContents,
         columns: const ['id'],
       ))
         row['id']?.toString() ?? '',
@@ -278,7 +278,7 @@ class SqliteStorageRepository implements StorageRepository {
       final batch = db.batch();
       for (final content in missingContents) {
         batch.insert(
-          tablePrayerContents,
+          _tablePrayerContents,
           _prayerToRow(content),
           conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
         );
@@ -288,7 +288,10 @@ class SqliteStorageRepository implements StorageRepository {
 
     final instruments = _seedInstruments ?? buildDefaultInstrumentTemplates();
     final existingInstrumentIds = <String>{
-      for (final row in await db.query(tableInstruments, columns: const ['id']))
+      for (final row in await db.query(
+        _tableInstruments,
+        columns: const ['id'],
+      ))
         row['id']?.toString() ?? '',
     };
     for (final template in instruments) {
@@ -329,7 +332,7 @@ class SqliteStorageRepository implements StorageRepository {
         for (var decade = 1; decade <= 5; decade++) 'mystery_${set.id}_$decade',
     };
     final rows = await db.query(
-      tableBeadNodes,
+      _tableBeadNodes,
       columns: const <String>['node_index', 'prayer_content_id'],
       where: 'instrument_id = ?',
       whereArgs: <Object?>[kRosaryInstrumentId],
@@ -345,7 +348,7 @@ class SqliteStorageRepository implements StorageRepository {
       if (!canonicalMysteryIds.contains(storedPrayer)) continue;
       final values = _nodeToRow(kRosaryInstrumentId, target);
       batch.update(
-        tableBeadNodes,
+        _tableBeadNodes,
         <String, Object?>{
           'prayer_content_id': values['prayer_content_id'],
           'section_title_es': values['section_title_es'],
@@ -379,7 +382,7 @@ class SqliteStorageRepository implements StorageRepository {
     final batch = db.batch();
     var writes = 0;
 
-    final contentRows = await db.query(tablePrayerContents);
+    final contentRows = await db.query(_tablePrayerContents);
     final contentById = <String, Map<String, Object?>>{
       for (final row in contentRows) row['id']?.toString() ?? '': row,
     };
@@ -402,7 +405,7 @@ class SqliteStorageRepository implements StorageRepository {
       if (update.isNotEmpty) {
         writes++;
         batch.update(
-          tablePrayerContents,
+          _tablePrayerContents,
           update,
           where: 'id = ?',
           whereArgs: <Object?>[content.id],
@@ -410,7 +413,7 @@ class SqliteStorageRepository implements StorageRepository {
       }
     }
 
-    final instrumentRows = await db.query(tableInstruments);
+    final instrumentRows = await db.query(_tableInstruments);
     final instrumentById = <String, Map<String, Object?>>{
       for (final row in instrumentRows) row['id']?.toString() ?? '': row,
     };
@@ -428,7 +431,7 @@ class SqliteStorageRepository implements StorageRepository {
       if (update.isNotEmpty) {
         writes++;
         batch.update(
-          tableInstruments,
+          _tableInstruments,
           update,
           where: 'id = ?',
           whereArgs: <Object?>[template.id],
@@ -437,7 +440,7 @@ class SqliteStorageRepository implements StorageRepository {
     }
 
     final nodeRows = await db.query(
-      tableBeadNodes,
+      _tableBeadNodes,
       columns: const <String>[
         'instrument_id',
         'node_index',
@@ -458,7 +461,7 @@ class SqliteStorageRepository implements StorageRepository {
         if (filled == null) continue;
         writes++;
         batch.update(
-          tableBeadNodes,
+          _tableBeadNodes,
           <String, Object?>{'section_title_i18n': filled},
           where: 'instrument_id = ? AND node_index = ?',
           whereArgs: <Object?>[template.id, node.index],
@@ -502,11 +505,11 @@ class SqliteStorageRepository implements StorageRepository {
   @override
   Future<List<InstrumentTemplate>> loadInstruments() async {
     final db = _ready;
-    final instrumentRows = await db.query(tableInstruments);
+    final instrumentRows = await db.query(_tableInstruments);
     if (instrumentRows.isEmpty) return const <InstrumentTemplate>[];
 
     final nodeRows = await db.query(
-      tableBeadNodes,
+      _tableBeadNodes,
       orderBy: 'instrument_id ASC, node_index ASC',
     );
     final nodesByInstrument = <String, List<Map<String, dynamic>>>{};
@@ -538,14 +541,14 @@ class SqliteStorageRepository implements StorageRepository {
   Future<InstrumentTemplate?> loadInstrument(String id) async {
     final db = _ready;
     final rows = await db.query(
-      tableInstruments,
+      _tableInstruments,
       where: 'id = ?',
       whereArgs: <Object?>[id],
       limit: 1,
     );
     if (rows.isEmpty) return null;
     final nodeRows = await db.query(
-      tableBeadNodes,
+      _tableBeadNodes,
       where: 'instrument_id = ?',
       whereArgs: <Object?>[id],
       orderBy: 'node_index ASC',
@@ -572,19 +575,19 @@ class SqliteStorageRepository implements StorageRepository {
     final clean = template.reindexed();
     await db.transaction((txn) async {
       await txn.insert(
-        tableInstruments,
+        _tableInstruments,
         _instrumentToRow(clean),
         conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
       );
       await txn.delete(
-        tableBeadNodes,
+        _tableBeadNodes,
         where: 'instrument_id = ?',
         whereArgs: <Object?>[clean.id],
       );
       final batch = txn.batch();
       for (final node in clean.nodes) {
         batch.insert(
-          tableBeadNodes,
+          _tableBeadNodes,
           _nodeToRow(clean.id, node),
           conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
         );
@@ -601,12 +604,12 @@ class SqliteStorageRepository implements StorageRepository {
     final db = _ready;
     await db.transaction((txn) async {
       await txn.delete(
-        tableBeadNodes,
+        _tableBeadNodes,
         where: 'instrument_id = ?',
         whereArgs: <Object?>[id],
       );
       await txn.delete(
-        tableInstruments,
+        _tableInstruments,
         where: 'id = ?',
         whereArgs: <Object?>[id],
       );
@@ -617,7 +620,7 @@ class SqliteStorageRepository implements StorageRepository {
 
   @override
   Future<Map<String, PrayerContent>> loadPrayerCatalog() async {
-    final rows = await _ready.query(tablePrayerContents, orderBy: 'id ASC');
+    final rows = await _ready.query(_tablePrayerContents, orderBy: 'id ASC');
     final catalog = <String, PrayerContent>{};
     for (final row in rows) {
       final content = _prayerFromRow(row);
@@ -632,7 +635,7 @@ class SqliteStorageRepository implements StorageRepository {
     final batch = _ready.batch();
     for (final content in contents) {
       batch.insert(
-        tablePrayerContents,
+        _tablePrayerContents,
         _prayerToRow(content),
         conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
       );
@@ -645,7 +648,7 @@ class SqliteStorageRepository implements StorageRepository {
   @override
   Future<SessionState?> loadActiveSession() async {
     final rows = await _ready.query(
-      tableSessionState,
+      _tableSessionState,
       where: 'id = 1',
       limit: 1,
     );
@@ -664,7 +667,7 @@ class SqliteStorageRepository implements StorageRepository {
   /// Budget is well under 5 ms.
   @override
   Future<void> saveSessionState(SessionState state) async {
-    await _ready.insert(tableSessionState, <String, Object?>{
+    await _ready.insert(_tableSessionState, <String, Object?>{
       'id': 1,
       'payload': jsonEncode(state.toMap()),
     }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
@@ -672,21 +675,21 @@ class SqliteStorageRepository implements StorageRepository {
 
   @override
   Future<void> clearSessionState() async {
-    await _ready.delete(tableSessionState, where: 'id = 1');
+    await _ready.delete(_tableSessionState, where: 'id = 1');
   }
 
   // --- Goals -----------------------------------------------------------------
 
   @override
   Future<List<PracticeGoal>> loadGoals() async {
-    final rows = await _ready.query(tableGoals, orderBy: 'created_at DESC');
+    final rows = await _ready.query(_tableGoals, orderBy: 'created_at DESC');
     return rows.map(_goalFromRow).toList(growable: false);
   }
 
   @override
   Future<void> saveGoal(PracticeGoal goal) async {
     await _ready.insert(
-      tableGoals,
+      _tableGoals,
       _goalToRow(goal),
       conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
     );
@@ -694,7 +697,7 @@ class SqliteStorageRepository implements StorageRepository {
 
   @override
   Future<void> deleteGoal(String id) async {
-    await _ready.delete(tableGoals, where: 'id = ?', whereArgs: <Object?>[id]);
+    await _ready.delete(_tableGoals, where: 'id = ?', whereArgs: <Object?>[id]);
   }
 
   // --- History ---------------------------------------------------------------
@@ -702,7 +705,7 @@ class SqliteStorageRepository implements StorageRepository {
   @override
   Future<void> appendCompletionLog(CompletionLog log) async {
     await _ready.insert(
-      tableCompletionLogs,
+      _tableCompletionLogs,
       _logToRow(log),
       conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
     );
@@ -711,7 +714,7 @@ class SqliteStorageRepository implements StorageRepository {
   @override
   Future<List<CompletionLog>> loadCompletionLogs({int limit = 100}) async {
     final rows = await _ready.query(
-      tableCompletionLogs,
+      _tableCompletionLogs,
       orderBy: 'ended_at DESC',
       limit: limit <= 0 ? null : limit,
     );
@@ -722,7 +725,7 @@ class SqliteStorageRepository implements StorageRepository {
 
   @override
   Future<Map<String, String>> loadSettings() async {
-    final rows = await _ready.query(tableSettings);
+    final rows = await _ready.query(_tableSettings);
     return <String, String>{
       for (final row in rows)
         row['key']?.toString() ?? '': row['value']?.toString() ?? '',
@@ -734,7 +737,7 @@ class SqliteStorageRepository implements StorageRepository {
     if (settings.isEmpty) return;
     final batch = _ready.batch();
     settings.forEach((key, value) {
-      batch.insert(tableSettings, <String, Object?>{
+      batch.insert(_tableSettings, <String, Object?>{
         'key': key,
         'value': value,
       }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
@@ -956,14 +959,14 @@ class SqliteStorageRepository implements StorageRepository {
   /// from the legacy es/en pairs for every existing row.
   Future<void> _migrateToV2(sqflite.Database db) async {
     const columns = <String, List<String>>{
-      tableInstruments: <String>['name_i18n', 'description_i18n'],
-      tableBeadNodes: <String>['section_title_i18n'],
-      tablePrayerContents: <String>[
+      _tableInstruments: <String>['name_i18n', 'description_i18n'],
+      _tableBeadNodes: <String>['section_title_i18n'],
+      _tablePrayerContents: <String>[
         'title_i18n',
         'translation_i18n',
         'meditation_note_i18n',
       ],
-      tableGoals: <String>['title_i18n', 'note_i18n'],
+      _tableGoals: <String>['title_i18n', 'note_i18n'],
     };
     for (final entry in columns.entries) {
       final existing = <String>{
@@ -972,22 +975,22 @@ class SqliteStorageRepository implements StorageRepository {
       };
       for (final column in entry.value) {
         if (existing.contains(column)) continue;
-        final nullable = entry.key == tableBeadNodes;
+        final nullable = entry.key == _tableBeadNodes;
         await db.execute(
           'ALTER TABLE ${entry.key} ADD COLUMN $column TEXT'
           "${nullable ? '' : " NOT NULL DEFAULT '{}'"}",
         );
       }
     }
-    await _backfillI18n(db, tableInstruments, 'name');
-    await _backfillI18n(db, tableInstruments, 'description');
-    await _backfillI18n(db, tablePrayerContents, 'title');
-    await _backfillI18n(db, tablePrayerContents, 'translation');
-    await _backfillI18n(db, tablePrayerContents, 'meditation_note');
-    await _backfillI18n(db, tableGoals, 'title');
-    await _backfillI18n(db, tableGoals, 'note');
+    await _backfillI18n(db, _tableInstruments, 'name');
+    await _backfillI18n(db, _tableInstruments, 'description');
+    await _backfillI18n(db, _tablePrayerContents, 'title');
+    await _backfillI18n(db, _tablePrayerContents, 'translation');
+    await _backfillI18n(db, _tablePrayerContents, 'meditation_note');
+    await _backfillI18n(db, _tableGoals, 'title');
+    await _backfillI18n(db, _tableGoals, 'note');
     // Bead node section titles are nullable; backfill only non-null pairs.
-    final nodeRows = await db.query(tableBeadNodes);
+    final nodeRows = await db.query(_tableBeadNodes);
     for (final row in nodeRows) {
       final map = _nullableLocalizedFromLegacy(
         row['section_title_es'],
@@ -995,7 +998,7 @@ class SqliteStorageRepository implements StorageRepository {
       );
       if (map == null) continue;
       await db.update(
-        tableBeadNodes,
+        _tableBeadNodes,
         <String, Object?>{'section_title_i18n': jsonEncode(map)},
         where: 'instrument_id = ? AND node_index = ?',
         whereArgs: <Object?>[row['instrument_id'], row['node_index']],

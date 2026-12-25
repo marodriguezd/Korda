@@ -20,6 +20,7 @@ import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
+import 'package:korda/presentation/widgets/clock_format.dart';
 import 'package:korda/presentation/widgets/pocket_oled_overlay.dart';
 import 'package:korda/presentation/widgets/status_pill.dart';
 import 'package:korda/presentation/widgets/text_layer_reader.dart';
@@ -501,9 +502,7 @@ class _StatusStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minutes = state.elapsedSeconds ~/ 60;
-    final seconds = state.elapsedSeconds % 60;
-    final clock = '$minutes:${seconds.toString().padLeft(2, '0')}';
+    final clock = formatClockSeconds(state.elapsedSeconds);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),

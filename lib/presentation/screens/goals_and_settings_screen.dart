@@ -14,6 +14,7 @@ import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
+import 'package:korda/presentation/widgets/clock_format.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,12 +57,8 @@ String _instrumentName(
 }
 
 /// Formats a section duration without pulling in `intl` (`3:07`).
-String _durationLabel(CompletionLog log) {
-  final seconds = log.durationSeconds;
-  final minutes = seconds ~/ 60;
-  final rest = seconds % 60;
-  return '$minutes:${rest.toString().padLeft(2, '0')}';
-}
+String _durationLabel(CompletionLog log) =>
+    formatClockSeconds(log.durationSeconds);
 
 /// The goals / settings / backup screen body.
 ///

@@ -71,14 +71,6 @@ class InstrumentTemplate {
   /// Index of the highest node. `0` for an empty instrument.
   int get lastIndex => nodes.isEmpty ? 0 : nodes.length - 1;
 
-  /// The head / Guru / Cross / Imam node when the instrument has one.
-  BeadNode? get headNode {
-    for (final node in nodes) {
-      if (node.nodeType == BeadNodeType.headTerminal) return node;
-    }
-    return null;
-  }
-
   /// Number of nodes that actually carry a recitation (excludes
   /// `meditationHeader` announcements).
   int get countableNodeCount => nodes.where((n) => n.isCountable).length;
@@ -87,7 +79,7 @@ class InstrumentTemplate {
   /// every node except the head terminal.
   int get countingBeadsPerRound {
     if (!isCircularLoop) return countableNodeCount;
-    final hasHead = headNode != null;
+    final hasHead = headIndex != null;
     return hasHead ? nodeCount - 1 : nodeCount;
   }
 
@@ -169,8 +161,6 @@ class InstrumentTemplate {
     'description': description.toMap(),
     'nodes': nodes.map((n) => n.toMap()).toList(growable: false),
   };
-
-  Map<String, dynamic> toJson() => toMap();
 
   @override
   String toString() =>

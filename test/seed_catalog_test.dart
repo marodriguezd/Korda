@@ -120,7 +120,7 @@ void main() {
     });
   });
 
-  group('Bilingual completeness', () {
+  group('Six-language completeness', () {
     test('every prayer carries a title, translation and note in ES and EN', () {
       for (final prayer in prayers) {
         expect(prayer.id.trim(), isNotEmpty);

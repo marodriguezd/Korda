@@ -1,13 +1,15 @@
 /// In-flight practice session + immutable completion log.
 library;
 
+import 'package:korda/domain/models/model_date.dart';
+
 /// The persistable state of one bead-counting session.
 ///
 /// Written to disk on *every* bead transition by the storage layer, so it must
 /// stay small and JSON-cheap.
 class SessionState {
   factory SessionState.fromMap(Map<dynamic, dynamic> map) {
-    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
+    final startedAt = parseModelDate(map['startedAt']) ?? DateTime.now();
     return SessionState(
       instrumentId: map['instrumentId']?.toString() ?? '',
       currentNodeIndex: (map['currentNodeIndex'] as num?)?.toInt() ?? 0,
@@ -16,7 +18,7 @@ class SessionState {
       totalBeadsInSession: (map['totalBeadsInSession'] as num?)?.toInt() ?? 0,
       elapsedSeconds: (map['elapsedSeconds'] as num?)?.toInt() ?? 0,
       startedAt: startedAt,
-      lastUpdatedAt: _parseDate(map['lastUpdatedAt']) ?? startedAt,
+      lastUpdatedAt: parseModelDate(map['lastUpdatedAt']) ?? startedAt,
       activeGoalId: map['activeGoalId']?.toString(),
       isCompleted: map['isCompleted'] == true,
     );
@@ -103,8 +105,6 @@ class SessionState {
     'isCompleted': isCompleted,
   };
 
-  Map<String, dynamic> toJson() => toMap();
-
   @override
   String toString() =>
       'SessionState($instrumentId, node: $currentNodeIndex, '
@@ -115,7 +115,7 @@ class SessionState {
 /// One finished practice session, appended to the history log.
 class CompletionLog {
   factory CompletionLog.fromMap(Map<dynamic, dynamic> map) {
-    final startedAt = _parseDate(map['startedAt']) ?? DateTime.now();
+    final startedAt = parseModelDate(map['startedAt']) ?? DateTime.now();
     return CompletionLog(
       id: map['id']?.toString() ?? '',
       instrumentId: map['instrumentId']?.toString() ?? '',
@@ -123,7 +123,7 @@ class CompletionLog {
       beadsCounted: (map['beadsCounted'] as num?)?.toInt() ?? 0,
       roundsCompleted: (map['roundsCompleted'] as num?)?.toInt() ?? 0,
       startedAt: startedAt,
-      endedAt: _parseDate(map['endedAt']) ?? startedAt,
+      endedAt: parseModelDate(map['endedAt']) ?? startedAt,
     );
   }
 
@@ -147,9 +147,7 @@ class CompletionLog {
   /// Optional [PracticeGoal] this session was dedicated to.
   final String? goalId;
 
-  Duration get duration => endedAt.difference(startedAt);
-
-  int get durationSeconds => duration.inSeconds;
+  int get durationSeconds => endedAt.difference(startedAt).inSeconds;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
     'id': id,
@@ -160,15 +158,6 @@ class CompletionLog {
     'startedAt': startedAt.toIso8601String(),
     'endedAt': endedAt.toIso8601String(),
   };
-
-  Map<String, dynamic> toJson() => toMap();
 }
 
 const Object _unset = Object();
-
-DateTime? _parseDate(Object? raw) {
-  if (raw == null) return null;
-  if (raw is DateTime) return raw;
-  if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
-  return DateTime.tryParse(raw.toString());
-}

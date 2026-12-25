@@ -22,7 +22,7 @@ import 'package:korda/domain/services/storage_repository.dart';
 class KordaBackupBundle {
   factory KordaBackupBundle.fromMap(Map<dynamic, dynamic> map) {
     return KordaBackupBundle(
-      schemaVersion: JsonPortabilityService.readSchemaVersion(map),
+      schemaVersion: JsonPortabilityService._readSchemaVersion(map),
       exportedAt: _date(map['exportedAt']) ?? DateTime.now(),
       instruments: _list<InstrumentTemplate>(
         map['instruments'],
@@ -291,10 +291,10 @@ class JsonPortabilityService {
   /// Parses and validates [raw]. Throws [StorageFormatException] for anything
   /// that is not a Korda document this build can read.
   KordaBackupBundle bundleFromJson(String raw) =>
-      KordaBackupBundle.fromMap(decodeRoot(raw));
+      KordaBackupBundle.fromMap(_decodeRoot(raw));
 
   /// Decodes [raw] and asserts it is a compatible Korda root object.
-  static Map<dynamic, dynamic> decodeRoot(String raw) {
+  static Map<dynamic, dynamic> _decodeRoot(String raw) {
     if (raw.trim().isEmpty) {
       throw const StorageFormatException('backup document is empty');
     }
@@ -309,12 +309,12 @@ class JsonPortabilityService {
     if (decoded is! Map) {
       throw const StorageFormatException('backup root must be a JSON object');
     }
-    readSchemaVersion(decoded);
+    _readSchemaVersion(decoded);
     return decoded;
   }
 
   /// Reads and validates the `schemaVersion` key of a decoded root object.
-  static int readSchemaVersion(Map<dynamic, dynamic> root) {
+  static int _readSchemaVersion(Map<dynamic, dynamic> root) {
     final rawVersion = root['schemaVersion'];
     if (rawVersion == null) {
       throw const StorageFormatException(

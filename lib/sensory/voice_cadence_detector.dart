@@ -132,10 +132,10 @@ class VoiceCadenceDetector {
   });
 
   /// Samples quieter than this are normalized to `-90 dB` (silence).
-  static const double silenceFloorDb = -90.0;
+  static const double _silenceFloorDb = -90.0;
 
   /// Loudest sample we accept; anything above is clamped.
-  static const double clippingCeilingDb = 0.0;
+  static const double _clippingCeilingDb = 0.0;
 
   /// Active thresholds. Mutate through [updateConfig] to keep the state machine
   /// consistent.
@@ -308,9 +308,9 @@ class VoiceCadenceDetector {
   }
 
   double _normalize(double db) {
-    if (db.isNaN || !db.isFinite) return silenceFloorDb;
-    final lower = db < silenceFloorDb ? silenceFloorDb : db;
-    return lower > clippingCeilingDb ? clippingCeilingDb : lower;
+    if (db.isNaN || !db.isFinite) return _silenceFloorDb;
+    final lower = db < _silenceFloorDb ? _silenceFloorDb : db;
+    return lower > _clippingCeilingDb ? _clippingCeilingDb : lower;
   }
 }
 

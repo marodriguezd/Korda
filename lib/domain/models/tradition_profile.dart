@@ -249,8 +249,6 @@ class LocalizedText {
 
   Map<String, dynamic> toMap() => <String, dynamic>{..._effective};
 
-  Map<String, dynamic> toJson() => toMap();
-
   @override
   String toString() => 'LocalizedText($_effective)';
 

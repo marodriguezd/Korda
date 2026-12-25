@@ -375,18 +375,8 @@ class TraditionVocabulary {
   /// *Japa Mala*, *Rosario / Chotki*, *Tasbih / Misbaha*, *Cuerda de Enfoque*.
   String get instrumentName => _row().instrumentName;
 
-  /// *Mantra / Sutra*, *Oración / Jaculatoria*, *Dhikr / Dua*, *Máxima*.
-  String get unitName => _row().unitName;
-
-  /// *Bhava*, *Misterio*, *Fase*, *Reflexión*, *Kavaná / Nivel*.
-  String get sectionHeaderName => _row().sectionHeaderName;
-
   /// *Sadhana*, *Novena / Promesa*, *Wird*, *Ciclo / Hábito*, *Tikkun / Seder Diario*.
   String get goalName => _row().goalName;
-
-  /// Name of the cord's terminal knot: *Cuenta Gurú*, *Cruz / Cabeza*,
-  /// *Cuenta Al-Imam*, *Piedra Angular*, *Nudo Shamash*.
-  String get terminalNodeName => _row().terminalNodeName;
 
   /// Singular noun for one counted touch: *cuenta*, *nudo*, *bead*, *knot*.
   String get countingUnit => _row().countingUnit;
@@ -406,12 +396,12 @@ class AppStrings {
   /// The languages the app ships with, in switcher order.
   static const List<String> supportedLanguages = LanguageCode.supported;
 
-  static const String languageLabelEs = 'Español';
-  static const String languageLabelEn = 'English';
-  static const String languageLabelDe = 'Deutsch';
-  static const String languageLabelFr = 'Français';
-  static const String languageLabelIt = 'Italiano';
-  static const String languageLabelZh = '中文';
+  static const String _languageLabelEs = 'Español';
+  static const String _languageLabelEn = 'English';
+  static const String _languageLabelDe = 'Deutsch';
+  static const String _languageLabelFr = 'Français';
+  static const String _languageLabelIt = 'Italiano';
+  static const String _languageLabelZh = '中文';
 
   /// Resolves a multilingual literal through the same map mechanism (and
   /// the same fallback chain) as every [LocalizedText].
@@ -432,12 +422,12 @@ class AppStrings {
   /// Display name of a language code, in its own language.
   static String languageLabel(String code) =>
       switch (LanguageCode.normalize(code)) {
-        LanguageCode.spanish => languageLabelEs,
-        LanguageCode.german => languageLabelDe,
-        LanguageCode.french => languageLabelFr,
-        LanguageCode.italian => languageLabelIt,
-        LanguageCode.chinese => languageLabelZh,
-        _ => languageLabelEn,
+        LanguageCode.spanish => _languageLabelEs,
+        LanguageCode.german => _languageLabelDe,
+        LanguageCode.french => _languageLabelFr,
+        LanguageCode.italian => _languageLabelIt,
+        LanguageCode.chinese => _languageLabelZh,
+        _ => _languageLabelEn,
       };
 
   // --- App / navigation ------------------------------------------------------
@@ -529,15 +519,6 @@ class AppStrings {
     '重新开始',
   );
 
-  String get newSession => _t(
-    'Nueva sesión',
-    'New session',
-    'Neue Sitzung',
-    'Nouvelle séance',
-    'Nuova sessione',
-    '新时段',
-  );
-
   String get endSession => _t(
     'Terminar sesión',
     'End session',
@@ -554,15 +535,6 @@ class AppStrings {
     'Séance terminée',
     'Sessione completata',
     '时段完成',
-  );
-
-  String get roundComplete => _t(
-    'Ronda completada',
-    'Round complete',
-    'Runde abgeschlossen',
-    'Tour terminé',
-    'Giro completato',
-    '一圈完成',
   );
 
   String get pocketMode => _t(
@@ -648,9 +620,6 @@ class AppStrings {
     'Pausa di respiro',
     '呼吸停顿',
   );
-
-  String get calibrate =>
-      _t('Calibrar', 'Calibrate', 'Kalibrieren', 'Calibrer', 'Calibra', '校准');
 
   String get listening => _t(
     'Escuchando',
@@ -804,15 +773,6 @@ class AppStrings {
 
   // --- Goals / settings / backup --------------------------------------------
 
-  String get goalProgress => _t(
-    'Progreso de la meta',
-    'Goal progress',
-    'Zielfortschritt',
-    'Progression de l\u2019objectif',
-    'Progresso dell\u2019obiettivo',
-    '目标进度',
-  );
-
   String get targetBeads => _t(
     'Cuentas objetivo',
     'Target beads',
@@ -832,15 +792,6 @@ class AppStrings {
   );
 
   String get days => _t('días', 'days', 'Tage', 'jours', 'giorni', '天');
-
-  String get accumulated => _t(
-    'Acumulado',
-    'Accumulated',
-    'Gesammelt',
-    'Accumulé',
-    'Accumulato',
-    '累计',
-  );
 
   String get createGoal => _t(
     'Crear meta',
@@ -994,15 +945,6 @@ class AppStrings {
     '计数珠',
   );
 
-  String get sessionTotals => _t(
-    'Totales de la sesión',
-    'Session totals',
-    'Sitzungsbilanz',
-    'Totaux de la séance',
-    'Totali della sessione',
-    '时段总计',
-  );
-
   // --- Interpolating helpers -------------------------------------------------
 
   /// `Ronda 3` / `Round 3` / `Runde 3` / `Tour 3`.
@@ -1033,16 +975,6 @@ class AppStrings {
     'Reprendre au grain $bead sur $total',
     'Riprendi dal grano $bead di $total',
     '从第$bead颗继续,共$total颗',
-  );
-
-  /// `Fase 2 de 3` / `Phase 2 of 3`.
-  String phaseLabel(int index, int total) => _t(
-    'Fase $index de $total',
-    'Phase $index of $total',
-    'Phase $index von $total',
-    'Phase $index sur $total',
-    'Fase $index di $total',
-    '第$index阶段,共$total阶段',
   );
 
   /// `540 de 108.000` style goal read-out.
