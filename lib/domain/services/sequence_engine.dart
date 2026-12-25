@@ -170,13 +170,6 @@ class SequenceEngine {
     );
   }
 
-  /// Alias of [startSession] for the "Restart" action.
-  SessionState reset(
-    InstrumentTemplate template, {
-    String? goalId,
-    DateTime? now,
-  }) => startSession(template, goalId: goalId, now: now);
-
   /// Updates the wall-clock fields of [current] without touching the cursor.
   SessionState tick(SessionState current, DateTime now) {
     final elapsed = now.difference(current.startedAt).inSeconds;

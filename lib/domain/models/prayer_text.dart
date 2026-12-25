@@ -70,7 +70,7 @@ class PrayerContent {
   /// IAST or plain romanization of [originalScript].
   final String transliteration;
 
-  /// Spanish + English meaning of the prayer.
+  /// Meaning of the prayer, in every shipped language.
   final LocalizedText translation;
 
   /// Bhava commentary, Rosary mystery contemplation or Stoic commentary.
@@ -93,8 +93,6 @@ class PrayerContent {
     'meditationNote': meditationNote.toMap(),
     'originalScriptLanguage': originalScriptLanguage.id,
   };
-
-  Map<String, dynamic> toJson() => toMap();
 
   @override
   String toString() => 'PrayerContent($id, ${title.en})';

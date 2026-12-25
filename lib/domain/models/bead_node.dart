@@ -106,7 +106,8 @@ class BeadNode {
   final LocalizedText? sectionTitle;
 
   /// Position inside the current sub-section: 1..108 (mala), 1..10 (decade),
-  /// 1..33 (tasbih phase). Always 1-based; 0 means "not part of a sub-section".
+  /// 1..33 (tasbih phase). 1-based and defaults to 1; the catalog seed
+  /// builder passes 0 for nodes that are not part of a sub-section.
   final int beadNumberInSubSection;
 
   /// 1.0 for standard beads, 1.35 for major dividers, 1.6 for head terminals.
@@ -150,8 +151,6 @@ class BeadNode {
     'visualRadiusScale': visualRadiusScale,
     'subSectionIndex': subSectionIndex,
   };
-
-  Map<String, dynamic> toJson() => toMap();
 
   @override
   String toString() => 'BeadNode($index, ${nodeType.id}, $prayerContentId)';

@@ -1,6 +1,7 @@
 /// Long-form commitments: Sadhana, Novena, Wird, Stoic habit.
 library;
 
+import 'package:korda/domain/models/model_date.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 
 /// One multi-day or total-count commitment.
@@ -14,8 +15,8 @@ class PracticeGoal {
     accumulatedBeads: (map['accumulatedBeads'] as num?)?.toInt() ?? 0,
     targetDays: (map['targetDays'] as num?)?.toInt() ?? 0,
     completedDays: (map['completedDays'] as num?)?.toInt() ?? 0,
-    lastCompletedDate: _parseDate(map['lastCompletedDate']),
-    createdAt: _parseDate(map['createdAt']) ?? DateTime.now(),
+    lastCompletedDate: parseModelDate(map['lastCompletedDate']),
+    createdAt: parseModelDate(map['createdAt']) ?? DateTime.now(),
     note: LocalizedText.fromMap(map['note'] as Map<dynamic, dynamic>?),
   );
 
@@ -154,8 +155,6 @@ class PracticeGoal {
     'note': note.toMap(),
   };
 
-  Map<String, dynamic> toJson() => toMap();
-
   @override
   String toString() =>
       'PracticeGoal($id, $accumulatedBeads/$targetTotalBeads beads, '
@@ -163,10 +162,3 @@ class PracticeGoal {
 }
 
 const Object _nochange = Object();
-
-DateTime? _parseDate(Object? raw) {
-  if (raw == null) return null;
-  if (raw is DateTime) return raw;
-  if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
-  return DateTime.tryParse(raw.toString());
-}
