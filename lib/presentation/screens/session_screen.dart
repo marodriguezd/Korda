@@ -34,7 +34,15 @@ const double _kSplitBreakpoint = 900;
 
 /// The full-screen bead counting surface.
 class SessionScreen extends ConsumerStatefulWidget {
-  const SessionScreen({super.key});
+  const SessionScreen({super.key, this.onShowCatalog});
+
+  /// Jumps to the catalog destination when the screen sits as a tab of
+  /// the app shell: the empty state's button promises the catalog, and
+  /// inside the shell there is no route to pop, so the shell passes
+  /// this tab switch in. Null when the screen is pushed as a route
+  /// (from the catalog or the resume banner), where the button pops
+  /// back instead.
+  final VoidCallback? onShowCatalog;
 
   @override
   ConsumerState<SessionScreen> createState() => _SessionScreenState();
@@ -197,7 +205,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
       return _EmptySession(
         strings: strings,
         profile: profile,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () {
+          final showCatalog = widget.onShowCatalog;
+          if (showCatalog != null) {
+            showCatalog();
+          } else {
+            Navigator.of(context).maybePop();
+          }
+        },
       );
     }
 
