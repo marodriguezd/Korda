@@ -17,6 +17,7 @@ import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/services/storage_repository.dart';
+import 'package:path/path.dart' as p;
 
 /// A complete snapshot of a Korda installation.
 class KordaBackupBundle {
@@ -188,7 +189,7 @@ class JsonPortabilityService {
   /// Writes the snapshot into [directoryPath] and returns the created file.
   Future<File> exportToFile(String directoryPath, {String? fileName}) async {
     final json = await exportToJson();
-    final file = File(_join(directoryPath, fileName ?? defaultFileName));
+    final file = File(p.join(directoryPath, fileName ?? defaultFileName));
     await file.writeAsString(json, flush: true);
     return file;
   }
@@ -330,13 +331,5 @@ class JsonPortabilityService {
       throw StorageFormatException('invalid backup schema version: $version');
     }
     return version;
-  }
-
-  static String _join(String directoryPath, String fileName) {
-    if (directoryPath.isEmpty) return fileName;
-    if (directoryPath.endsWith(Platform.pathSeparator)) {
-      return '$directoryPath$fileName';
-    }
-    return '$directoryPath${Platform.pathSeparator}$fileName';
   }
 }

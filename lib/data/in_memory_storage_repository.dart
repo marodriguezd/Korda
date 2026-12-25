@@ -2,10 +2,11 @@
 /// widget previews (`lib/previews/`).
 ///
 /// Mirrors the SQLite implementation's observable contract — including the
-/// documented `limit <= 0` means "no limit" rule for [loadCompletionLogs] —
-/// without touching a database file, so the provider graph, the JSON codec,
-/// the widgets and the preview catalogue can all be exercised off-device
-/// with the shipped seed catalog.
+/// documented `limit <= 0` means "no limit" rule for [loadCompletionLogs],
+/// the refusal to persist an invalid instrument, and the refusal to delete
+/// a seeded instrument — without touching a database file, so the provider
+/// graph, the JSON codec, the widgets and the preview catalogue can all be
+/// exercised off-device with the shipped seed catalog.
 library;
 
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
@@ -46,11 +47,22 @@ class InMemoryStorageRepository implements StorageRepository {
 
   @override
   Future<void> saveInstrument(InstrumentTemplate template) async {
+    final problems = template.validate();
+    if (problems.isNotEmpty) {
+      throw StorageFormatException(
+        'refusing to persist instrument "${template.id}": '
+        '${problems.join('; ')}',
+      );
+    }
     instruments[template.id] = template;
   }
 
   @override
   Future<void> deleteInstrument(String id) async {
+    // Seeded instruments are part of the catalog and are restored on the next
+    // launch, so removing them would silently resurrect them. Refuse instead,
+    // exactly as the SQLite implementation does.
+    if (kSeedInstrumentIds.contains(id)) return;
     instruments.remove(id);
   }
 
