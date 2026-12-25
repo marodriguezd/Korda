@@ -53,6 +53,14 @@ jobs:
       - name: Gauntlet (format + analyze + test)
         run: ./tool/gauntlet.sh
 
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-log-build
+          path: gauntlet.log
+          if-no-files-found: ignore
+
       - name: Configure release signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -142,6 +150,14 @@ jobs:
         shell: bash
         run: ./tool/gauntlet.sh
 
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-log-build-windows
+          path: gauntlet.log
+          if-no-files-found: ignore
+
       - name: Build Windows release
         run: flutter build windows --release
 
@@ -190,6 +206,14 @@ jobs:
 
       - name: Gauntlet (format + analyze + test)
         run: ./tool/gauntlet.sh
+
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-log-build-macos
+          path: gauntlet.log
+          if-no-files-found: ignore
 
       - name: Build macOS release
         run: flutter build macos --release
@@ -244,6 +268,14 @@ jobs:
 
       - name: Gauntlet (format + analyze + test)
         run: ./tool/gauntlet.sh
+
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gauntlet-log-build-linux
+          path: gauntlet.log
+          if-no-files-found: ignore
 
       - name: Build Linux release
         run: flutter build linux --release
