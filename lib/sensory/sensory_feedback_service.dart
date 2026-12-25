@@ -19,7 +19,7 @@ import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/sensory/pcm_wav_synthesizer.dart';
 
 /// Haptic impulse shapes used by the service.
-enum HapticImpulse { light, medium, heavy, doubleMedium }
+enum _HapticImpulse { light, medium, heavy, doubleMedium }
 
 /// Plays Korda's procedurally synthesized beads and haptics.
 class SensoryFeedbackService {
@@ -30,7 +30,7 @@ class SensoryFeedbackService {
   });
 
   /// Number of pooled players used round-robin for short clips.
-  static const int clickPoolSize = 5;
+  static const int _clickPoolSize = 5;
 
   final PcmWavSynthesizer _synthesizer;
 
@@ -44,21 +44,10 @@ class SensoryFeedbackService {
   bool _ready = false;
   bool _initialized = false;
   int _poolCursor = 0;
-  int _failures = 0;
 
   bool get audioEnabled => _audioEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
   bool get isMuted => _muted;
-
-  /// True once the player pool exists and audio can actually be played.
-  bool get isReady => _ready;
-
-  /// Number of swallowed platform failures. Diagnostics only — surfaced so the
-  /// degradation is observable without spamming the console.
-  int get playbackFailures => _failures;
-
-  /// Number of clips currently memoized.
-  int get cachedClipCount => _cache.length;
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -81,13 +70,12 @@ class SensoryFeedbackService {
     }
 
     try {
-      for (var i = 0; i < clickPoolSize; i++) {
+      for (var i = 0; i < _clickPoolSize; i++) {
         _clickPool.add(await _spawnPlayer());
       }
       _resonantPlayer = await _spawnPlayer();
       _ready = true;
     } on Object catch (_) {
-      _failures++;
       _ready = false;
     }
   }
@@ -105,9 +93,7 @@ class SensoryFeedbackService {
     for (final player in players) {
       try {
         await player.dispose();
-      } on Object catch (_) {
-        _failures++;
-      }
+      } on Object catch (_) {}
     }
   }
 
@@ -124,12 +110,12 @@ class SensoryFeedbackService {
     _hapticsEnabled = value;
   }
 
-  Future<void> setMuted(bool value) async {
+  Future<void> _setMuted(bool value) async {
     _muted = value;
     if (value) await _stopAll();
   }
 
-  Future<void> toggleMute() => setMuted(!_muted);
+  Future<void> toggleMute() => _setMuted(!_muted);
 
   // ---------------------------------------------------------------------------
   // Voices
@@ -137,32 +123,32 @@ class SensoryFeedbackService {
 
   /// Standard bead: light impact + the material's click.
   Future<void> playBead(BeadMaterial material) =>
-      _fire(_materialClip(material), impulse: HapticImpulse.light);
+      _fire(_materialClip(material), impulse: _HapticImpulse.light);
 
   /// Major divider (Our Father bead / 33rd tasbih bead): double medium impact
   /// + divider chime.
   Future<void> playDivider() => _fire(
     _cache['divider'] ?? _synthesizer.generateDividerChime(),
-    impulse: HapticImpulse.doubleMedium,
+    impulse: _HapticImpulse.doubleMedium,
   );
 
   /// Terminal / Guru node: heavy impact + completion bell.
   Future<void> playTerminal() => _fire(
     _cache['bell'] ?? _synthesizer.generateCompletionBell(),
-    impulse: HapticImpulse.heavy,
+    impulse: _HapticImpulse.heavy,
     resonant: true,
   );
 
   /// Round / loop completion (the Sumeru turnaround): chime + medium impact.
   Future<void> playRoundComplete() => _fire(
     _cache['divider'] ?? _synthesizer.generateDividerChime(),
-    impulse: HapticImpulse.medium,
+    impulse: _HapticImpulse.medium,
   );
 
   /// Whole-instrument completion: bell + heavy impact.
   Future<void> playCompletion() => _fire(
     _cache['bell'] ?? _synthesizer.generateCompletionBell(),
-    impulse: HapticImpulse.heavy,
+    impulse: _HapticImpulse.heavy,
     resonant: true,
   );
 
@@ -181,13 +167,13 @@ class SensoryFeedbackService {
   // Internals
   // ---------------------------------------------------------------------------
 
-  HapticImpulse _impulseFor(BeadNodeType type) {
+  _HapticImpulse _impulseFor(BeadNodeType type) {
     if (type == BeadNodeType.headTerminal || type == BeadNodeType.closingNode) {
-      return HapticImpulse.heavy;
+      return _HapticImpulse.heavy;
     }
-    if (type == BeadNodeType.majorDivider) return HapticImpulse.doubleMedium;
-    if (type == BeadNodeType.meditationHeader) return HapticImpulse.medium;
-    return HapticImpulse.light;
+    if (type == BeadNodeType.majorDivider) return _HapticImpulse.doubleMedium;
+    if (type == BeadNodeType.meditationHeader) return _HapticImpulse.medium;
+    return _HapticImpulse.light;
   }
 
   Uint8List _materialClip(BeadMaterial material) =>
@@ -204,25 +190,19 @@ class SensoryFeedbackService {
     final player = AudioPlayer();
     try {
       await player.setReleaseMode(ReleaseMode.stop);
-    } on Object catch (_) {
-      _failures++;
-    }
+    } on Object catch (_) {}
     try {
       await player.setPlayerMode(PlayerMode.lowLatency);
-    } on Object catch (_) {
-      _failures++;
-    }
+    } on Object catch (_) {}
     try {
       await player.setVolume(1.0);
-    } on Object catch (_) {
-      _failures++;
-    }
+    } on Object catch (_) {}
     return player;
   }
 
   Future<void> _fire(
     Uint8List bytes, {
-    required HapticImpulse impulse,
+    required _HapticImpulse impulse,
     bool resonant = false,
   }) async {
     await _applyHaptic(impulse);
@@ -232,9 +212,7 @@ class SensoryFeedbackService {
     try {
       await player.stop();
       await player.play(BytesSource(bytes));
-    } on Object catch (_) {
-      _failures++;
-    }
+    } on Object catch (_) {}
   }
 
   AudioPlayer? _nextPoolPlayer() {
@@ -243,44 +221,38 @@ class SensoryFeedbackService {
     return _clickPool[_poolCursor];
   }
 
-  Future<void> _applyHaptic(HapticImpulse impulse) async {
+  Future<void> _applyHaptic(_HapticImpulse impulse) async {
     if (!_hapticsEnabled) return;
     try {
-      if (impulse == HapticImpulse.doubleMedium) {
+      if (impulse == _HapticImpulse.doubleMedium) {
         await HapticFeedback.mediumImpact();
         await Future<void>.delayed(const Duration(milliseconds: 55));
         await HapticFeedback.mediumImpact();
         return;
       }
-      if (impulse == HapticImpulse.light) {
+      if (impulse == _HapticImpulse.light) {
         await HapticFeedback.lightImpact();
         return;
       }
-      if (impulse == HapticImpulse.medium) {
+      if (impulse == _HapticImpulse.medium) {
         await HapticFeedback.mediumImpact();
         return;
       }
       await HapticFeedback.heavyImpact();
-    } on Object catch (_) {
-      _failures++;
-    }
+    } on Object catch (_) {}
   }
 
   Future<void> _stopAll() async {
     for (final player in _clickPool) {
       try {
         await player.stop();
-      } on Object catch (_) {
-        _failures++;
-      }
+      } on Object catch (_) {}
     }
     final resonant = _resonantPlayer;
     if (resonant != null) {
       try {
         await resonant.stop();
-      } on Object catch (_) {
-        _failures++;
-      }
+      } on Object catch (_) {}
     }
   }
 }

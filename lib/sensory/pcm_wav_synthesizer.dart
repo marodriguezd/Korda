@@ -26,12 +26,12 @@ class PcmWavSynthesizer {
 
   final int sampleRate;
 
-  static const int bitsPerSample = 16;
+  static const int _bitsPerSample = 16;
   static const int channels = 1;
   static const int wavHeaderBytes = 44;
 
   /// Bytes per rendered frame (mono, 16-bit).
-  static const int bytesPerFrame = channels * (bitsPerSample ~/ 8);
+  static const int _bytesPerFrame = channels * (_bitsPerSample ~/ 8);
 
   // ---------------------------------------------------------------------------
   // WAV container
@@ -42,9 +42,9 @@ class PcmWavSynthesizer {
   ///
   /// [sampleAt] must return a value in `-1.0 .. 1.0`; anything outside the
   /// range is clamped before quantisation so the clip can never clip-wrap.
-  Uint8List renderWav(int sampleCount, double Function(int index) sampleAt) {
+  Uint8List _renderWav(int sampleCount, double Function(int index) sampleAt) {
     final frames = sampleCount < 0 ? 0 : sampleCount;
-    final dataSize = frames * bytesPerFrame;
+    final dataSize = frames * _bytesPerFrame;
     final bytes = Uint8List(wavHeaderBytes + dataSize);
     final view = ByteData.view(bytes.buffer);
 
@@ -56,9 +56,9 @@ class PcmWavSynthesizer {
     view.setUint16(20, 1, Endian.little); // format: PCM
     view.setUint16(22, channels, Endian.little);
     view.setUint32(24, sampleRate, Endian.little);
-    view.setUint32(28, sampleRate * bytesPerFrame, Endian.little); // byte rate
-    view.setUint16(32, bytesPerFrame, Endian.little); // block align
-    view.setUint16(34, bitsPerSample, Endian.little);
+    view.setUint32(28, sampleRate * _bytesPerFrame, Endian.little); // byte rate
+    view.setUint16(32, _bytesPerFrame, Endian.little); // block align
+    view.setUint16(34, _bitsPerSample, Endian.little);
     _writeAscii(bytes, 36, 'data');
     view.setUint32(40, dataSize, Endian.little);
 
@@ -66,7 +66,7 @@ class PcmWavSynthesizer {
       final clamped = sampleAt(i).clamp(-1.0, 1.0);
       final quantised = (clamped * 32767.0).round().clamp(-32768, 32767);
       view.setInt16(
-        wavHeaderBytes + i * bytesPerFrame,
+        wavHeaderBytes + i * _bytesPerFrame,
         quantised,
         Endian.little,
       );
@@ -83,7 +83,7 @@ class PcmWavSynthesizer {
     if (_readAscii(bytes, 36, 4) != 'data') return false;
     if (_uint16(bytes, 20) != 1) return false;
     if (_uint16(bytes, 22) != channels) return false;
-    if (_uint16(bytes, 34) != bitsPerSample) return false;
+    if (_uint16(bytes, 34) != _bitsPerSample) return false;
     final declaredRiff = _uint32(bytes, 4);
     if (declaredRiff != bytes.length - 8) return false;
     final declaredData = _uint32(bytes, 40);
@@ -93,7 +93,7 @@ class PcmWavSynthesizer {
   /// Number of sample frames inside a clip produced by this class.
   static int sampleCountOf(Uint8List wav) {
     if (wav.length < wavHeaderBytes) return 0;
-    return _uint32(wav, 40) ~/ bytesPerFrame;
+    return _uint32(wav, 40) ~/ _bytesPerFrame;
   }
 
   // ---------------------------------------------------------------------------
@@ -106,7 +106,7 @@ class PcmWavSynthesizer {
     final noise = _Lcg(0x5eed01);
     var low = 0.0;
     const alpha = 0.42;
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final env = _attackDecay(t, attackSeconds: 0.0004, tau: 0.0056);
       final raw = noise.next();
@@ -126,7 +126,7 @@ class PcmWavSynthesizer {
     final noise = _Lcg(0x5eed02);
     var low = 0.0;
     const alpha = 0.3;
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final env = _attackDecay(t, attackSeconds: 0.00025, tau: 0.0027);
       final raw = noise.next();
@@ -141,7 +141,7 @@ class PcmWavSynthesizer {
   Uint8List generateCrystalClink() {
     final frames = _requestFrames(0.035);
     final noise = _Lcg(0x5eed03);
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final attack = _attack(t, 0.0002);
       final a = math.exp(-t / 0.0075) * math.sin(2 * math.pi * 2400.0 * t);
@@ -156,7 +156,7 @@ class PcmWavSynthesizer {
   /// ~250 ms soft double-tone harmonic bell (major divider / 33rd bead).
   Uint8List generateDividerChime() {
     final frames = _requestFrames(0.25);
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final attack = _attack(t, 0.006);
       final a = math.exp(-t / 0.085) * math.sin(2 * math.pi * 528.0 * t);
@@ -178,7 +178,7 @@ class PcmWavSynthesizer {
     ];
     final frames = _requestFrames(1.2);
     final noise = _Lcg(0x5eed04);
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final attack = _attack(t, 0.010);
       // Slow amplitude shimmer plus a tiny downward pitch bend give the
@@ -260,7 +260,7 @@ class PcmWavSynthesizer {
     final noise = _Lcg(0x5eed05);
     var low = 0.0;
     const alpha = 0.22;
-    return renderWav(frames, (i) {
+    return _renderWav(frames, (i) {
       final t = _t(i);
       final env = _attackDecay(t, attackSeconds: 0.0003, tau: 0.0035);
       final raw = noise.next();
