@@ -18,7 +18,6 @@ import 'package:korda/data/database/sqlite_storage_repository.dart';
 import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 
-
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
@@ -29,6 +28,7 @@ import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+
 import 'support/seed_lookup.dart';
 
 /// A minimal host that still provides the Material localization delegates the

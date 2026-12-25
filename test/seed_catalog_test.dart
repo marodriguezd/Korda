@@ -4,11 +4,11 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 
-
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
+
 import 'support/seed_lookup.dart';
 
 /// Every string a [LocalizedText] carries in a shipped language, ignoring

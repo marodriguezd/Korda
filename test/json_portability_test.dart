@@ -9,13 +9,13 @@ import 'package:korda/data/backup/json_portability_service.dart';
 import 'package:korda/data/in_memory_storage_repository.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 
-
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/practice_goal.dart';
 import 'package:korda/domain/models/session_state.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
 import 'package:korda/domain/services/storage_repository.dart';
+
 import 'support/seed_lookup.dart';
 
 void main() {

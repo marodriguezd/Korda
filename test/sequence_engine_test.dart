@@ -5,12 +5,12 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/data/seeds/default_catalog_seeds.dart';
 
-
 import 'package:korda/domain/models/bead_node.dart';
 import 'package:korda/domain/models/instrument_template.dart';
 import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/domain/services/sequence_engine.dart';
+
 import 'support/seed_lookup.dart';
 
 /// Builds a synthetic circular instrument identical in shape to a japa mala.
