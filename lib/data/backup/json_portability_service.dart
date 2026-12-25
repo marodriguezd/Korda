@@ -63,14 +63,6 @@ class KordaBackupBundle {
 
   final Map<String, String> settings;
 
-  int get totalRecords =>
-      instruments.length +
-      prayerContents.length +
-      goals.length +
-      history.length +
-      (session == null ? 0 : 1) +
-      settings.length;
-
   Map<String, dynamic> toMap() => <String, dynamic>{
     'schemaVersion': schemaVersion,
     'app': JsonPortabilityService.appTag,

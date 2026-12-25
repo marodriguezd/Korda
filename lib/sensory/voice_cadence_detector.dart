@@ -40,15 +40,6 @@ typedef DbSampleSource = Stream<double> Function();
 
 /// Tunable thresholds, all exposed to the calibration sliders in the UI.
 class VoiceCadenceConfig {
-  factory VoiceCadenceConfig.fromMap(Map<dynamic, dynamic> map) {
-    return VoiceCadenceConfig(
-      dbThreshold: (map['dbThreshold'] as num?)?.toDouble() ?? -38.0,
-      minSpeechMs: (map['minSpeechMs'] as num?)?.toInt() ?? 320,
-      pauseGapMs: (map['pauseGapMs'] as num?)?.toInt() ?? 420,
-      hangoverMs: (map['hangoverMs'] as num?)?.toInt() ?? 120,
-    );
-  }
-
   const VoiceCadenceConfig({
     this.dbThreshold = -38.0,
     this.minSpeechMs = 320,
@@ -105,15 +96,6 @@ class VoiceCadenceConfig {
       hangoverMs: hangoverMs ?? this.hangoverMs,
     );
   }
-
-  Map<String, dynamic> toMap() => <String, dynamic>{
-    'dbThreshold': dbThreshold,
-    'minSpeechMs': minSpeechMs,
-    'pauseGapMs': pauseGapMs,
-    'hangoverMs': hangoverMs,
-  };
-
-  Map<String, dynamic> toJson() => toMap();
 
   @override
   String toString() =>

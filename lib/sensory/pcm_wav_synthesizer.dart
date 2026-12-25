@@ -6,8 +6,8 @@
 /// `BytesSource`. That is what keeps Korda 100% offline and binary-free.
 ///
 /// All rendering is deterministic: the noise sources are driven by a fixed
-/// seed, so the same clip comes out byte-identical on every platform, which is
-/// what makes [isValidWav] a usable unit-test assertion.
+/// seed, so the same clip comes out byte-identical on every platform, and unit
+/// tests can assert on the exact bytes.
 library;
 
 import 'dart:math' as math;
@@ -72,28 +72,6 @@ class PcmWavSynthesizer {
       );
     }
     return bytes;
-  }
-
-  /// Validates the RIFF/WAVE structure this class emits.
-  static bool isValidWav(Uint8List bytes) {
-    if (bytes.length < wavHeaderBytes) return false;
-    if (_readAscii(bytes, 0, 4) != 'RIFF') return false;
-    if (_readAscii(bytes, 8, 4) != 'WAVE') return false;
-    if (_readAscii(bytes, 12, 4) != 'fmt ') return false;
-    if (_readAscii(bytes, 36, 4) != 'data') return false;
-    if (_uint16(bytes, 20) != 1) return false;
-    if (_uint16(bytes, 22) != channels) return false;
-    if (_uint16(bytes, 34) != _bitsPerSample) return false;
-    final declaredRiff = _uint32(bytes, 4);
-    if (declaredRiff != bytes.length - 8) return false;
-    final declaredData = _uint32(bytes, 40);
-    return declaredData == bytes.length - wavHeaderBytes;
-  }
-
-  /// Number of sample frames inside a clip produced by this class.
-  static int sampleCountOf(Uint8List wav) {
-    if (wav.length < wavHeaderBytes) return 0;
-    return _uint32(wav, 40) ~/ _bytesPerFrame;
   }
 
   // ---------------------------------------------------------------------------
@@ -295,22 +273,6 @@ class PcmWavSynthesizer {
       bytes[offset + i] = value.codeUnitAt(i) & 0xFF;
     }
   }
-
-  static String _readAscii(Uint8List bytes, int offset, int length) {
-    final buffer = StringBuffer();
-    for (var i = 0; i < length; i++) {
-      final index = offset + i;
-      if (index >= bytes.length) break;
-      buffer.writeCharCode(bytes[index]);
-    }
-    return buffer.toString();
-  }
-
-  static int _uint16(Uint8List bytes, int offset) =>
-      ByteData.sublistView(bytes).getUint16(offset, Endian.little);
-
-  static int _uint32(Uint8List bytes, int offset) =>
-      ByteData.sublistView(bytes).getUint32(offset, Endian.little);
 }
 
 /// One additive partial of a bell-like voice.
