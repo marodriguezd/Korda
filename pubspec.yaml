@@ -12,12 +12,6 @@ dependencies:
     sdk: flutter
   material_ui: ^1.14.0
 
-  # Flutter SDK localizations for the Material/Cupertino chrome. Korda's own
-  # copy is hand-authored in `lib/theme/localization_strings.dart`; this is what
-  # makes `Locale('es','ES')` legal for the framework widgets.
-  flutter_localizations:
-    sdk: flutter
-
   cupertino_icons: ^1.0.8
 
   # State management (hand-written providers, NO codegen).
@@ -31,9 +25,6 @@ dependencies:
 
   # In-memory (BytesSource) low-latency procedural audio playback.
   audioplayers: ^6.1.0
-
-  # Lightweight key/value settings.
-  shared_preferences: ^2.3.3
 
 dev_dependencies:
   flutter_test:
