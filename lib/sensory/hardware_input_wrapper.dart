@@ -37,12 +37,7 @@ class HardwareInputWrapper extends StatefulWidget {
     this.onMuteToggle,
     this.onBlackoutToggle,
     this.onAutoPacerToggle,
-    this.enabled = true,
-    this.autofocus = true,
     this.tapToAdvance = true,
-    this.dragThreshold = 48.0,
-    this.velocityThreshold = 120.0,
-    this.wheelDebounce = const Duration(milliseconds: 90),
   });
 
   /// The subtree to make "listening" (usually the whole session view).
@@ -64,34 +59,23 @@ class HardwareInputWrapper extends StatefulWidget {
   /// `T` — toggles the timer auto-pacer.
   final VoidCallback? onAutoPacerToggle;
 
-  /// When false the wrapper consumes nothing and calls nothing.
-  final bool enabled;
-
-  /// Requests keyboard focus on first build.
-  final bool autofocus;
-
   /// A plain tap on the surface counts as one bead.
   final bool tapToAdvance;
-
-  /// Vertical drag distance (logical px) that counts as a swipe.
-  final double dragThreshold;
-
-  /// Drag velocity (logical px/s) that counts as a flick.
-  final double velocityThreshold;
-
-  /// Repeat wheel signals inside this window are ignored.
-  final Duration wheelDebounce;
-
-  /// True when this wrapper intercepts hardware volume keys. Volume keys arrive
-  /// through Flutter's `HardwareKeyboard` stream and are reported as handled so
-  /// the platform does not also show its volume HUD.
-  bool get handlesVolumeKeys => true;
 
   @override
   State<HardwareInputWrapper> createState() => _HardwareInputWrapperState();
 }
 
 class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
+  /// Vertical drag distance (logical px) that counts as a swipe.
+  static const double _dragThreshold = 48.0;
+
+  /// Drag velocity (logical px/s) that counts as a flick.
+  static const double _velocityThreshold = 120.0;
+
+  /// Repeat wheel signals inside this window are ignored.
+  static const Duration _wheelDebounce = Duration(milliseconds: 90);
+
   // Not `const`: `LogicalKeyboardKey` overrides `==`, so a const set of keys is
   // rejected by the analyzer. `static final` is built once per isolate.
   static final Set<LogicalKeyboardKey> _advanceKeys = <LogicalKeyboardKey>{
@@ -122,7 +106,6 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!widget.enabled) return KeyEventResult.ignored;
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
     final key = event.logicalKey;
@@ -147,9 +130,10 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
       widget.onAutoPacerToggle?.call();
       return KeyEventResult.handled;
     }
-    if (widget.handlesVolumeKeys &&
-        (key == LogicalKeyboardKey.audioVolumeUp ||
-            key == LogicalKeyboardKey.audioVolumeDown)) {
+    // Volume keys arrive through Flutter's `HardwareKeyboard` stream and are
+    // reported as handled so the platform does not also show its volume HUD.
+    if (key == LogicalKeyboardKey.audioVolumeUp ||
+        key == LogicalKeyboardKey.audioVolumeDown) {
       if (key == LogicalKeyboardKey.audioVolumeUp) {
         widget.onAdvance();
       } else {
@@ -161,11 +145,10 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
   }
 
   void _onPointerSignal(PointerSignalEvent event) {
-    if (!widget.enabled) return;
     if (event is! PointerScrollEvent) return;
 
     final now = _wheelClock.elapsedMilliseconds;
-    if (now - _lastWheelMs < widget.wheelDebounce.inMilliseconds) return;
+    if (now - _lastWheelMs < _wheelDebounce.inMilliseconds) return;
     _lastWheelMs = now;
 
     final dy = event.scrollDelta.dy;
@@ -185,12 +168,11 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
   }
 
   void _onVerticalDragEnd(DragEndDetails details) {
-    if (!widget.enabled) return;
     final delta = _dragDeltaY;
     _dragDeltaY = 0;
     final velocity = details.primaryVelocity ?? 0;
 
-    if (delta.abs() >= widget.dragThreshold) {
+    if (delta.abs() >= _dragThreshold) {
       if (delta > 0) {
         widget.onAdvance();
       } else {
@@ -198,7 +180,7 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
       }
       return;
     }
-    if (velocity.abs() >= widget.velocityThreshold) {
+    if (velocity.abs() >= _velocityThreshold) {
       if (velocity > 0) {
         widget.onAdvance();
       } else {
@@ -211,7 +193,7 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
   Widget build(BuildContext context) {
     return Focus(
       focusNode: _focusNode,
-      autofocus: widget.autofocus,
+      autofocus: true,
       onKeyEvent: _onKey,
       child: Listener(
         behavior: HitTestBehavior.translucent,
@@ -221,9 +203,7 @@ class _HardwareInputWrapperState extends State<HardwareInputWrapper> {
           onVerticalDragStart: _onVerticalDragStart,
           onVerticalDragUpdate: _onVerticalDragUpdate,
           onVerticalDragEnd: _onVerticalDragEnd,
-          onTap: widget.enabled && widget.tapToAdvance
-              ? widget.onAdvance
-              : null,
+          onTap: widget.tapToAdvance ? widget.onAdvance : null,
           child: widget.child,
         ),
       ),

@@ -208,9 +208,8 @@ class BeadPalette {
   );
 }
 
-/// Renders the visible segment of the cord: [ForegroundBeadPainter.visibleBeads]
-/// nodes along a subtle Bezier path with the active node locked in the focal
-/// reticle.
+/// Renders the visible segment of the cord: 7 nodes along a subtle Bezier
+/// path with the active node locked in the focal reticle.
 class ForegroundBeadPainter extends CustomPainter {
   ForegroundBeadPainter({
     required this.template,
@@ -219,9 +218,6 @@ class ForegroundBeadPainter extends CustomPainter {
     required this.pull,
     required this.flipTurns,
     required this.reversedDirection,
-    this.visibleBeads = 7,
-    this.focalRadius = 34,
-    this.showCord = true,
     this.beadNumberLabel,
     super.repaint,
   });
@@ -239,14 +235,6 @@ class ForegroundBeadPainter extends CustomPainter {
   /// True when traversal has been flipped by a turnaround.
   final bool reversedDirection;
 
-  /// How many beads are drawn along the cord (odd numbers look best).
-  final int visibleBeads;
-
-  /// Radius of a standard bead at the focal point, in logical pixels.
-  final double focalRadius;
-
-  final bool showCord;
-
   /// Optional short label painted next to each bead (e.g. the running count).
   final String Function(BeadNode node)? beadNumberLabel;
 
@@ -257,10 +245,12 @@ class ForegroundBeadPainter extends CustomPainter {
     final flip = flipTurns.clamp(0.0, 1.0).toDouble();
     final cx = size.width / 2;
     final cy = size.height / 2;
-    final count = visibleBeads < 3 ? 3 : visibleBeads;
+    // The window is fixed at 7 beads (odd numbers look best) around the
+    // focal point, whose standard bead radius is 34 logical pixels.
+    const count = 7;
     final spacing = size.height / (count + 1);
-    final half = (count - 1) ~/ 2;
-    final radius = focalRadius <= 0 ? 12.0 : focalRadius;
+    const half = (count - 1) ~/ 2;
+    const radius = 34.0;
     final center = Offset(cx, cy);
 
     if (template.nodes.isEmpty) {
@@ -277,7 +267,7 @@ class ForegroundBeadPainter extends CustomPainter {
       canvas.rotate(math.pi * flip);
       canvas.translate(-cx, -cy);
     }
-    if (showCord) _paintCord(canvas, size, cx, spacing);
+    _paintCord(canvas, size, cx, spacing);
 
     for (var offset = half; offset >= -half; offset--) {
       final index = reversedDirection ? focus - offset : focus + offset;
@@ -314,9 +304,6 @@ class ForegroundBeadPainter extends CustomPainter {
       old.pull != pull ||
       old.flipTurns != flipTurns ||
       old.reversedDirection != reversedDirection ||
-      old.visibleBeads != visibleBeads ||
-      old.focalRadius != focalRadius ||
-      old.showCord != showCord ||
       old.beadNumberLabel != beadNumberLabel;
 
   // ---------------------------------------------------------------------------
