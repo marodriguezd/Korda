@@ -32,6 +32,28 @@ const _textExtensions = <String>{
   '.h',
 };
 
+/// Paths of the text files under [roots] whose contents contain [needle].
+/// Files that cannot be read as text are skipped.
+List<String> _filesContaining(List<String> roots, String needle) {
+  final hits = <String>[];
+  for (final root in roots) {
+    for (final entity in Directory(root).listSync(recursive: true)) {
+      if (entity is! File) continue;
+      final dot = entity.path.lastIndexOf('.');
+      if (dot < 0) continue;
+      if (!_textExtensions.contains(entity.path.substring(dot))) continue;
+      String contents;
+      try {
+        contents = entity.readAsStringSync();
+      } on Object {
+        continue;
+      }
+      if (contents.contains(needle)) hits.add(entity.path);
+    }
+  }
+  return hits;
+}
+
 void main() {
   group('Identity guardrails', () {
     test('Android namespace and applicationId follow the house standard', () {
@@ -52,31 +74,37 @@ void main() {
     test('no remnant of the pre-standard identity in tracked sources', () {
       // Built dynamically so this file does not flag itself.
       const oldIdentity = 'com.${'korda'}';
-      final roots = <String>[
+      // Scope note: this scan covers the app sources only. .github/ and
+      // tool/ are excluded on purpose — the release notes in
+      // build-release.yml quote the old identity in their upgrade
+      // instructions for users coming from pre-standard builds, and that
+      // remnant is intentional. The next test pins it as the only one.
+      final offenders = _filesContaining(<String>[
         'lib',
         'test',
         'android',
         'linux',
         'macos',
         'windows',
-      ];
-      final offenders = <String>[];
-      for (final root in roots) {
-        for (final entity in Directory(root).listSync(recursive: true)) {
-          if (entity is! File) continue;
-          final dot = entity.path.lastIndexOf('.');
-          if (dot < 0) continue;
-          if (!_textExtensions.contains(entity.path.substring(dot))) continue;
-          String contents;
-          try {
-            contents = entity.readAsStringSync();
-          } on Object {
-            continue;
-          }
-          if (contents.contains(oldIdentity)) offenders.add(entity.path);
-        }
-      }
+      ], oldIdentity);
       expect(offenders, isEmpty, reason: 'old identity in: $offenders');
+    });
+
+    test('the only old-identity remnant outside the scan is documented', () {
+      // Built dynamically so this file does not flag itself.
+      const oldIdentity = 'com.${'korda'}';
+      final offenders = _filesContaining(<String>[
+        '.github',
+        'tool',
+      ], oldIdentity);
+      expect(
+        offenders,
+        <String>['.github/workflows/build-release.yml'],
+        reason:
+            'the release notes may quote the old identity in their '
+            'upgrade instructions; a remnant anywhere else under .github/ '
+            'or tool/ is a real leftover: $offenders',
+      );
     });
   });
 
@@ -153,6 +181,74 @@ void main() {
     test('AGENTS.md points at the gauntlet instead of restating rules', () {
       final agents = _read('AGENTS.md');
       expect(agents, contains('tool/gauntlet.sh'));
+    });
+  });
+
+  group('Workflow invariants', () {
+    String? flutterVersionOf(String workflow) {
+      final match = RegExp(r'FLUTTER_VERSION:\s*(\S+)').firstMatch(workflow);
+      return match?.group(1)?.replaceAll("'", '').replaceAll('"', '');
+    }
+
+    test('FLUTTER_VERSION is identical in the CI and release workflows', () {
+      final ci = flutterVersionOf(_read('.github/workflows/ci.yml'));
+      final release = flutterVersionOf(
+        _read('.github/workflows/build-release.yml'),
+      );
+      expect(ci, isNotNull, reason: 'FLUTTER_VERSION missing from ci.yml');
+      expect(
+        release,
+        isNotNull,
+        reason: 'FLUTTER_VERSION missing from build-release.yml',
+      );
+      expect(
+        release,
+        ci,
+        reason:
+            'FLUTTER_VERSION diverged between ci.yml and '
+            'build-release.yml; bump both together',
+      );
+    });
+
+    test('every gauntlet run in the workflows uploads gauntlet.log', () {
+      final script = _read('tool/gauntlet.sh');
+      expect(
+        script,
+        contains('gauntlet.log'),
+        reason: 'tool/gauntlet.sh must write gauntlet.log',
+      );
+
+      final ci = _read('.github/workflows/ci.yml');
+      expect(ci, contains('name: Upload gauntlet log'));
+      expect(ci, contains('path: gauntlet.log'));
+      expect(ci, contains('if-no-files-found: ignore'));
+
+      final release = _read('.github/workflows/build-release.yml');
+      final gauntletRuns = 'run: ./tool/gauntlet.sh'.allMatches(release).length;
+      expect(gauntletRuns, greaterThan(0));
+      expect(
+        'name: Upload gauntlet log'.allMatches(release).length,
+        gauntletRuns,
+        reason:
+            'every job that runs the gauntlet in build-release.yml '
+            'must upload gauntlet.log',
+      );
+      expect(
+        'if-no-files-found: ignore'.allMatches(release).length,
+        gauntletRuns,
+        reason:
+            'each gauntlet log upload in build-release.yml must '
+            'tolerate a missing log',
+      );
+      // Each release job uploads under its own artifact name.
+      for (final name in <String>[
+        'gauntlet-log-build',
+        'gauntlet-log-build-windows',
+        'gauntlet-log-build-macos',
+        'gauntlet-log-build-linux',
+      ]) {
+        expect(release, contains('name: $name'), reason: name);
+      }
     });
   });
 }
