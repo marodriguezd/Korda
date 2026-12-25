@@ -73,10 +73,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       body: IndexedStack(
         index: _index,
-        children: const <Widget>[
-          CatalogAndBuilderScreen(),
-          SessionScreen(),
-          GoalsAndSettingsScreen(),
+        children: <Widget>[
+          const CatalogAndBuilderScreen(),
+          // The session tab's empty state sends the user to the catalog;
+          // as a tab there is no route to pop, so the shell hands the
+          // screen its tab switch.
+          SessionScreen(onShowCatalog: () => setState(() => _index = 0)),
+          const GoalsAndSettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

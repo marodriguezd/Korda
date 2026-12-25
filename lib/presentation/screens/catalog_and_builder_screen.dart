@@ -16,6 +16,9 @@ import 'package:korda/domain/models/prayer_text.dart';
 import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
+import 'package:korda/presentation/widgets/delete_confirmation_dialog.dart';
+import 'package:korda/presentation/widgets/empty_message.dart';
+import 'package:korda/presentation/widgets/labeled_dropdown.dart';
 import 'package:korda/presentation/widgets/status_pill.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
@@ -136,7 +139,7 @@ class _CatalogAndBuilderScreenState
             padding: EdgeInsets.symmetric(vertical: 48),
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (error, _) => _Message(
+          error: (error, _) => EmptyMessage(
             icon: Icons.error_outline,
             text: '${strings.emptyCatalog} ($error)',
           ),
@@ -145,7 +148,7 @@ class _CatalogAndBuilderScreenState
                 .where((t) => t.tradition == settings.tradition)
                 .toList(growable: false);
             if (instruments.isEmpty) {
-              return _Message(
+              return EmptyMessage(
                 icon: Icons.inbox_outlined,
                 text: strings.emptyCatalog,
               );
@@ -178,24 +181,13 @@ class _CatalogAndBuilderScreenState
   Future<void> _confirmDelete(InstrumentTemplate template) async {
     final strings = ref.read(stringsProvider);
     final controller = ref.read(catalogProvider.notifier);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(template.name.resolve(strings.languageCode)),
-        content: Text(strings.delete),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showDeleteConfirmationDialog(
+      context,
+      strings: strings,
+      title: template.name.resolve(strings.languageCode),
+      content: strings.delete,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await controller.delete(template.id);
   }
 }
@@ -510,32 +502,6 @@ String _materialLabel(BeadMaterial material) {
   return buffer.toString();
 }
 
-class _Message extends StatelessWidget {
-  const _Message({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
-      child: Column(
-        children: <Widget>[
-          Icon(icon, size: 34, color: context.chameleon.onSurfaceMuted),
-          const SizedBox(height: 10),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.chameleon.onSurfaceMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // -----------------------------------------------------------------------------
 // Custom instrument builder
 // -----------------------------------------------------------------------------
@@ -789,7 +755,7 @@ class _CustomInstrumentBuilderState
             decoration: const InputDecoration(labelText: 'Name (EN)'),
           ),
           const SizedBox(height: 12),
-          _LabeledDropdown<TraditionType>(
+          LabeledDropdown<TraditionType>(
             label: strings.tradition,
             value: _tradition,
             items: <DropdownMenuItem<TraditionType>>[
@@ -806,7 +772,7 @@ class _CustomInstrumentBuilderState
             onChanged: (value) => setState(() => _tradition = value),
           ),
           const SizedBox(height: 12),
-          _LabeledDropdown<BeadMaterial>(
+          LabeledDropdown<BeadMaterial>(
             label: strings.material,
             value: _material,
             items: <DropdownMenuItem<BeadMaterial>>[
@@ -952,43 +918,6 @@ class _CustomInstrumentBuilderState
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A labelled dropdown built from primitives so it does not depend on the
-/// `DropdownButtonFormField.value` → `initialValue` rename.
-class _LabeledDropdown<T> extends StatelessWidget {
-  const _LabeledDropdown({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  final String label;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isExpanded: true,
-          items: items,
-          onChanged: (next) {
-            if (next != null) onChanged(next);
-          },
-        ),
       ),
     );
   }

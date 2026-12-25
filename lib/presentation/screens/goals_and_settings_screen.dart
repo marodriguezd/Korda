@@ -15,6 +15,9 @@ import 'package:korda/domain/models/tradition_profile.dart';
 import 'package:korda/presentation/providers/app_providers.dart';
 import 'package:korda/presentation/screens/session_screen.dart';
 import 'package:korda/presentation/widgets/clock_format.dart';
+import 'package:korda/presentation/widgets/delete_confirmation_dialog.dart';
+import 'package:korda/presentation/widgets/empty_message.dart';
+import 'package:korda/presentation/widgets/labeled_dropdown.dart';
 import 'package:korda/theme/chameleon_theme.dart';
 import 'package:korda/theme/localization_strings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,42 +159,6 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// Centred, quiet placeholder for empty / loading / failed sections.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.message, {this.busy = false});
-
-  final String message;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final profile = context.chameleon;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 18),
-      child: Row(
-        children: <Widget>[
-          if (busy)
-            const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            Icon(Icons.info_outline, size: 16, color: profile.onSurfaceMuted),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: profile.onSurfaceMuted),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // -----------------------------------------------------------------------------
 // 1. Resume session banner
 // -----------------------------------------------------------------------------
@@ -291,9 +258,10 @@ class _GoalsSection extends ConsumerWidget {
       title: strings.goalsTitle,
       subtitle: vocabulary.goalName,
       child: goals.when(
-        loading: () => _Placeholder(strings.goalsTitle, busy: true),
-        error: (Object error, StackTrace stack) => _Placeholder(
-          _label(
+        loading: () =>
+            EmptyMessage.compact(text: strings.goalsTitle, busy: true),
+        error: (Object error, StackTrace stack) => EmptyMessage.compact(
+          text: _label(
             ref.watch(settingsProvider).languageCode,
             'No se pudieron cargar las metas',
             'The goals could not be loaded',
@@ -305,8 +273,8 @@ class _GoalsSection extends ConsumerWidget {
         ),
         data: (List<PracticeGoal> items) {
           if (items.isEmpty) {
-            return _Placeholder(
-              _label(
+            return EmptyMessage.compact(
+              text: _label(
                 ref.watch(settingsProvider).languageCode,
                 'Aún no hay metas. Crea una abajo.',
                 'No goals yet. Create one below.',
@@ -335,27 +303,15 @@ class _GoalCard extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(stringsProvider);
     final lang = ref.read(settingsProvider).languageCode;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(strings.delete),
-        content: Text(
+    final confirmed = await showDeleteConfirmationDialog(
+      context,
+      strings: strings,
+      title: strings.delete,
+      content:
           '${goal.title.resolve(lang)}\n\n'
           '${_label(lang, 'Esta acción no se puede deshacer.', 'This cannot be undone.', 'Diese Aktion kann nicht rückgängig gemacht werden.', 'Cette action est irréversible.', 'Questa azione non può essere annullata.', '此操作无法撤销。')}',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.delete),
-          ),
-        ],
-      ),
     );
-    if (confirmed ?? false) {
+    if (confirmed) {
       await ref.read(goalsProvider.notifier).delete(goal.id);
     }
   }
@@ -663,42 +619,62 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
                   icon: Icons.title,
                 ),
                 const SizedBox(height: 6),
-                _DropdownRow(
-                  label: strings.tradition,
-                  value: tradition,
-                  items: const <TraditionType>[...TraditionType.values],
-                  labelOf: (TraditionType t) => _traditionName(lang, t),
-                  onChanged: (TraditionType value) => setState(() {
-                    _tradition = value;
-                    _instrumentId = null;
-                  }),
-                  hint: _label(
-                    lang,
-                    'Sin opciones',
-                    'No options',
-                    'Keine Optionen',
-                    'Aucune option',
-                    'Nessuna opzione',
-                    '无选项',
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: LabeledDropdown<TraditionType>(
+                    label: strings.tradition,
+                    value: tradition,
+                    items: <DropdownMenuItem<TraditionType>>[
+                      for (final t in TraditionType.values)
+                        DropdownMenuItem<TraditionType>(
+                          value: t,
+                          child: Text(
+                            _traditionName(lang, t),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (TraditionType value) => setState(() {
+                      _tradition = value;
+                      _instrumentId = null;
+                    }),
+                    hint: _label(
+                      lang,
+                      'Sin opciones',
+                      'No options',
+                      'Keine Optionen',
+                      'Aucune option',
+                      'Nessuna opzione',
+                      '无选项',
+                    ),
                   ),
                 ),
-                _DropdownRow(
-                  label: vocabulary.instrumentName,
-                  value: selectedInstrumentId,
-                  items: instruments
-                      .map((InstrumentTemplate t) => t.id)
-                      .toList(growable: false),
-                  labelOf: (String id) => _instrumentName(lang, id, catalog),
-                  onChanged: (String value) =>
-                      setState(() => _instrumentId = value),
-                  hint: _label(
-                    lang,
-                    'Sin opciones',
-                    'No options',
-                    'Keine Optionen',
-                    'Aucune option',
-                    'Nessuna opzione',
-                    '无选项',
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: LabeledDropdown<String>(
+                    label: vocabulary.instrumentName,
+                    value: selectedInstrumentId,
+                    items: <DropdownMenuItem<String>>[
+                      for (final template in instruments)
+                        DropdownMenuItem<String>(
+                          value: template.id,
+                          child: Text(
+                            _instrumentName(lang, template.id, catalog),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (String value) =>
+                        setState(() => _instrumentId = value),
+                    hint: _label(
+                      lang,
+                      'Sin opciones',
+                      'No options',
+                      'Keine Optionen',
+                      'Aucune option',
+                      'Nessuna opzione',
+                      '无选项',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -821,59 +797,6 @@ class _Field extends StatelessWidget {
           prefixIcon: icon == null ? null : Icon(icon, size: 18),
           border: const OutlineInputBorder(),
           isDense: true,
-        ),
-      ),
-    );
-  }
-}
-
-/// A labelled dropdown built on [DropdownButton] (whose `value` is stable API)
-/// wrapped in an [InputDecorator] so it matches [_Field].
-class _DropdownRow<T> extends StatelessWidget {
-  const _DropdownRow({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.labelOf,
-    required this.onChanged,
-    required this.hint,
-  });
-
-  final String label;
-  final T? value;
-  final List<T> items;
-  final String Function(T value) labelOf;
-  final ValueChanged<T> onChanged;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = items.isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
-        child: DropdownButton<T>(
-          value: enabled ? value : null,
-          isExpanded: true,
-          underline: const SizedBox.shrink(),
-          hint: Text(hint),
-          items: <DropdownMenuItem<T>>[
-            for (final item in items)
-              DropdownMenuItem<T>(
-                value: item,
-                child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: enabled
-              ? (T? selected) {
-                  if (selected != null) onChanged(selected);
-                }
-              : null,
         ),
       ),
     );
@@ -1097,9 +1020,9 @@ class _HistorySection extends ConsumerWidget {
       icon: Icons.history,
       title: strings.history,
       child: history.when(
-        loading: () => _Placeholder(strings.history, busy: true),
-        error: (Object error, StackTrace stack) => _Placeholder(
-          _label(
+        loading: () => EmptyMessage.compact(text: strings.history, busy: true),
+        error: (Object error, StackTrace stack) => EmptyMessage.compact(
+          text: _label(
             lang,
             'No se pudo leer el historial',
             'History unavailable',
@@ -1110,7 +1033,9 @@ class _HistorySection extends ConsumerWidget {
           ),
         ),
         data: (List<CompletionLog> logs) {
-          if (logs.isEmpty) return _Placeholder(strings.noHistory);
+          if (logs.isEmpty) {
+            return EmptyMessage.compact(text: strings.noHistory);
+          }
           final locale = MaterialLocalizations.of(context);
           return Card(
             child: Column(
