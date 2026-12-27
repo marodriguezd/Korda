@@ -321,7 +321,7 @@ class _GoalCard extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final strings = ref.watch(stringsProvider);
     final vocabulary = ref.watch(vocabularyProvider);
-    final catalog = ref.watch(catalogProvider).valueOrNull ?? const [];
+    final catalog = ref.watch(catalogProvider).value ?? const [];
     final lang = settings.languageCode;
     final profile = context.chameleon;
 
@@ -554,7 +554,7 @@ class _CreateGoalSectionState extends ConsumerState<_CreateGoalSection> {
     final settings = ref.watch(settingsProvider);
     final strings = ref.watch(stringsProvider);
     final vocabulary = ref.watch(vocabularyProvider);
-    final catalog = ref.watch(catalogProvider).valueOrNull ?? const [];
+    final catalog = ref.watch(catalogProvider).value ?? const [];
     final lang = settings.languageCode;
     final profile = context.chameleon;
 
@@ -1011,7 +1011,7 @@ class _HistorySection extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final strings = ref.watch(stringsProvider);
     final vocabulary = ref.watch(vocabularyProvider);
-    final catalog = ref.watch(catalogProvider).valueOrNull ?? const [];
+    final catalog = ref.watch(catalogProvider).value ?? const [];
     final history = ref.watch(historyProvider);
     final profile = context.chameleon;
     final lang = settings.languageCode;

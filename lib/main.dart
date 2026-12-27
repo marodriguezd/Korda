@@ -23,9 +23,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: <Override>[
-        storageRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [storageRepositoryProvider.overrideWithValue(repository)],
       child: const KordaApp(),
     ),
   );
