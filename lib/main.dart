@@ -23,6 +23,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      retry: kordaNoRetry,
       overrides: [storageRepositoryProvider.overrideWithValue(repository)],
       child: const KordaApp(),
     ),
