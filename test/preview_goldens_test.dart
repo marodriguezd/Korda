@@ -49,23 +49,41 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    // TickerMode off: the session screen runs continuous animations (the
-    // current bead's pulse, the bead physics) whose phase at capture time
-    // depends on sub-frame bootstrap timing and so differs between
-    // machines — the first CI run of this suite diffed 12% on exactly
-    // those two goldens while the five static ones matched. Freezing the
-    // tickers pins the render deterministically everywhere. The previews
-    // in the Widget Previewer keep their motion; goldens pin layout and
-    // paint, not animation phase.
+    // Two-phase capture, shaped by two measured behaviours:
+    //
+    // 1. Hydration needs live tickers. Under Riverpod 3, provider
+    //    notifications never reach the widget tree while its tickers are
+    //    frozen, so a tree pumped with its tickers already frozen never
+    //    rebuilds: the session screen stays on its empty state and the
+    //    catalog on its spinner even though the container holds the
+    //    seeded data (measured on PR #44: state at bead 6 in the
+    //    container, empty state on screen; a minimal watcher repro
+    //    froze the same way and unfroze the moment tickers ran).
+    //    The tree is therefore pumped with tickers ON and flushed with
+    //    zero-duration pumps: notifications and the screens' async
+    //    restores land, but no animation advances.
+    // 2. The capture itself is frozen. The session screen runs continuous
+    //    animations (the current bead's pulse, the bead physics) whose
+    //    phase at capture time would otherwise depend on sub-frame
+    //    bootstrap timing and differ between machines — the first CI run
+    //    of this suite diffed 12% on exactly those two goldens while the
+    //    five static ones matched. Re-wrapping the same tree with
+    //    TickerMode off (same root type, so no remount and no state
+    //    loss) freezes every animation at its initial phase for the
+    //    capture. The previews in the Widget Previewer keep their
+    //    motion; goldens pin layout and paint, not animation phase.
+    //
     // The seed date is pinned for the same reason (see previewSeedDate):
     // the Rosary seed rotates its mysteries by weekday, so an unpinned
     // seed would make the pins depend on the weekday they run.
-    await tester.pumpWidget(TickerMode(enabled: false, child: app(container)));
+    await tester.pumpWidget(TickerMode(enabled: true, child: app(container)));
     // Fixed pumps, never pumpAndSettle: the golden must capture a named
-    // moment, not "whenever things quiet down".
-    for (var i = 0; i < 3; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
+    // moment, not "whenever things quiet down". Zero duration, so the
+    // flush cannot advance any animation phase.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(Duration.zero);
     }
+    await tester.pumpWidget(TickerMode(enabled: false, child: app(container)));
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/$golden'),
