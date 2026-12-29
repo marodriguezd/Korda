@@ -12,6 +12,10 @@ library;
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Riverpod 3 moved the `Override` type out of the main export; it is
+// still public via `misc.dart` (the helper below names it as a return
+// type).
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korda/app.dart';
 import 'package:korda/data/database/sqlite_storage_repository.dart';
@@ -215,9 +219,7 @@ void main() {
       await sqlite.initialize();
 
       final container = ProviderContainer(
-        overrides: <Override>[
-          storageRepositoryProvider.overrideWithValue(sqlite),
-        ],
+        overrides: [storageRepositoryProvider.overrideWithValue(sqlite)],
       );
 
       // The catalog is seeded by initialize() and served through the graph.
@@ -412,9 +414,7 @@ void main() {
       await counting.initialize();
       await counting.seedCatalog();
       final container = ProviderContainer(
-        overrides: <Override>[
-          storageRepositoryProvider.overrideWithValue(counting),
-        ],
+        overrides: [storageRepositoryProvider.overrideWithValue(counting)],
       );
       addTearDown(container.dispose);
 

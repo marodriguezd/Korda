@@ -218,7 +218,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen>
 
     final content = ref
         .watch(prayerCatalogProvider)
-        .valueOrNull?[snapshot.prayerContentId];
+        .value?[snapshot.prayerContentId];
     final engine = ref.watch(sequenceEngineProvider);
     final roundLength = engine.roundLength(snapshot.template);
     final elapsed = engine.beadsElapsedInRound(

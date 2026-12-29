@@ -72,7 +72,8 @@ Future<ProviderContainer> seedPreviewContainer({
   // Pin the one date-dependent seed (see [previewSeedDate]).
   await repository.saveInstrument(buildDefaultRosary(previewSeedDate));
   final container = ProviderContainer(
-    overrides: <Override>[
+    retry: kordaNoRetry,
+    overrides: [
       storageRepositoryProvider.overrideWithValue(repository),
       // Pin "today" as well: the catalog screen reads the clock through
       // this provider, and its Rosary panel highlights today's set.

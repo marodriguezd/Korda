@@ -20,3 +20,6 @@ export 'package:korda/presentation/providers/session_providers.dart';
 export 'package:korda/presentation/providers/settings_providers.dart';
 export 'package:korda/presentation/providers/theme_providers.dart';
 export 'package:korda/presentation/providers/voice_cadence_providers.dart';
+
+// No retry: local persistence errors are deterministic; restores v2 semantics.
+Duration? kordaNoRetry(int retryCount, Object error) => null;

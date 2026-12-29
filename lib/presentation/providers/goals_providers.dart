@@ -17,7 +17,7 @@ class GoalsNotifier extends AsyncNotifier<List<PracticeGoal>> {
   Future<List<PracticeGoal>> build() =>
       ref.watch(storageRepositoryProvider).loadGoals();
 
-  List<PracticeGoal> get current => state.valueOrNull ?? const [];
+  List<PracticeGoal> get current => state.value ?? const [];
 
   PracticeGoal? byId(String id) {
     for (final goal in current) {
@@ -56,7 +56,7 @@ final historyProvider = FutureProvider<List<CompletionLog>>(
 
 /// The goal the next session should be dedicated to.
 final activeGoalProvider = Provider<PracticeGoal?>((ref) {
-  final goals = ref.watch(goalsProvider).valueOrNull;
+  final goals = ref.watch(goalsProvider).value;
   if (goals == null) return null;
   for (final goal in goals) {
     if (!goal.isComplete) return goal;
